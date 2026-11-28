@@ -1,10 +1,10 @@
 /* The site's look: the app's Graphite greys, one signal colour, and two faces (fonts.css).
 
-   The signal is for the primary action and "you are here". As a fill it is the same orange in both
-   themes, with near-black on it. As text or a thin line it is --ov-signal-ink. Today that is a
-   step's large number and a link's underline, which need 3:1 (WCAG AA) and get it from the same
-   orange on both themes' pages; smaller orange text on the light theme would need this darkened,
-   and test/contrast.test.mjs would say so.
+   The signal is for the primary action and "you are here". As a fill it is an orange with
+   near-black on it, lighter on the dark theme than on the light one. As text or a thin line it is
+   --ov-signal-ink. Today that is a step's large number and a link's underline, which need 3:1
+   (WCAG AA) and get it from each theme's orange on its page; smaller orange text on the light
+   theme would need this darkened, and test/contrast.test.mjs would say so.
    A lit muscle is the signal's orange too, as in the app, tuned for each theme. */
 :root {
   --ov-bg: #121214;
@@ -14,10 +14,10 @@
   /* The rim of a control that has no fill: 3:1 against the page. */
   --ov-rim: #6e6e75;
   --ov-ink: #ededef;
-  --ov-signal: #e8571c;
+  --ov-signal: #ec7241;
   --ov-on-signal: #111;
-  --ov-signal-ink: #e8571c;
-  --ov-lit: #e8571c;
+  --ov-signal-ink: #ec7241;
+  --ov-lit: #ec7241;
   --ov-shadow: #000;
   /* The big mark's faces, and a step's, lit from the upper left. */
   --ov-mark-band: #34343a;
@@ -73,6 +73,8 @@
   --ov-muted: #5c5c62;
   --ov-rim: #86868c;
   --ov-ink: #19191b;
+  --ov-signal: #e8571c;
+  --ov-signal-ink: #e8571c;
   --ov-lit: #e05218;
   --ov-shadow: rgb(30 30 40 / 0.35);
   --ov-mark-band: #d9d9de;

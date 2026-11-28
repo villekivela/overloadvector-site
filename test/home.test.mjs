@@ -734,7 +734,7 @@ const dot = () =>
     const parts = colour.match(/[\d.]+/g).slice(0, 3).map(Number);
     return (colour.startsWith("color(") ? parts.map((part) => Math.round(part * 255)) : parts).join(" ");
   });
-const ORANGE = { dark: "232 87 28", light: "224 82 24" };
+const ORANGE = { dark: "236 114 65", light: "224 82 24" };
 
 test("without the live phone Technique's muscles are lit in the signal's orange, with no switch, beside the still of them", async () => {
   assert.doesNotMatch(page("/"), /id="layer"|class="switch/);
@@ -817,6 +817,22 @@ test("the Coaching card's Accept is drawn as the app draws it: the theme's orang
     });
     assert.deepEqual({ ...seen, round: undefined }, { words: "Accept", fill: ORANGE[theme], ink: "17 17 17", round: undefined });
     assert.ok(seen.round > 0.1 && seen.round < 0.3, `its corners are ${seen.round} of its height`);
+  }
+});
+
+test("the closing band and the big mark's lit face are the theme's signal: the dark theme's lighter orange, the light theme's as before", async () => {
+  await visit(DESK);
+  for (const [theme, signal] of [["dark", "236 114 65"], ["light", "232 87 28"]]) {
+    await pickTheme(theme);
+    const seen = await site.run(() => {
+      const rgb = (colour) => {
+        const parts = colour.match(/[\d.]+/g).slice(0, 3).map(Number);
+        return (colour.startsWith("color(") ? parts.map((part) => Math.round(part * 255)) : parts).join(" ");
+      };
+      const band = getComputedStyle(document.querySelector(".home-cta"));
+      return { band: rgb(band.backgroundColor), words: rgb(band.color), mark: rgb(getComputedStyle(document.querySelector(".mark-big .right")).fill) };
+    });
+    assert.deepEqual(seen, { band: signal, words: "17 17 17", mark: signal });
   }
 });
 
