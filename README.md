@@ -36,8 +36,8 @@ colour, beside the name in Mona Sans capitals. Running text says Overload Vector
 
 `src/styles/graphite.css` holds the look, as `--ov-` variables that Starlight's own are set from:
 the app's Graphite greys, dark and light, and one signal colour, an orange with `#111` on it:
-`#ec7241` on the dark theme (owner, 2026-11-28) and `#e8571c` on the light one, where what you
-press is the deeper `#e05218`. The signal is for the primary action and "you are here". A lit
+`#ec7241` on the dark theme and the deeper `#e05218` on the light one (owner, 2026-11-28). The
+signal is for the primary action and "you are here". A lit
 muscle (`--ov-muscle`) is the orange of the app's muscles in the clip beside it. Plates and
 reps-in-reserve chips keep the app's colours.
 
