@@ -822,9 +822,9 @@ test("the Coaching card's Accept is drawn as the app draws it: the theme's orang
   }
 });
 
-test("the closing band and the big mark's lit face are the theme's signal: the dark theme's lighter orange, the light theme's as before", async () => {
+test("the closing band and the big mark's lit face are the theme's one signal orange: lighter on the dark theme, deeper on the light one", async () => {
   await visit(DESK);
-  for (const [theme, signal] of [["dark", "236 114 65"], ["light", "232 87 28"]]) {
+  for (const [theme, signal] of Object.entries(ORANGE)) {
     await pickTheme(theme);
     const seen = await site.run(() => {
       const rgb = (colour) => {
