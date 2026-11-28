@@ -38,8 +38,9 @@ colour, beside the name in Mona Sans capitals. Running text says Overload Vector
 the app's Graphite greys, dark and light, and one signal colour, an orange with `#111` on it:
 `#ec7241` on the dark theme and the deeper `#e05218` on the light one (owner, 2026-11-28). The
 signal is for the primary action and "you are here". A lit
-muscle (`--ov-muscle`) is the orange of the app's muscles in the clip beside it. Plates and
-reps-in-reserve chips keep the app's colours.
+muscle (`--ov-muscle`) is the app's own muscle orange, as in the clip beside it, and a helping
+muscle is that orange made paler, as the app fades a lower share. Plates and reps-in-reserve chips
+keep the app's colours: a choice outlined in its colour, the picked one filled.
 
 What you press is drawn as the app draws its buttons (owner, 2026-11-28): 8 px of rounding, the
 label in Inter Medium, the primary action in the signal under near-black words (the app's deeper
@@ -133,7 +134,7 @@ before it gets there, so the clip's last frame is next to its first. Logging typ
 logs it, takes it back and clears the reps; Technique turns the muscles layer on and off over two
 reps of 4 s, starting where the rep holds; and Coaching closes the check-in's proposal back to
 Coach. An argument `+<t>:<d>` stops the clip at its second t for d seconds more; put t where the
-screen stands still (Coaching's: `1.45 10.12 +3.4:0.8 +7.95:1.5` dark, `1.4 9.78 +3.4:1.2 +7.7:1.6`
+screen stands still (Coaching's: `1.3 10.14 +3.55:0.8 +8.1:1.5` dark, `1.3 9.69 +3.4:1.2 +7.2:1.6`
 light, from recordings that tap a second and a half after they start). Something that repeats, such as the mannequin's rep, is best cut
 a whole number of repeats long, starting where it holds. The last argument keeps a part of the
 screen (x, y, width and height in the clip's pixels) as it is in the first frame, for the session

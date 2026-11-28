@@ -774,8 +774,8 @@ const dot = () =>
     return (colour.startsWith("color(") ? parts.map((part) => Math.round(part * 255)) : parts).join(" ");
   });
 const ORANGE = { dark: "236 114 65", light: "224 82 24" };
-// A lit muscle keeps the orange of the app's muscles in the clip beside it.
-const MUSCLE = { dark: "232 87 28", light: "224 82 24" };
+// A lit muscle is the orange of the app's lit muscles in the clip beside it, not the signal.
+const MUSCLE = { dark: "240 124 29", light: "232 119 25" };
 
 test("without the live phone Technique's muscles are lit in the app's muscle orange, with no switch, beside the still of them", async () => {
   assert.doesNotMatch(page("/"), /id="layer"|class="switch/);
@@ -784,6 +784,22 @@ test("without the live phone Technique's muscles are lit in the app's muscle ora
     await pickTheme(theme);
     assert.deepEqual((await stillsSeen()).filter((still) => /mannequin|muscles/.test(still)), [`phone-muscles-${theme}`]);
     assert.equal(await dot(), MUSCLE[theme]);
+  }
+});
+
+test("a helping muscle's dot is the main one's orange made paler, as the app fades a lower share, never greyer", async () => {
+  await visit(POCKET);
+  // The app's fade: a helping muscle runs 45% of 0.45 of the way from the orange to white.
+  for (const [theme, paler] of [["dark", [243, 151, 75]], ["light", [237, 147, 72]]]) {
+    await pickTheme(theme);
+    // The dot eases to the theme's colour.
+    await pause(500);
+    const helping = await site.run(() => {
+      const colour = getComputedStyle(document.querySelector(".muscles li:not(.main)"), "::before").backgroundColor;
+      const parts = colour.match(/[\d.]+/g).slice(0, 3).map(Number);
+      return colour.startsWith("color(") ? parts.map((part) => Math.round(part * 255)) : parts;
+    });
+    for (const [at, value] of helping.entries()) assert.ok(Math.abs(value - paler[at]) <= 1, `${theme}: ${helping} is not within one of ${paler}`);
   }
 });
 
@@ -805,7 +821,7 @@ test("on the live phone Technique's muscles light while the clip shows them lit,
     for (const end = Date.now() + 17000; Date.now() < end; await pause(60)) {
       const [{ pixels }, colour] = await Promise.all([seeStage(), dot()]);
       let orange = 0;
-      for (let i = 0; i < pixels.length; i += 3) if (pixels[i] > 180 && pixels[i + 1] > 40 && pixels[i + 1] < 130 && pixels[i + 2] < 80) orange++;
+      for (let i = 0; i < pixels.length; i += 3) if (pixels[i] > 180 && pixels[i + 1] > 60 && pixels[i + 1] < 200 && pixels[i + 2] < 110 && pixels[i] - pixels[i + 2] > 100) orange++;
       // With the layer off the phone's side has no orange at all; lit, a pressing arm hides some of it.
       looks.push({ onPhone: orange > 20, onList: colour === MUSCLE[theme] });
     }
@@ -858,6 +874,27 @@ test("the Coaching card's Accept is drawn as the app draws it: the theme's orang
     });
     assert.deepEqual({ ...seen, round: undefined }, { words: "Accept", fill: ORANGE[theme], ink: "17 17 17", round: undefined });
     assert.ok(seen.round > 0.1 && seen.round < 0.3, `its corners are ${seen.round} of its height`);
+  }
+});
+
+test("the reps-in-reserve row is drawn in the app's colours: each choice outlined in its colour, the picked one filled", async () => {
+  await visit(DESK);
+  // The app's rirOutlineColor, rirNumberColor, rirFillColor and rirFilledInk, for 0, 1, the picked 2 (its rim is its fill) and 3.
+  const APP = {
+    dark: { rims: ["217 100 91", "224 168 78", "224 168 78", "107 175 169"], open: "244 225 194", fill: "224 168 78", on: "17 17 17" },
+    light: { rims: ["213 84 74", "170 116 30", "125 85 22", "74 137 131"], open: "125 85 22", fill: "125 85 22", on: "255 255 255" },
+  };
+  for (const theme of ["dark", "light"]) {
+    await pickTheme(theme);
+    const seen = await site.run(() => {
+      const rgb = (colour) => {
+        const parts = colour.match(/[\d.]+/g).slice(0, 3).map(Number);
+        return (colour.startsWith("color(") ? parts.map((part) => Math.round(part * 255)) : parts).join(" ");
+      };
+      const chips = [...document.querySelectorAll(".rir button")].slice(0, 4).map((chip) => getComputedStyle(chip));
+      return { rims: chips.map((style) => rgb(style.borderTopColor)), open: rgb(chips[1].color), fill: rgb(chips[2].backgroundColor), on: rgb(chips[2].color) };
+    });
+    assert.deepEqual(seen, APP[theme]);
   }
 });
 
