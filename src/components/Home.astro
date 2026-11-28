@@ -116,7 +116,7 @@ const screens: Record<string, { light: string; dark: string; alt: string; clip?:
 // Technique's clip turns the muscles layer on and off: the seconds of each theme's clip between
 // which its muscles are lit. The list beside the phone lights and dims with it. Measure these
 // again whenever the clip is cut again (README, "Clips").
-const LIT: Record<string, { light: Span; dark: Span }> = { mannequin: { dark: [1.23, 4.87], light: [0.77, 4.4] } };
+const LIT: Record<string, { light: Span; dark: Span }> = { mannequin: { dark: [1.33, 4.97], light: [0.1, 3.73] } };
 // A section whose screen has a clip puts only that on the live phone: the clip shows the rest
 // (Technique's plays the mannequin with its muscles on, and off). The pictures keep them all.
 const played = (screen: string) => Boolean(video(`clip-${screen}-light.webm`));
@@ -159,7 +159,7 @@ const RIR = [
 ];
 
 // Technique: the muscles a barbell bench press works, as the app's exercise details name them:
-// the main ones, then the "also" ones, which the list lights half as much.
+// the main ones, then the "also" ones, which the list lights paler.
 const MUSCLES = [
   ["Chest", 1],
   ["Front delts", 1],
@@ -167,6 +167,9 @@ const MUSCLES = [
   ["Forearms", 0.5],
   ["Side delts", 0.5],
 ] as const;
+// How far a muscle's dot runs from the orange towards white, as the app fades a lit muscle by its
+// share (its MuscleColours.pale and three steps): none for a main muscle, more for a helping one.
+const pale = (share: number) => 0.45 * (1 - (share >= 0.75 ? 1 : share >= 0.4 ? 0.55 : 0.2));
 
 // Progression: how the last session went, and the weight that follows from it.
 const OUTCOMES = [
@@ -302,7 +305,7 @@ const path = (points: number[][]) => `M${points.map((point) => point.map((value)
             {kicker === "Technique" && (
               <Fragment>
                 <ul class="muscles" aria-label="The muscles a barbell bench press works">
-                  {MUSCLES.map(([muscle, share]) => <li class={share === 1 ? "main" : undefined} style={`--share:${share}`}>{muscle}</li>)}
+                  {MUSCLES.map(([muscle, share]) => <li class={share === 1 ? "main" : undefined} style={`--pale:${pale(share)}`}>{muscle}</li>)}
                 </ul>
               </Fragment>
             )}
@@ -719,8 +722,8 @@ const path = (points: number[][]) => `M${points.map((point) => point.map((value)
     line-height: 0.9;
     color: var(--ov-muted);
   }
-  /* Reps in reserve, in the app's colours. A pressed chip carries the darker of the two inks its
-     colour takes, so its number reads on it in both themes. */
+  /* Reps in reserve, in the app's colours (its rirOutlineColor, rirNumberColor and rirFillColor):
+     --c a choice's rim, --t its number, --f the picked one's fill and --on the number on that. */
   .rir {
     display: flex;
     flex-wrap: wrap;
@@ -729,18 +732,19 @@ const path = (points: number[][]) => `M${points.map((point) => point.map((value)
     margin-top: 1.4em;
   }
   .rir .r0 {
-    --c: #d5544a;
+    --c: #d9645b;
     --t: #f2c8c5;
   }
   .rir .r1 {
-    --c: #aa741e;
+    --c: #e0a84e;
     --t: #f4e1c2;
   }
   .rir .r3 {
-    --c: #4a8983;
+    --c: #6bafa9;
     --t: #d1e6e4;
   }
   .rir button {
+    --f: var(--c);
     --on: #111;
     min-width: 2.4em;
     height: 2.4em;
@@ -751,23 +755,28 @@ const path = (points: number[][]) => `M${points.map((point) => point.map((value)
     font-weight: 600;
     color: var(--t);
   }
+  /* On light the rim is a darker shade, and the number and the fill a deeper one under white. */
   :global(:root[data-theme="light"]) .rir {
     .r0 {
-      --c: #a52f26;
+      --c: #d5544a;
+      --t: #a52f26;
     }
     .r1 {
-      --c: #7d5516;
+      --c: #aa741e;
+      --t: #7d5516;
     }
     .r3 {
-      --c: #366460;
+      --c: #4a8983;
+      --t: #366460;
     }
     button {
-      --t: var(--c);
+      --f: var(--t);
       --on: #fff;
     }
   }
   .rir button[aria-pressed="true"] {
-    background: var(--c);
+    border-color: var(--f);
+    background: var(--f);
     color: var(--on);
   }
   .rir .note {
@@ -792,7 +801,7 @@ const path = (points: number[][]) => `M${points.map((point) => point.map((value)
     width: 0.8em;
     height: 0.8em;
     border-radius: 50%;
-    background: color-mix(in srgb, var(--ov-muscle) calc(var(--share) * 100%), var(--ov-line));
+    background: color-mix(in srgb, #fff calc(var(--pale) * 100%), var(--ov-muscle));
     transition:
       background 0.3s,
       box-shadow 0.3s;

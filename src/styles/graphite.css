@@ -19,7 +19,7 @@
   --ov-on-signal: #111;
   --ov-signal-ink: #ec7241;
   --ov-lit: #ec7241;
-  --ov-muscle: #e8571c;
+  --ov-muscle: #f07c1d;
   --ov-shadow: #000;
   /* The big mark's faces, and a step's, lit from the upper left. */
   --ov-mark-band: #34343a;
@@ -78,7 +78,7 @@
   --ov-signal: #e05218;
   --ov-signal-ink: #e05218;
   --ov-lit: #e05218;
-  --ov-muscle: #e05218;
+  --ov-muscle: #e87719;
   --ov-shadow: rgb(30 30 40 / 0.35);
   --ov-mark-band: #d9d9de;
   --ov-mark-top: #fff;
