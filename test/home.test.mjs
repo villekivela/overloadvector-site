@@ -773,15 +773,17 @@ const dot = () =>
     const parts = colour.match(/[\d.]+/g).slice(0, 3).map(Number);
     return (colour.startsWith("color(") ? parts.map((part) => Math.round(part * 255)) : parts).join(" ");
   });
-const ORANGE = { dark: "232 87 28", light: "224 82 24" };
+const ORANGE = { dark: "236 114 65", light: "224 82 24" };
+// A lit muscle keeps the orange of the app's muscles in the clip beside it.
+const MUSCLE = { dark: "232 87 28", light: "224 82 24" };
 
-test("without the live phone Technique's muscles are lit in the signal's orange, with no switch, beside the still of them", async () => {
+test("without the live phone Technique's muscles are lit in the app's muscle orange, with no switch, beside the still of them", async () => {
   assert.doesNotMatch(page("/"), /id="layer"|class="switch/);
   await visit(POCKET);
   for (const theme of ["dark", "light"]) {
     await pickTheme(theme);
     assert.deepEqual((await stillsSeen()).filter((still) => /mannequin|muscles/.test(still)), [`phone-muscles-${theme}`]);
-    assert.equal(await dot(), ORANGE[theme]);
+    assert.equal(await dot(), MUSCLE[theme]);
   }
 });
 
@@ -805,7 +807,7 @@ test("on the live phone Technique's muscles light while the clip shows them lit,
       let orange = 0;
       for (let i = 0; i < pixels.length; i += 3) if (pixels[i] > 180 && pixels[i + 1] > 40 && pixels[i + 1] < 130 && pixels[i + 2] < 80) orange++;
       // With the layer off the phone's side has no orange at all; lit, a pressing arm hides some of it.
-      looks.push({ onPhone: orange > 20, onList: colour === ORANGE[theme] });
+      looks.push({ onPhone: orange > 20, onList: colour === MUSCLE[theme] });
     }
     // A look takes a moment, so the two may differ in a look beside a change, and never between.
     const steady = looks.filter((look, at) => at > 0 && looks[at - 1].onPhone === look.onPhone && looks[at + 1]?.onPhone === look.onPhone);
@@ -816,7 +818,7 @@ test("on the live phone Technique's muscles light while the clip shows them lit,
     // Away from Technique the list is lit again.
     await bring("progress", "end");
     await playing(null);
-    assert.equal(await dot(), ORANGE[theme]);
+    assert.equal(await dot(), MUSCLE[theme]);
   }
 });
 
@@ -859,6 +861,22 @@ test("the Coaching card's Accept is drawn as the app draws it: the theme's orang
   }
 });
 
+test("the closing band and the big mark's lit face are the theme's signal: the dark theme's lighter orange, the light theme's as before", async () => {
+  await visit(DESK);
+  for (const [theme, signal] of [["dark", "236 114 65"], ["light", "232 87 28"]]) {
+    await pickTheme(theme);
+    const seen = await site.run(() => {
+      const rgb = (colour) => {
+        const parts = colour.match(/[\d.]+/g).slice(0, 3).map(Number);
+        return (colour.startsWith("color(") ? parts.map((part) => Math.round(part * 255)) : parts).join(" ");
+      };
+      const band = getComputedStyle(document.querySelector(".home-cta"));
+      return { band: rgb(band.backgroundColor), words: rgb(band.color), mark: rgb(getComputedStyle(document.querySelector(".mark-big .right")).fill) };
+    });
+    assert.deepEqual(seen, { band: signal, words: "17 17 17", mark: signal });
+  }
+});
+
 test("a window made narrow while the clip shows the muscles dim has them lit beside the still", async () => {
   await visit(DESK);
   await phoneShows("today");
@@ -867,7 +885,7 @@ test("a window made narrow while the clip shows the muscles dim has them lit bes
   await site.send("Emulation.setDeviceMetricsOverride", { ...POCKET, deviceScaleFactor: 1, mobile: false });
   await until("the stills", () => document.querySelector(".home-stage canvas").getClientRects().length === 0);
   await pause(500);
-  assert.equal(await dot(), ORANGE[await site.run(() => document.documentElement.dataset.theme)]);
+  assert.equal(await dot(), MUSCLE[await site.run(() => document.documentElement.dataset.theme)]);
 });
 
 for (const [where, size, behind] of [["a desk", DESK, ".home-stage"], ["a phone", POCKET, ".hero .phone-still img"]]) {
