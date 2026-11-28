@@ -792,13 +792,13 @@ const path = (points: number[][]) => `M${points.map((point) => point.map((value)
     width: 0.8em;
     height: 0.8em;
     border-radius: 50%;
-    background: color-mix(in srgb, var(--ov-lit) calc(var(--share) * 100%), var(--ov-line));
+    background: color-mix(in srgb, var(--ov-muscle) calc(var(--share) * 100%), var(--ov-line));
     transition:
       background 0.3s,
       box-shadow 0.3s;
   }
   .muscles li.main::before {
-    box-shadow: 0 0 0.7em var(--ov-lit);
+    box-shadow: 0 0 0.7em var(--ov-muscle);
   }
   /* The live phone's clip turns the muscles layer on and off, and the list goes with it. Beside a
      still it stays lit, whatever the clip last showed. */

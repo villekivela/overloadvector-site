@@ -5,7 +5,8 @@
    --ov-signal-ink. Today that is a step's large number and a link's underline, which need 3:1
    (WCAG AA) and get it from each theme's orange on its page; smaller orange text on the light
    theme would need this darkened, and test/contrast.test.mjs would say so.
-   A lit muscle is the signal's orange too, as in the app, tuned for each theme. */
+   A lit muscle (--ov-muscle) is the orange of the app's muscles in the clip beside it, tuned for
+   each theme. */
 :root {
   --ov-bg: #121214;
   --ov-raised: #1b1b1e;
@@ -18,6 +19,7 @@
   --ov-on-signal: #111;
   --ov-signal-ink: #ec7241;
   --ov-lit: #ec7241;
+  --ov-muscle: #e8571c;
   --ov-shadow: #000;
   /* The big mark's faces, and a step's, lit from the upper left. */
   --ov-mark-band: #34343a;
@@ -76,6 +78,7 @@
   --ov-signal: #e8571c;
   --ov-signal-ink: #e8571c;
   --ov-lit: #e05218;
+  --ov-muscle: #e05218;
   --ov-shadow: rgb(30 30 40 / 0.35);
   --ov-mark-band: #d9d9de;
   --ov-mark-top: #fff;
