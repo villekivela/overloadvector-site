@@ -102,8 +102,8 @@ no cookies, analytics or trackers. Your light or dark choice is remembered in yo
 The home page can take a request for a beta invite. Our server then keeps what you send: the Google
 account address, your name if you give one, and the time. We use it to add you to the test on
 Google Play and send you the invitation link, and for nothing else. It's stored on Amazon Web
-Services in the region eu-north-1 (Stockholm, Sweden) until you're invited, or for 90 days, and then
-deleted automatically, within a few days of that, with no recovery copy.
+Services in the region eu-north-1 (Stockholm, Sweden). We delete it once you're invited; otherwise
+it's deleted automatically after 90 days, within a few days of that. It has no recovery copy.
 
 The request is also emailed to us, with your address to reply to, and the service that forwards our
 mail carries it to our mailbox. Nothing deletes that email automatically: we delete that email by

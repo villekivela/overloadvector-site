@@ -110,8 +110,9 @@ it rests.
 `src/components/Invite.astro` is the pop-up that asks for a beta invite: the Google account address
 a visitor uses on Play and, if they like, a name, sent to `POST /invite-requests` on the app's api
 (the app repository's `SPEC.md`, Distribution). It is on the home page only in a build that names
-that api in `PUBLIC_INVITE_API`, and then both **Get the beta** buttons open it. Any other build
-says **Invite only for now** on its closing band and sends nothing.
+that api in `PUBLIC_INVITE_API`, and then both **Get the beta** buttons open it; without its script
+the opening one leads to the closing band and the band's to the contact page. Any other build says
+**Invite only for now** on its closing band and sends nothing.
 
 The dev stage lets a browser send the form from `http://localhost:4321` alone:
 

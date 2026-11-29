@@ -11,7 +11,7 @@ import Mark from "./Mark.astro";
 
 const INSTALL = "/docs/getting-started/";
 // A build that names the app's api takes invite requests (README, The beta invite).
-const INVITES = Boolean(import.meta.env.PUBLIC_INVITE_API);
+const INVITE_API: string | undefined = import.meta.env.PUBLIC_INVITE_API;
 
 // Each thing the app does for the reader: a heading that says what the reader gets, one sentence, a
 // small working model of it (below, by `kicker`), and three particulars. `screens` are what the
@@ -252,8 +252,8 @@ const path = (points: number[][]) => `M${points.map((point) => point.map((value)
           your last session. Can't train as planned? Claude can propose what to change.
         </p>
         <div class="actions">
-          {/* Without the pop-up, or without JavaScript, it leads to the band the page ends with. */}
-          <a class="ov-go" href="#start" data-invite={INVITES || undefined}>Get the beta</a>
+          {/* Without the pop-up, or without its script, it leads to the band the page ends with. */}
+          <a class="ov-go" href="#start" data-invite={INVITE_API ? true : undefined}>Get the beta</a>
           <a class="ov-alt" href={INSTALL}>Read the docs</a>
         </div>
         <div class="phone-still">
@@ -386,11 +386,9 @@ const path = (points: number[][]) => `M${points.map((point) => point.map((value)
     <Mark />
     <h2>Start training</h2>
     <div class="actions">
-      {INVITES ? (
-        <>
-          <button class="ov-go" type="button" data-invite aria-haspopup="dialog" hidden>Get the beta</button>
-          <noscript><p class="closed">Asking for an invite needs JavaScript.</p></noscript>
-        </>
+      {INVITE_API ? (
+        /* It opens the pop-up; without the pop-up's script it leads to the contact page. */
+        <a class="ov-go" href="/contact/" data-invite>Get the beta</a>
       ) : (
         <p class="closed">Invite only for now</p>
       )}
@@ -398,7 +396,7 @@ const path = (points: number[][]) => `M${points.map((point) => point.map((value)
     </div>
   </div>
 </div>
-{INVITES && <Invite />}
+{INVITE_API && <Invite api={INVITE_API} />}
 
 <script>
   // three.js and the phone come in their own file, asked for only when the live phone runs and
@@ -1035,7 +1033,8 @@ const path = (points: number[][]) => `M${points.map((point) => point.map((value)
     padding-inline-end: 0.5rem;
     font-weight: 600;
   }
-  /* On the orange band the primary action is the app's ink button, and the other its outlined one. */
+  /* On the orange band the primary action is the app's ink button, dark in both themes as the
+     light theme's ink is, and the other its outlined one. */
   .home-cta .ov-go {
     background: #1c1c1f;
     color: #fff;
