@@ -5,18 +5,38 @@ import { after, before, beforeEach, describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { openSite } from "./browser.mjs";
-import { page } from "./dist.mjs";
+import { page, read } from "./dist.mjs";
 import { faintOn } from "./faint.mjs";
 
 // The invite pop-up is on the page only in a build that names the app's api (README, The beta
-// invite), so these build the site a second time, naming a stand-in that records what it is sent.
+// invite). The site's own build names prod's (.env.production); these build the site again, naming a
+// stand-in that records what it is sent, and naming none.
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const DIST = fileURLToPath(new URL("../dist-invite/", import.meta.url));
+const CLOSED = fileURLToPath(new URL("../dist-closed/", import.meta.url));
 
-test("a build that names no api has no pop-up, and nothing that would send a request", () => {
-  const html = page("/");
-  assert.doesNotMatch(html, /<dialog\b/);
-  assert.doesNotMatch(html, /invite-requests/);
+/** Builds the site into `out`, naming `api`; an empty name closes the beta to requests. */
+const build = (out, api) =>
+  promisify(execFile)("npx", ["astro", "build", "--outDir", out], {
+    cwd: ROOT,
+    env: { ...process.env, PUBLIC_INVITE_API: api },
+    maxBuffer: 64 * 1024 * 1024,
+  });
+
+// The api of the app's release build, which the prod stage serves. A new one means a new value here.
+test("the site's own build sends the invite form to prod's api", () => {
+  assert.match(page("/"), /data-to="https:\/\/87dvb80fui\.execute-api\.eu-north-1\.amazonaws\.com\/invite-requests"/);
+});
+
+describe("a build that names no api", () => {
+  before(() => build(CLOSED, ""));
+
+  test("says Invite only for now, with no pop-up and nothing that would send a request", () => {
+    const html = read("index.html", CLOSED).toString("utf8");
+    assert.match(html, /<p\b[^>]*>\s*Invite only for now\s*<\/p>/);
+    assert.doesNotMatch(html, /<dialog\b/);
+    assert.doesNotMatch(html, /invite-requests/);
+  });
 });
 
 describe("the invite pop-up", () => {
@@ -40,11 +60,7 @@ describe("the invite pop-up", () => {
       });
     });
     await new Promise((resolve) => api.listen(0, "127.0.0.1", resolve));
-    await promisify(execFile)("npx", ["astro", "build", "--outDir", DIST], {
-      cwd: ROOT,
-      env: { ...process.env, PUBLIC_INVITE_API: `http://127.0.0.1:${api.address().port}` },
-      maxBuffer: 64 * 1024 * 1024,
-    });
+    await build(DIST, `http://127.0.0.1:${api.address().port}`);
     site = await openSite(DIST);
   });
   after(async () => {

@@ -107,8 +107,9 @@ test("the logging page's late-buzz advice names Alarms & reminders and no instal
   assert.doesNotMatch(page, /installed from Google Play/);
 });
 
-test("the install guide says the beta is invite only", () => {
+test("the install guide says the beta is invite only, and how to ask for an invite", () => {
   assert.match(content("/docs/getting-started/"), /Invite only for now/);
+  assert.match(content("/docs/getting-started/"), /Ask\s+for\s+an\s+invite\s+with\s+<strong>Get the beta<\/strong>\s+on\s+the\s+<a href="\/#start">home\s+page<\/a>/);
 });
 
 for (const [what, words] of [

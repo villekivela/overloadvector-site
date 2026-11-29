@@ -111,19 +111,20 @@ it rests.
 a visitor uses on Play and, if they like, a name, sent to `POST /invite-requests` on the app's api
 (the app repository's `SPEC.md`, Distribution). It is on the home page only in a build that names
 that api in `PUBLIC_INVITE_API`, and then both **Get the beta** buttons open it; without its script
-the opening one leads to the closing band and the band's to the contact page. Any other build says
-**Invite only for now** on its closing band and sends nothing.
+the opening one leads to the closing band and the band's to the contact page. A build that names none
+says **Invite only for now** on its closing band and sends nothing.
 
-The dev stage lets a browser send the form from `http://localhost:4321` alone:
+`.env.production` names the prod stage's api, so `npm run build` builds the live form; removing that
+file closes the beta to requests again, and then the tests that expect the form move back.
+`npm run dev` names none. To try the form against the dev stage, which lets a browser send it from
+`http://localhost:4321` alone:
 
 ```sh
 PUBLIC_INVITE_API=<the dev stage's ApiUrl> npm run dev
 ```
 
-To open the beta on the live site, once the route is deployed to prod: commit `.env.production` with
-`PUBLIC_INVITE_API=<prod's ApiUrl>`, say in `getting-started.md` how to ask, and move the tests that
-expect **Invite only for now**. `test/invite.test.mjs` builds the site a second time, into
-`dist-invite/`, naming a stand-in api.
+`test/invite.test.mjs` builds the site twice more: into `dist-invite/`, naming a stand-in api, and
+into `dist-closed/`, naming none.
 
 ### Clips
 
