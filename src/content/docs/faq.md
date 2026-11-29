@@ -46,7 +46,10 @@ Export a backup on the old phone and restore it on the new one. See
 
 Uninstalling the app deletes the data on the phone. Android's backup in your Google account is
 managed in your Google settings, and backup files are yours to delete. If you connected Claude, tap
-**Settings → Delete my account data** first, which deletes the copy on the server.
+**Settings → Delete my account data** first, which deletes the copy on the server and your Overload
+Vector account. Without the app, email
+[support@overloadvector.com](mailto:support@overloadvector.com) from the account's address:
+[the account and its data are deleted within 30 days](/privacy/#delete-your-account).
 
 ## How do I get help?
 
