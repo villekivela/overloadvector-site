@@ -86,7 +86,7 @@ can read the copy and propose. It can't change anything in your app.
 - **Disconnect** stops the copying. The copy stays.
 - **Delete my account data**, in Settings, deletes the copy, any waiting proposals and your Overload
   Vector account. The training on your phone stays. Also remove Overload Vector from Claude's
-  connectors.
+  connectors. Without the app, [ask by email](/privacy/#delete-your-account).
 
 The app asks you to sign in again after a year, and Claude after 90 days.
 
