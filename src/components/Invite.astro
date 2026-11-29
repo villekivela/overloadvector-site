@@ -91,13 +91,17 @@ const API = import.meta.env.PUBLIC_INVITE_API;
     box-sizing: border-box;
     width: min(28rem, calc(100% - 2rem));
     max-height: calc(100% - 2rem);
-    margin: auto;
     padding: 1.5rem;
     border: 1px solid var(--ov-line);
     border-radius: 8px;
     background: var(--ov-bg);
     color: var(--ov-ink);
     text-align: start;
+  }
+  /* In the middle of the window: the home page takes the top margin off each of its blocks, and
+     this outranks that. */
+  dialog.invite:modal {
+    margin: auto;
   }
   .invite::backdrop {
     background: rgb(0 0 0 / 0.65);

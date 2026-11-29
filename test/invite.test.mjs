@@ -241,6 +241,21 @@ describe("the invite pop-up", () => {
     assert.deepEqual([seen.form, seen.sent, seen.email, seen.focused], [true, "", "", "email"]);
   });
 
+  for (const [width, height] of [[1280, 800], [390, 780]]) {
+    test(`it stands in the middle of a ${width} by ${height} window`, async () => {
+      await open({ width, height });
+      await press(BAND);
+      const gaps = await site.run(() => {
+        const { left, right, top, bottom } = document.querySelector("dialog.invite").getBoundingClientRect();
+        const { clientWidth, clientHeight } = document.documentElement;
+        return { sides: [left, clientWidth - right], ends: [top, clientHeight - bottom] };
+      });
+      for (const [one, other] of Object.values(gaps)) {
+        assert.ok(one >= 8 && Math.abs(one - other) <= 2, JSON.stringify(gaps));
+      }
+    });
+  }
+
   test("it works on a phone's width, where the 3D phone is never loaded", async () => {
     await open({ width: 390, height: 760 });
     await send("ada@gmail.com");
