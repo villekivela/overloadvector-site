@@ -1,6 +1,0 @@
-node_modules/
-dist/
-dist-invite/
-dist-closed/
-.astro/
-.DS_Store
