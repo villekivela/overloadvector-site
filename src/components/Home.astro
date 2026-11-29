@@ -116,7 +116,7 @@ const screens: Record<string, { light: string; dark: string; alt: string; clip?:
 // Technique's clip turns the muscles layer on and off: the seconds of each theme's clip between
 // which its muscles are lit. The list beside the phone lights and dims with it. Measure these
 // again whenever the clip is cut again (README, "Clips").
-const LIT: Record<string, { light: Span; dark: Span }> = { mannequin: { dark: [1.33, 4.97], light: [0.1, 3.73] } };
+const LIT: Record<string, { light: Span; dark: Span }> = { mannequin: { dark: [1.33, 5.33], light: [1.27, 5.27] } };
 // A section whose screen has a clip puts only that on the live phone: the clip shows the rest
 // (Technique's plays the mannequin with its muscles on, and off). The pictures keep them all.
 const played = (screen: string) => Boolean(video(`clip-${screen}-light.webm`));
