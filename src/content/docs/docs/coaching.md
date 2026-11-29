@@ -90,8 +90,8 @@ can read the copy and propose. It can't change anything in your app.
 
 The app asks you to sign in again after a year, and Claude after 90 days.
 
-If the sign-in says Overload Vector is invite only for now, the address you used isn't the invited
-one. Try the address you gave for your invite, or [write to support](/contact/).
+If signing in with Google fails, the Google account you chose isn't the invited address. Try the
+address you gave for your invite, or [write to support](/contact/).
 
 ## The coach line
 
