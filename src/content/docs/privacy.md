@@ -56,9 +56,9 @@ data, and we keep it only because you agreed. Your Claude key and photos are nev
 With each copy the server also records the app version, the time, and a random device ID that tells
 your phones apart.
 
-**Sign-in.** You sign in with Google, which handles the sign-in under
-[Google's privacy policy](https://policies.google.com/privacy), or, if we have invited your email
-address, with a one-time code mailed to it. An invitation adds your address to our sign-in service
+**Sign-in.** During the beta you sign in with an email address we have invited: with a one-time
+code mailed to it, or, for a Gmail address, with Google, which handles the sign-in under
+[Google's privacy policy](https://policies.google.com/privacy). An invitation adds your address to our sign-in service
 (Amazon Cognito) before you first sign in. Your email address and your sign-in, with Google or by an
 emailed code, are held by that service. The training copy is filed under an opaque ID, not your name
 or email. It is still your personal data, because the sign-in service can tie the ID back to you.
@@ -85,10 +85,6 @@ again.
 
 ## Other connections the app makes
 
-- **Update check.** The app downloaded from our releases page asks GitHub
-  (`api.github.com`) whether a newer version exists, and downloads it from GitHub when you tap the
-  update. The request says nothing about you or your training; GitHub sees your network address, as
-  any website does. **Settings → Check for updates** switches it off.
 - **Links you open**, such as an exercise's technique video on YouTube, open in your browser and are
   covered by that site's policy.
 
