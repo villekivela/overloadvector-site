@@ -93,6 +93,20 @@ again.
 The site is hosted on GitHub Pages, and GitHub may log visitors' network addresses to run it. We add
 no cookies, analytics or trackers. Your light or dark choice is remembered in your own browser.
 
+## Beta invite requests
+
+The home page can take a request for a beta invite. Our server then keeps what you send: the Google
+account address, your name if you give one, and the time. We use it to add you to the test on
+Google Play and send you the invitation link, and for nothing else. It's stored on Amazon Web
+Services in the region eu-north-1 (Stockholm, Sweden). We delete it once you're invited; otherwise
+it's deleted automatically after 90 days, within a few days of that. It has no recovery copy.
+
+The request is also emailed to us, with your address to reply to, and the service that forwards our
+mail carries it to our mailbox. Nothing deletes that email automatically: we delete that email by
+hand once you're invited, or within 90 days. To have your request removed sooner, write to
+[support@overloadvector.com](mailto:support@overloadvector.com). The form loads nothing from anyone
+else.
+
 ## When you email us
 
 Mail to `support@overloadvector.com` is forwarded to our mailbox by our domain registrar, Porkbun. We
@@ -101,7 +115,8 @@ use it to answer you, and you can ask us to delete it.
 ## Why we may process it, and your rights
 
 The connector's copy is processed with your **consent**, which you can withdraw at any time with
-**Delete my account data**. Email you send us is processed to answer you. Under EU data protection law
+**Delete my account data**. A beta invite request is processed because you send it, to answer it.
+Email you send us is processed to answer you. Under EU data protection law
 you can ask to see, correct, delete or receive your data, object to its processing, and complain to
 your data protection authority. Most of it you can do yourself in the app; for the rest, email us.
 

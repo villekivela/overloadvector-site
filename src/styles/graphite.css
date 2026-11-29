@@ -133,6 +133,17 @@
   line-height: 1.25;
   text-decoration: none;
 }
+/* The same on a button, which brings a rim, a face and a pointer of its own. */
+button.ov-go,
+button.ov-alt {
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+.ov-go[hidden],
+.ov-alt[hidden] {
+  display: none;
+}
 .ov-go {
   background: var(--ov-lit);
   color: var(--ov-on-signal);

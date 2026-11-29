@@ -28,15 +28,17 @@ test("the home page's address is on overloadvector.com", () => {
   assert.match(page("/"), /<link rel="canonical" href="https:\/\/overloadvector\.com\/"\s*\/?>/);
 });
 
-test("the home page's first buttons lead to the band it ends with and to the docs, and the band says the beta is invite only", () => {
+test("the home page's first buttons lead to the band it ends with and to the docs, and both Get the beta buttons ask for an invite", () => {
   const html = page("/");
   const hero = html.slice(html.indexOf("<h1"), html.indexOf('class="facts'));
   assert.match(hero, /href="#start"[^>]*>\s*Get the beta/);
   assert.match(hero, /href="\/docs\/getting-started\/"[^>]*>\s*Read the docs/);
   const band = html.slice(html.indexOf('id="start"'), html.indexOf('<footer class="site-footer'));
   assert.match(band, /<h2[^>]*>\s*Start training\s*<\/h2>/);
-  // Words rather than a link: there is nowhere to send a visitor for an invite yet.
-  assert.match(band, /<p\b[^>]*>\s*Invite only for now\s*<\/p>/);
+  // Both open the invite pop-up (invite.test.mjs); the band's leads to the contact page without it.
+  assert.match(hero, /<a\b[^>]*\bdata-invite\b[^>]*>\s*Get the beta/);
+  assert.match(band, /<a\b[^>]*href="\/contact\/"[^>]*\bdata-invite\b[^>]*>\s*Get the beta/);
+  assert.doesNotMatch(band, /Invite only for now/);
   assert.match(band, /href="\/docs\/getting-started\/"[^>]*>\s*Install guide/);
 });
 

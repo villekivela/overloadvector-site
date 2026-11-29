@@ -11,7 +11,8 @@ weights. Your training stays on your phone, and you need an account only to conn
 Overload Vector is in beta and free. It needs **Android 8.0 or newer** and a 64-bit ARM processor,
 which nearly every recent phone has.
 
-**Invite only for now.** The beta is a test on Google Play. If you've been invited:
+**Invite only for now.** The beta is a test on Google Play. Ask for an invite with **Get the beta**
+on the [home page](/#start). Once you've been invited:
 
 1. On the phone, open the invitation link and accept it.
 2. Install Overload Vector from the Play Store. Google Play keeps it up to date.

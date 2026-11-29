@@ -107,8 +107,9 @@ test("the logging page's late-buzz advice names Alarms & reminders and no instal
   assert.doesNotMatch(page, /installed from Google Play/);
 });
 
-test("the install guide says the beta is invite only", () => {
+test("the install guide says the beta is invite only, and how to ask for an invite", () => {
   assert.match(content("/docs/getting-started/"), /Invite only for now/);
+  assert.match(content("/docs/getting-started/"), /Ask\s+for\s+an\s+invite\s+with\s+<strong>Get the beta<\/strong>\s+on\s+the\s+<a href="\/#start">home\s+page<\/a>/);
 });
 
 for (const [what, words] of [
@@ -124,6 +125,7 @@ for (const [what, words] of [
   ["what each copy records about the phone", /app version[\s\S]*random device ID|random device ID[\s\S]*app version/],
   ["the answer to a proposal being kept 30 days", /your answer[\s\S]*deleted 30 days after Claude made/],
   ["no ads and no trackers", /no ads, no analytics and no\s+trackers/],
+  ["a beta invite request", /Beta invite requests[\s\S]*Google\s+account\s+address[\s\S]*90\s+days[\s\S]*delete\s+that\s+email\s+by\s+hand[\s\S]*support@overloadvector\.com/],
   ["the contact", /Changes and contact[\s\S]*support@overloadvector\.com/],
 ]) {
   test(`the privacy policy covers ${what}`, () => {
