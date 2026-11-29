@@ -58,10 +58,10 @@ Settings shows what the month's check-ins have cost, as an estimate. **Remove** 
 You talk to Claude in the Claude app, and its proposals appear in Overload Vector.
 
 1. In Overload Vector, open **Settings → Connect Claude**. Read what will be copied, tap **Agree**
-   and sign in with Google. If Overload Vector has invited your email address, you can type it instead, all in
-   lowercase, and enter the code mailed to you. With a Gmail address you can use either way and reach
-   the same account. With any other address, always use the code, because signing in with Google would
-   make a separate account.
+   and sign in. During the beta only an invited email address can sign in: the one you gave when
+   you asked for your invite. Type it, all in lowercase, and enter the code mailed to you. With a
+   Gmail address you can sign in with Google instead and reach the same account. With any other
+   address, always use the code: Google is refused for it.
 2. Tap **Add to Claude**. It opens Claude's dialog for adding a custom connector, with the server
    address `https://mcp.overloadvector.com/mcp` filled in. Keep the other settings as they are and
    add it.
@@ -90,8 +90,8 @@ can read the copy and propose. It can't change anything in your app.
 
 The app asks you to sign in again after a year, and Claude after 90 days.
 
-During the beta, the connector's sign-in may be limited to invited testers. If Google won't let
-you in, [write to support](/contact/).
+If the sign-in says Overload Vector is invite only for now, the address you used isn't the invited
+one. Try the address you gave for your invite, or [write to support](/contact/).
 
 ## The coach line
 
