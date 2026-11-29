@@ -9,6 +9,27 @@ Overload Vector is a strength-training app for Android. Your training stays on y
 leaves it only for the things you switch on below. There are no ads, no analytics and no
 trackers, and nothing is sold or shared for advertising.
 
+## Delete your account
+
+This is how to delete your account for **Overload Vector**, the Android app by Ville Kivelä.
+
+- **In the app:** if it has connected Claude since you installed it, open
+  **Settings → Delete my account data** and sign in once more. This deletes the copy of your training
+  on our server, Claude's proposals, waiting or answered, and your Overload Vector account.
+- **Without the app:** email [support@overloadvector.com](mailto:support@overloadvector.com) from
+  your account's email address and ask us to delete it. We delete the account and its data within
+  30 days.
+
+**What's kept.** Nothing of your account, apart from what ages out by itself:
+
+- Server logs, which hold your account's opaque ID but no training data, are kept for 30 days.
+- The database's recovery copies keep deleted data for up to 35 days.
+- A mark holding only that ID, which stops an earlier sign-in from writing the copy back, goes within
+  a few days.
+
+The training on your phone stays there until you uninstall the app. [Backups](#backups) of it are
+separate, and yours to delete.
+
 ## What stays on your phone
 
 Everything you put in the app: programs, sessions, gyms and equipment, bodyweight, goals, notes,
@@ -77,8 +98,10 @@ share it with nobody else.
 it. Server logs, which hold the opaque ID but no training data, are kept for 30 days. The database's recovery copies
 keep deleted data for up to 35 days.
 
-**Deleting it.** **Settings → Delete my account data** deletes the copy, any waiting proposals and your
-Overload Vector account, after you sign in once more. The training on your phone stays.
+**Deleting it.** **Settings → Delete my account data** deletes the copy, Claude's proposals and your
+Overload Vector account, after you sign in once more. Without the app,
+[email us](#delete-your-account) from the account's address, and we delete the account and its data
+within 30 days. The training on your phone stays.
 **Disconnect** only stops the copying. After it, the phone still remembers which account was
 connected, so that a later delete can't remove another one, until you delete that account or connect
 again.
@@ -115,8 +138,8 @@ use it to answer you, and you can ask us to delete it.
 ## Why we may process it, and your rights
 
 The connector's copy is processed with your **consent**, which you can withdraw at any time with
-**Delete my account data**. A beta invite request is processed because you send it, to answer it.
-Email you send us is processed to answer you. Under EU data protection law
+**Delete my account data**, or [by email](#delete-your-account). A beta invite request is
+processed because you send it, to answer it. Email you send us is processed to answer you. Under EU data protection law
 you can ask to see, correct, delete or receive your data, object to its processing, and complain to
 your data protection authority. Most of it you can do yourself in the app; for the rest, email us.
 
