@@ -65,7 +65,9 @@ You talk to Claude in the Claude app, and its proposals appear in Overload Vecto
 2. Tap **Add to Claude**. It opens Claude's dialog for adding a custom connector, with the server
    address `https://mcp.overloadvector.com/mcp` filled in. Keep the other settings as they are and
    add it.
-3. When Claude asks, sign in the same way as in the app.
+3. When Claude asks you to sign in, a page headed **Sign in to Overload Vector** opens. Choose
+   **Continue with Google** or **Sign in with an emailed code**, the way you signed in to the app.
+   For a code, type your invited address on the next page, all in lowercase.
 4. Ask Claude about your training, such as "My wrist hurts today. What should I change?"
 
 <div class="shots part">
