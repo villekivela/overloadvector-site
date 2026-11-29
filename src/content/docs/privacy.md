@@ -3,7 +3,7 @@ title: Privacy policy
 description: What stays on your phone, what leaves it and when, for the Overload Vector app, server and website.
 ---
 
-*Last updated 27 November 2026.*
+*Last updated 29 November 2026.*
 
 Overload Vector is a strength-training app for Android. In short: your training stays on your phone,
 and it leaves only for the things you switch on below. There are no ads, no analytics and no
