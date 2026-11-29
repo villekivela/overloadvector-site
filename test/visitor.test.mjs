@@ -90,6 +90,15 @@ test("nothing published points into the app's private repository", () => {
   }
 });
 
+// The releases repository is private, so a visitor who follows a link into it gets a 404.
+test("no page links to the retired releases page", () => {
+  for (const route of routes) assert.doesNotMatch(page(route), /overloadvector-releases/, route);
+});
+
+test("the install guide says the beta is invite only", () => {
+  assert.match(content("/docs/getting-started/"), /Invite only for now/);
+});
+
 for (const [what, words] of [
   ["what stays on the phone", /What stays on your phone[\s\S]*Everything you put in the app/],
   ["Android's backup to Google", /Android(?:'|&#39;|’)s backup<\/strong> copies/],

@@ -11,22 +11,12 @@ weights. Your training stays on your phone, and you need an account only to conn
 Overload Vector is in beta and free. It needs **Android 8.0 or newer** and a 64-bit ARM processor,
 which nearly every recent phone has.
 
-1. On the phone, open the
-   [latest release](https://github.com/villekivela/overloadvector-releases/releases/latest) in the
-   browser.
-2. Download the `.apk` file and open it. The first time, Android asks you to allow installs from
-   your browser.
-3. Open Overload Vector.
+**Invite only for now.** The beta is a test on Google Play. If you've been invited:
 
-Updates come through the app. A banner on **Today** offers each new version. Tap it and confirm
-Android's "Update this app?". To stop the check, switch off **Settings → Check for updates**.
-
-### From Google Play
-
-Invited to the test on Google Play? Open the invitation link on the phone, accept it and install
-Overload Vector from the Play Store. Google Play keeps the app up to date, so it has no update
-banner and no **Check for updates**. Allow the app's exact alarms too, or the buzz that ends a
-[rest](/docs/logging/#rest) can come late.
+1. On the phone, open the invitation link and accept it.
+2. Install Overload Vector from the Play Store. Google Play keeps it up to date.
+3. Open Overload Vector. If its **Settings** has an **Alarms & reminders** row, tap it and allow
+   exact alarms, or the buzz that ends a [rest](/docs/logging/#rest) can come late.
 
 ## Setup
 

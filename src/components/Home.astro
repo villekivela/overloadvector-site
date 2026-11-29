@@ -8,7 +8,6 @@ import { getImage, Image } from "astro:assets";
 import BigMark from "./BigMark.astro";
 import Mark from "./Mark.astro";
 
-const BETA = "https://github.com/villekivela/overloadvector-releases/releases/latest";
 const INSTALL = "/docs/getting-started/";
 
 // Each thing the app does for the reader: a heading that says what the reader gets, one sentence, a
@@ -383,7 +382,7 @@ const path = (points: number[][]) => `M${points.map((point) => point.map((value)
     <Mark />
     <h2>Start training</h2>
     <div class="actions">
-      <a class="ov-go" href={BETA}>Get the beta</a>
+      <p class="closed">Invite only for now</p>
       <a class="ov-alt" href={INSTALL}>Install guide</a>
     </div>
   </div>
@@ -981,7 +980,7 @@ const path = (points: number[][]) => `M${points.map((point) => point.map((value)
     color: var(--ov-on-signal);
   }
 
-  /* ---------- What the page ends with: privacy, then the band that offers the beta. ---------- */
+  /* ---------- What the page ends with: privacy, then the beta's band. ---------- */
   .home-closing {
     margin-top: clamp(5rem, 14vh, 12.5rem);
   }
@@ -1016,12 +1015,15 @@ const path = (points: number[][]) => `M${points.map((point) => point.map((value)
   }
   .home-cta .actions {
     position: relative;
+    align-items: center;
   }
-  /* On the orange band the primary action is the app's ink button, and the other its outlined one. */
-  .home-cta .ov-go {
-    background: #1c1c1f;
-    color: #fff;
+  /* There is nothing to press for an invite yet, so these are words on the band, not a button. */
+  .home-cta .closed {
+    margin: 0;
+    padding-inline-end: 0.5rem;
+    font-weight: 600;
   }
+  /* On the orange band a button is the app's outlined one. */
   .home-cta .ov-alt {
     background: none;
     box-shadow: inset 0 0 0 1px var(--ov-on-signal);
