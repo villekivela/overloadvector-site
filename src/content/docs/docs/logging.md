@@ -78,8 +78,9 @@ session's exercises with a dot for each set.
 
 </div>
 
-Tap an exercise's name for its details: the technique video, how the movement looks, the muscles it
-works, your goal and trend, and **Swap** or **Remove** while nothing is logged on it.
+Tap an exercise's name for its details: how the movement looks, the muscles it works, your goal and
+trend, **Search technique videos** (or your own video, once you add its link in the exercise
+library), and **Swap** or **Remove** while nothing is logged on it.
 
 An exercise on an adjustable bench has a **Bench** row above its sets. Tap it, then lay the phone on
 the backrest to read the angle, or type it.
