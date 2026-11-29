@@ -22,6 +22,13 @@ After that the app updates itself. When a newer version is out, a banner on **To
 tap it, and confirm Android's "Update this app?". You can switch the check off in **Settings →
 Check for updates**.
 
+### From Google Play
+
+Invited to the test on Google Play? Open the invitation link on the phone, accept, and install
+Overload Vector from the Play Store. Google Play then keeps it up to date, so the app has no update
+banner and no **Check for updates**. Allow its exact alarms too, so the rest buzz is on time
+([Rest](/docs/logging/#rest)).
+
 ## Setup
 
 On its first start the app asks a few questions, one on each screen. You can skip most of them, and
@@ -53,8 +60,11 @@ If you have a recent injury, pain that spreads down an arm or leg, numbness or r
 if exercise brings chest pain, unusual breathlessness or other heart symptoms, see a doctor or
 physio before you start.
 
-**Moving from another phone?** Tap **Restore from a backup** under the first screen's Start button
-instead. See [Backups and moving to a new phone](/docs/backups/).
+**Moving from another phone?** On the first screen, tap **Restore from a backup** under **Before
+you start** instead. See [Backups and moving to a new phone](/docs/backups/).
+
+**Coming from Hevy or Strong?** Tap **Import your history** just below it, then walk through
+Setup. See [Coming from Hevy or Strong](/docs/import/).
 
 You can walk through Setup again from **Settings → Run setup again**. Only what you change is kept.
 
