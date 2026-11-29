@@ -54,9 +54,8 @@ Rest starts when you log a set and runs at the top of the screen. Tap it to add 
 seconds, or to end it. When rest is over the phone vibrates, also with the screen off, and a
 notification shows the next set. Allow notifications to see it on the lock screen.
 
-If you installed from Google Play, Android may hold the buzz back while the phone sleeps. To stop
-that, open the app's **Settings**, tap **Alarms & reminders** and allow exact alarms. The row shows only while
-they are off.
+Android may hold the buzz back while the phone sleeps. To stop that, open the app's **Settings**,
+tap **Alarms & reminders** and allow exact alarms. The row shows only while they are off.
 
 There's no rest between the two exercises of a superset, before a drop, or after an exercise's last
 set.

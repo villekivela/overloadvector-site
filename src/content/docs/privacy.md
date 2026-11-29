@@ -85,10 +85,6 @@ again.
 
 ## Other connections the app makes
 
-- **Update check.** The app downloaded from our releases page asks GitHub
-  (`api.github.com`) whether a newer version exists, and downloads it from GitHub when you tap the
-  update. The request says nothing about you or your training; GitHub sees your network address, as
-  any website does. **Settings → Check for updates** switches it off.
 - **Links you open**, such as an exercise's technique video on YouTube, open in your browser and are
   covered by that site's policy.
 

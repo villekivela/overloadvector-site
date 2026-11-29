@@ -95,6 +95,18 @@ test("no page links to the retired releases page", () => {
   for (const route of routes) assert.doesNotMatch(page(route), /overloadvector-releases/, route);
 });
 
+// Google Play alone installs and updates the app, so no page speaks of its own update check or of
+// where else it might have come from.
+test("the privacy policy names no update check, and the app asks GitHub nothing", () => {
+  assert.doesNotMatch(content("/privacy/"), /Update check|api\.github\.com|Check for updates/);
+});
+
+test("the logging page's advice on late buzzes is for every install", () => {
+  const page = content("/docs/logging/");
+  assert.match(page, /Alarms(?:\s|&amp;|&#38;|&)+reminders/);
+  assert.doesNotMatch(page, /installed from Google Play/);
+});
+
 test("the install guide says the beta is invite only", () => {
   assert.match(content("/docs/getting-started/"), /Invite only for now/);
 });
@@ -107,7 +119,6 @@ for (const [what, words] of [
   ["the sign-in", /Amazon Cognito/],
   ["where the copy is kept", /eu-north-1/],
   ["how to delete it", /Deleting it\.[\s\S]*Delete my account data[\s\S]*deletes the copy/],
-  ["the update check", /api\.github\.com[\s\S]*says nothing about you/],
   ["the Changes and earlier answers a check-in sends", /Changes in force[\s\S]*earlier check-in/],
   ["the training days and library the copy holds", /What is copied\.[\s\S]*training\s+days[\s\S]*exercise\s+library[\s\S]*check-ins/],
   ["what each copy records about the phone", /app version[\s\S]*random device ID|random device ID[\s\S]*app version/],
