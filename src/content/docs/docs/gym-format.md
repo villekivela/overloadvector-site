@@ -73,7 +73,7 @@ A made-up gym:
 | `unconfirmed` | no | The ladder is a guess: the first time an exercise is done on it, the session asks for the weights printed on the stack. Default `true` without a `ladder`, `false` with one. |
 | `serves` | no | Library exercise ids done on it, so "Which machine?" never asks for them here. Each id once per file; only machine, cable and Smith machine exercises for a `stack` or `plate_loaded` item. |
 | `cableStation` | no | `true` makes this `stack` the gym's one shared cable station: every cable exercise at the gym defaults to it. At most one per file. |
-| `makeModel` | no | Free text, the item's make and model (`Hammer Strength Iso-Lateral Chest Press`). Absent is none; it must not be empty. |
+| `makeModel` | no | Free text, the item's make and model (`Acme Plate-Loaded Chest Press`). Absent is none; it must not be empty. |
 
 ### Ladders
 
