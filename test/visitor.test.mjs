@@ -95,13 +95,13 @@ test("no page links to the retired releases page", () => {
   for (const route of routes) assert.doesNotMatch(page(route), /overloadvector-releases/, route);
 });
 
-// Google Play alone installs and updates the app, so no page speaks of its own update check or of
-// where else it might have come from.
-test("the privacy policy names no update check, and the app asks GitHub nothing", () => {
+// Google Play alone installs and updates the app: it has no update check, and no advice is for one
+// kind of install.
+test("the privacy policy names no update check", () => {
   assert.doesNotMatch(content("/privacy/"), /Update check|api\.github\.com|Check for updates/);
 });
 
-test("the logging page's advice on late buzzes is for every install", () => {
+test("the logging page's late-buzz advice names Alarms & reminders and no install source", () => {
   const page = content("/docs/logging/");
   assert.match(page, /Alarms(?:\s|&amp;|&#38;|&)+reminders/);
   assert.doesNotMatch(page, /installed from Google Play/);
