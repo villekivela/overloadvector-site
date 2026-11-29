@@ -46,8 +46,8 @@ What you press is drawn as the app draws its buttons (owner, 2026-11-28): 8 px o
 label in Inter Medium, the primary action in the signal under near-black words (the app's deeper
 orange `#e05218` on the light theme) and the one beside it in the app's tonal grey. A picked answer
 in Progression is filled in the app's ink, as the app fills a picked choice. On the orange closing
-band the primary action is the ink button and the other is outlined. The closing band itself and
-the big mark behind the phone keep the mark's stepped corner.
+band a button is outlined; it has no primary one while the beta is invite only. The closing band
+itself and the big mark behind the phone keep the mark's stepped corner.
 
 Both themes meet WCAG AA, which `test/contrast.test.mjs` checks on the home page, two docs pages,
 the FAQ and the privacy policy: text at 4.5:1, large text and the rim or line that tells a control's state at 3:1.
@@ -77,8 +77,8 @@ checks that, and that no page joins a sentence with a dash. A new page goes in t
 ### The home page
 
 `src/components/Home.astro` is the whole home page: the name and the pitch, then what the app
-does, section by section, beside one phone, then privacy and the band that offers the beta.
-`index.mdx` only gives the page its title and description.
+does, section by section, beside one phone, then privacy and the closing band, which says the beta
+is invite only. `index.mdx` only gives the page its title and description.
 
 Each section has a small working model of what it describes, drawn by the page: Program's 12-week
 block, Logging's set and its reps-in-reserve chips, Technique's muscles,

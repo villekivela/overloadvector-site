@@ -28,16 +28,15 @@ test("the home page's address is on overloadvector.com", () => {
   assert.match(page("/"), /<link rel="canonical" href="https:\/\/overloadvector\.com\/"\s*\/?>/);
 });
 
-const BETA = /href="https:\/\/github\.com\/villekivela\/overloadvector-releases\/releases\/latest"[^>]*>\s*Get the beta/;
-
-test("the home page's first buttons lead to the band it ends with and to the docs, and the band offers the beta", () => {
+test("the home page's first buttons lead to the band it ends with and to the docs, and the band says the beta is invite only", () => {
   const html = page("/");
   const hero = html.slice(html.indexOf("<h1"), html.indexOf('class="facts'));
   assert.match(hero, /href="#start"[^>]*>\s*Get the beta/);
   assert.match(hero, /href="\/docs\/getting-started\/"[^>]*>\s*Read the docs/);
   const band = html.slice(html.indexOf('id="start"'), html.indexOf('<footer class="site-footer'));
   assert.match(band, /<h2[^>]*>\s*Start training\s*<\/h2>/);
-  assert.match(band, BETA);
+  // Words rather than a link: there is nowhere to send a visitor for an invite yet.
+  assert.match(band, /<p\b[^>]*>\s*Invite only for now\s*<\/p>/);
   assert.match(band, /href="\/docs\/getting-started\/"[^>]*>\s*Install guide/);
 });
 

@@ -44,7 +44,7 @@ test("text is in Inter", async () => {
   onlyIn("Inter", await fontsOf(".sl-markdown-content > p"), "a paragraph");
   onlyIn("Inter", await fontsOf(".sl-markdown-content td"), "a table cell");
   onlyIn("Inter", await fontsOf(".site-footer p"), "the footer");
-  await site.visit("/docs/getting-started/");
+  await site.visit("/docs/program-format/");
   onlyIn("Inter", await fontsOf(".sl-markdown-content h3"), "a smaller heading");
   onlyIn("Inter", await fontsOf(".sl-markdown-content li > code"), "a word of code in a sentence");
   await site.visit("/");
