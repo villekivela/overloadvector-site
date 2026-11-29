@@ -1,0 +1,170 @@
+---
+// The beta invite pop-up (README, The beta invite): a visitor's Google account address and a name,
+// sent to the app's api. It is on the page only in a build that names the api, and it loads nothing
+// from anyone else. Every [data-invite] on the page opens it.
+const API = import.meta.env.PUBLIC_INVITE_API;
+---
+
+<dialog class="invite" aria-labelledby="invite-title" aria-describedby="invite-about" data-to={`${API}/invite-requests`}>
+  <h2 id="invite-title">Get the beta</h2>
+  <p id="invite-about">
+    The invitation link comes to your address. The address and your name are kept until you're invited, or for 90
+    days. <a href="/privacy/#beta-invite-requests">Privacy policy</a>
+  </p>
+  <form class="invite-form">
+    <label>Gmail address you use on Google Play <input type="email" name="email" required maxlength="254" autocomplete="email" /></label>
+    <label>Name (optional) <input type="text" name="name" maxlength="100" autocomplete="name" /></label>
+    {/* No person sees this field: a request with it filled in is a bot's, and the api keeps nothing of it. */}
+    <input type="text" name="website" hidden autocomplete="off" tabindex="-1" />
+    <button class="ov-go" type="submit">Send</button>
+  </form>
+  {/* Both stand empty from the start, so that a screen reader hears what is put in them. */}
+  <p class="invite-error" role="alert"></p>
+  <p class="invite-sent" role="status"></p>
+  <button class="ov-alt invite-close" type="button">Close</button>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>("dialog.invite");
+  if (dialog) {
+    const form = dialog.querySelector<HTMLFormElement>(".invite-form")!;
+    const email = form.querySelector<HTMLInputElement>('[name="email"]')!;
+    const send = form.querySelector<HTMLButtonElement>('[type="submit"]')!;
+    const error = dialog.querySelector<HTMLElement>('[role="alert"]')!;
+    const sent = dialog.querySelector<HTMLElement>('[role="status"]')!;
+    const close = dialog.querySelector<HTMLButtonElement>(".invite-close")!;
+    /** What an answer that isn't a received request means to the visitor. */
+    const refusals: Record<number, string> = {
+      400: "Check the address, then send it again.",
+      429: "Too many requests just now. Try again in a minute.",
+    };
+    const FAILED = "Couldn't send it. Try again.";
+
+    for (const opener of document.querySelectorAll<HTMLElement>("[data-invite]")) {
+      opener.hidden = false;
+      opener.addEventListener("click", (event) => {
+        event.preventDefault();
+        if (sent.textContent) {
+          form.reset();
+          form.hidden = false;
+          sent.textContent = "";
+        }
+        dialog.showModal();
+        if (!form.hidden) email.focus();
+      });
+    }
+    close.addEventListener("click", () => dialog.close());
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (send.disabled) return;
+      error.textContent = "";
+      send.disabled = true;
+      send.textContent = "Sending…";
+      let refusal = FAILED;
+      try {
+        const response = await fetch(dialog.dataset.to!, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(Object.fromEntries(new FormData(form))),
+          signal: AbortSignal.timeout(15_000),
+        });
+        refusal = response.status === 202 ? "" : (refusals[response.status] ?? FAILED);
+      } catch {
+        // No answer: offline, or the api can't be reached.
+      }
+      send.disabled = false;
+      send.textContent = "Send";
+      if (refusal) {
+        error.textContent = refusal;
+        return;
+      }
+      form.hidden = true;
+      sent.textContent = "Sent. The invitation link comes to your address once you're added.";
+      close.focus();
+    });
+  }
+</script>
+
+<style>
+  .invite {
+    box-sizing: border-box;
+    width: min(28rem, calc(100% - 2rem));
+    max-height: calc(100% - 2rem);
+    margin: auto;
+    padding: 1.5rem;
+    border: 1px solid var(--ov-line);
+    border-radius: 8px;
+    background: var(--ov-bg);
+    color: var(--ov-ink);
+    text-align: start;
+  }
+  .invite::backdrop {
+    background: rgb(0 0 0 / 0.65);
+  }
+  .invite h2 {
+    margin: 0 0 0.5rem;
+    font-family: var(--ov-font-title);
+    font-size: 2.25rem;
+    font-stretch: 75%;
+    font-weight: 800;
+    line-height: 0.95;
+    text-transform: uppercase;
+  }
+  .invite p {
+    margin: 0;
+    color: var(--ov-muted);
+  }
+  .invite p a {
+    color: var(--ov-ink);
+  }
+  .invite-form {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1.25rem;
+  }
+  .invite-form[hidden] {
+    display: none;
+  }
+  .invite label {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0;
+    font-weight: 500;
+  }
+  .invite input {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: 0.65em 0.75em;
+    border: 1px solid var(--ov-rim);
+    border-radius: 8px;
+    background: var(--ov-raised);
+    color: var(--ov-ink);
+    font: inherit;
+    font-weight: 400;
+  }
+  .invite button[disabled] {
+    cursor: progress;
+    filter: none;
+  }
+  .invite .invite-error,
+  .invite .invite-sent {
+    margin-top: 1rem;
+    color: var(--ov-ink);
+    font-weight: 600;
+  }
+  .invite .invite-error {
+    padding-inline-start: 0.75rem;
+    box-shadow: inset 3px 0 var(--ov-signal);
+  }
+  .invite .invite-error:empty,
+  .invite .invite-sent:empty {
+    display: none;
+  }
+  .invite-close {
+    display: block;
+    margin-top: 0.75rem;
+    margin-inline-start: auto;
+  }
+</style>

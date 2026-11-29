@@ -113,6 +113,7 @@ for (const [what, words] of [
   ["what each copy records about the phone", /app version[\s\S]*random device ID|random device ID[\s\S]*app version/],
   ["the answer to a proposal being kept 30 days", /your answer[\s\S]*deleted 30 days after Claude made/],
   ["no ads and no trackers", /no ads, no analytics and no\s+trackers/],
+  ["a beta invite request", /Beta invite requests[\s\S]*Google\s+account\s+address[\s\S]*90\s+days[\s\S]*delete\s+that\s+email\s+by\s+hand[\s\S]*support@overloadvector\.com/],
   ["the contact", /Changes and contact[\s\S]*support@overloadvector\.com/],
 ]) {
   test(`the privacy policy covers ${what}`, () => {

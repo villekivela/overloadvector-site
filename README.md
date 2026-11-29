@@ -46,8 +46,9 @@ What you press is drawn as the app draws its buttons (owner, 2026-11-28): 8 px o
 label in Inter Medium, the primary action in the signal under near-black words (the app's deeper
 orange `#e05218` on the light theme) and the one beside it in the app's tonal grey. A picked answer
 in Progression is filled in the app's ink, as the app fills a picked choice. On the orange closing
-band a button is outlined; it has no primary one while the beta is invite only. The closing band
-itself and the big mark behind the phone keep the mark's stepped corner.
+band the primary action is the ink button and the other is outlined; while the beta takes no
+requests it has no primary one. The closing band itself and the big mark behind the phone keep the
+mark's stepped corner.
 
 Both themes meet WCAG AA, which `test/contrast.test.mjs` checks on the home page, two docs pages,
 the FAQ and the privacy policy: text at 4.5:1, large text and the rim or line that tells a control's state at 3:1.
@@ -103,6 +104,25 @@ drawn from the model by `npm run stills` (it needs Chrome, as the tests do). Run
 the model, a pose or a screenshot the home page shows, and commit what it draws. Today's still stands
 as the page opens, and holds the live phone's place until the model has loaded; the others stand as
 it rests.
+
+### The beta invite
+
+`src/components/Invite.astro` is the pop-up that asks for a beta invite: the Google account address
+a visitor uses on Play and, if they like, a name, sent to `POST /invite-requests` on the app's api
+(the app repository's `SPEC.md`, Distribution). It is on the home page only in a build that names
+that api in `PUBLIC_INVITE_API`, and then both **Get the beta** buttons open it. Any other build
+says **Invite only for now** on its closing band and sends nothing.
+
+The dev stage lets a browser send the form from `http://localhost:4321` alone:
+
+```sh
+PUBLIC_INVITE_API=<the dev stage's ApiUrl> npm run dev
+```
+
+To open the beta on the live site, once the route is deployed to prod: commit `.env.production` with
+`PUBLIC_INVITE_API=<prod's ApiUrl>`, say in `getting-started.md` how to ask, and move the tests that
+expect **Invite only for now**. `test/invite.test.mjs` builds the site a second time, into
+`dist-invite/`, naming a stand-in api.
 
 ### Clips
 

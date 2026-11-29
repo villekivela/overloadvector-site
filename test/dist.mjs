@@ -6,15 +6,15 @@ import { fileURLToPath } from "node:url";
 export const DIST = fileURLToPath(new URL("../dist/", import.meta.url));
 
 /** Every built file, as a path under dist/. */
-export function builtFiles() {
-  if (!existsSync(DIST)) throw new Error("nothing is built: run npm run build first");
-  return readdirSync(DIST, { recursive: true, withFileTypes: true })
+export function builtFiles(dist = DIST) {
+  if (!existsSync(dist)) throw new Error("nothing is built: run npm run build first");
+  return readdirSync(dist, { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile())
-    .map((entry) => relative(DIST, join(entry.parentPath, entry.name)));
+    .map((entry) => relative(dist, join(entry.parentPath, entry.name)));
 }
 
-export function read(path) {
-  return readFileSync(join(DIST, path));
+export function read(path, dist = DIST) {
+  return readFileSync(join(dist, path));
 }
 
 /** The HTML a visitor gets at a route such as `/` or `/privacy/`. */
