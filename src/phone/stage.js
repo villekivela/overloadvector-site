@@ -1,24 +1,22 @@
-// Drives the home page's phone from the scroll: it turns from its back to its front through the
-// hero, then stays pinned while each feature section puts its own screen on it. Loaded only when
-// the animated page runs, so three.js is never fetched for the stills.
+// Drives the home page's phone from the scroll: it turns a little into place as the scroll begins,
+// then stands still, pinned, while each feature section puts its own screen on it, or plays its
+// clip there. Loaded only when the animated page runs, so neither three.js nor a clip is ever
+// fetched for the stills.
 import { createPhone, POSES } from "./phone.js";
 import { story } from "./story.js";
 
 const ease = (t) => t * t * (3 - 2 * t);
 const lerp = (from, to, t) => from + (to - from) * t;
 
-// A new screen arrives over this many milliseconds: the phone swings a little the way the page
-// is going and draws back, the screens crossfade while it is turned, and it settles again.
-const CHANGE = 550;
-const SWING = { yaw: 0.13, size: 0.015 };
-// How far the phone leans with the story's drift, in radians.
-const LEAN = { yaw: 0.07, pitch: -0.02 };
+// A new screen crossfades in over this many milliseconds.
+const CHANGE = 300;
+// What the clips are encoded as (scripts/clips.mjs): VP9, and H.264 High at level 3.1.
+const CODECS = { webm: 'video/webm; codecs="vp9"', mp4: 'video/mp4; codecs="avc1.64001F"' };
 
 /** Starts the phone in `stage`, an element holding a canvas and the screens' addresses. */
 export function startStage(stage) {
   const canvas = stage.querySelector("canvas");
   const screens = JSON.parse(stage.dataset.screens);
-  const hero = document.querySelector(".home .hero");
   const sections = [...document.querySelectorAll(".home [data-screen]")];
   const root = document.documentElement;
   const phone = createPhone(canvas, { pixelRatio: Math.min(window.devicePixelRatio, 2) });
@@ -42,11 +40,52 @@ export function startStage(stage) {
     );
   }
 
+  // Clips by "screen:theme", made the first time their screen is shown. Muted and looping, a
+  // clip plays only while its screen is the one shown, from its start each time. Until its first
+  // frame is drawn the phone shows the still of that frame, and once paused, the frame it stopped on.
+  const clips = new Map();
+  function clipOf(key) {
+    const [screen, theme] = key.split(":");
+    const sources = screens[screen].clip?.[theme];
+    // A browser that can't say when a frame is ready keeps the still.
+    if (!sources || !("requestVideoFrameCallback" in HTMLVideoElement.prototype)) return null;
+    if (!clips.has(key)) {
+      const video = document.createElement("video");
+      Object.assign(video, { muted: true, loop: true, playsInline: true, preload: "auto" });
+      // VP9 first, and H.264 for a browser without it, which the codecs let skip the WebM unloaded.
+      for (const [kind, src] of Object.entries(sources)) {
+        video.append(Object.assign(document.createElement("source"), { src, type: CODECS[kind] }));
+      }
+      const clip = { video, texture: phone.videoScreen(video), drawn: false };
+      // Each new frame draws the phone again.
+      const next = () => {
+        if (!video.paused) clip.drawn = true;
+        redraw();
+        video.requestVideoFrameCallback(next);
+      };
+      video.requestVideoFrameCallback(next);
+      clips.set(key, clip);
+    }
+    return clips.get(key);
+  }
+  /** Plays the clip of `key` if it has one, and stops every other. */
+  function play(key) {
+    for (const [other, { video }] of clips) if (other !== key && !video.paused) video.pause();
+    const clip = key && clipOf(key);
+    if (!clip?.video.paused || clip.refused) return;
+    clip.drawn = false;
+    clip.video.currentTime = 0;
+    // Refused, as by a browser that saves power: the still stays, and it isn't asked again.
+    clip.video.play().catch(() => (clip.refused = true));
+  }
+  const screenOf = (key) => {
+    const clip = clips.get(key);
+    return clip?.drawn ? clip.texture : loaded.get(key);
+  };
+
   let shown = null;
   let change = null;
   let queued = false;
-  let lastScroll = window.scrollY;
-  let towards = 1;
   let sized = false;
 
   function redraw() {
@@ -58,65 +97,57 @@ export function startStage(stage) {
   function frame(now) {
     queued = false;
     if (!sized || root.dataset.home !== "live") return;
-    if (window.scrollY !== lastScroll) towards = window.scrollY > lastScroll ? 1 : -1;
-    lastScroll = window.scrollY;
-    const { turn, screen, drift } = story({
+    const { turn, screen } = story({
       scrollY: window.scrollY,
       viewport: window.innerHeight,
-      turnOver: hero.offsetHeight * 0.5,
       sections: sections.map((section) => {
         const { top, bottom } = section.getBoundingClientRect();
         return { screens: section.dataset.screen.split(" "), top: top + window.scrollY, bottom: bottom + window.scrollY };
       }),
     });
 
-    for (const section of sections) section.toggleAttribute("data-active", section.dataset.screen.split(" ").includes(screen));
     phone.setFinish(theme());
     const wanted = keyOf(screen);
     ask(wanted);
     if (!change && wanted !== shown && loaded.has(wanted)) {
-      // The first screen and a change of theme just appear; a new section's screen arrives.
+      // The first screen and a change of theme just appear; a new section's screen fades in.
       const sameTheme = shown?.split(":")[1] === wanted.split(":")[1];
-      if (sameTheme) {
-        // Within one section the screens only crossfade: the phone swings between sections.
-        const names = [shown, wanted].map((key) => key.split(":")[0]);
-        const within = sections.some((section) => names.every((name) => section.dataset.screen.split(" ").includes(name)));
-        change = { from: shown, to: wanted, start: now, towards: within ? 0 : towards };
-      }
+      if (sameTheme) change = { from: shown, to: wanted, start: now };
       else shown = wanted;
     }
     let t = 0;
     if (change) {
       t = Math.min(1, (now - change.start) / CHANGE);
-      // The screens change through the middle half of the swing.
-      const blend = ease(Math.min(1, Math.max(0, (t - 0.25) * 2)));
-      phone.setScreen(loaded.get(change.from), loaded.get(change.to), blend);
+      phone.setScreen(screenOf(change.from), screenOf(change.to), ease(t));
       if (t >= 0.5) shown = change.to;
     } else if (shown) {
-      phone.setScreen(loaded.get(shown));
+      phone.setScreen(screenOf(shown));
     }
 
-    // The phone leans a little with the scroll, once its front has come round.
-    const facing = ease(turn);
-    const lean = drift * facing;
-    const swing = change ? Math.sin(Math.PI * ease(t)) * change.towards : 0;
+    const placed = ease(turn);
     phone.setPose({
-      size: 1 - Math.abs(swing) * SWING.size,
-      yaw: lerp(POSES.back.yaw, POSES.front.yaw, facing) + lean * LEAN.yaw + swing * SWING.yaw,
-      pitch: lerp(POSES.back.pitch, POSES.front.pitch, facing) + lean * LEAN.pitch,
-      roll: lerp(POSES.back.roll, POSES.front.roll, facing),
+      yaw: lerp(POSES.open.yaw, POSES.front.yaw, placed),
+      pitch: lerp(POSES.open.pitch, POSES.front.pitch, placed),
+      roll: lerp(POSES.open.roll, POSES.front.roll, placed),
     });
     phone.render();
 
-    // What the canvas shows, for a reader who can't see it and for the tests.
-    const side = turn < 0.5 ? "back" : "front";
+    // What the canvas shows, for a reader who can't see it and for the tests. It is ready to take
+    // the picture's place only once it has a screen.
     const showing = shown?.split(":")[0];
-    stage.dataset.facing = side;
-    if (showing) stage.dataset.screen = showing;
-    canvas.setAttribute("aria-label", side === "front" && showing ? screens[showing].alt : stage.dataset.backAlt);
-    stage.dataset.ready = "";
+    if (showing) {
+      stage.dataset.screen = showing;
+      canvas.setAttribute("aria-label", screens[showing].alt);
+      stage.dataset.ready = "";
+    }
 
     if (change && t >= 1) change = null;
+    // A clip starts once its screen has faded in, and stops as another begins to.
+    play(change ? null : shown);
+    // Which clip is playing, for the tests.
+    const running = [...clips].find(([, { video }]) => !video.paused)?.[0].split(":")[0];
+    if (running) stage.dataset.playing = running;
+    else delete stage.dataset.playing;
     if (change || (wanted !== shown && loaded.has(wanted))) redraw();
   }
 
