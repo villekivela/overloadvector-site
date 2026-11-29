@@ -11,7 +11,7 @@ trackers, and nothing is sold or shared for advertising.
 
 ## Delete your account
 
-This is how to delete your account for **Overload Vector**, the Android app by Ville Kivelä.
+This is how to delete your account for **Overload Vector**, the Android app.
 
 - **In the app:** if it has connected Claude since you installed it, open
   **Settings → Delete my account data** and sign in once more. This deletes the copy of your training
