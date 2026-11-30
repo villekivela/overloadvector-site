@@ -77,9 +77,11 @@ session's exercises with a dot for each set.
 
 </div>
 
-Tap an exercise's name for its details: how the movement looks, the muscles it works, your goal and
-trend, **Search technique videos** (or your own video, once you add its link in the exercise
-library), and **Swap** or **Remove** while nothing is logged on it.
+Tap an exercise's name for its details, in two tabs. **How to** shows how the movement looks, the
+muscles it works, the machine and gym, the program's note, the technique note and **Search technique
+videos** (or your own video, once you add its link in the exercise library). **History** has your
+goal or trend and the sessions you've done it. The **⋮** beside the name has **Swap** and **Remove**
+while nothing is logged on it.
 
 An exercise on an adjustable bench has a **Bench** row above its sets. Tap it, then lay the phone on
 the backrest to read the angle, or type it.
@@ -105,7 +107,7 @@ number.
 Add, remove, reorder or swap exercises and sets, for this session only. Add an exercise from the
 **⋮** menu at the top.
 
-In a program's session, **Save changes** in an exercise's details keeps some changes for the rest of
+In a program's session, **Save changes** in the **⋮** of an exercise's details keeps some changes for the rest of
 the block, once you accept what it shows. It keeps a swap, the number of sets, an RIR change shared
 by every set, and an exercise you added and logged. Rep targets, techniques and the order stay in
 the session.
