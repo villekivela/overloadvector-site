@@ -3,7 +3,7 @@ title: Privacy policy
 description: What stays on your phone, what leaves it and when, for the Overload Vector app, server and website.
 ---
 
-*Last updated 29 November 2026.*
+*Last updated 30 November 2026.*
 
 Overload Vector is a strength-training app for Android. Your training stays on your phone and
 leaves it only for the things you switch on below. There are no ads, no analytics and no
@@ -77,10 +77,14 @@ data, and we keep it only because you agreed. Your Claude key and photos are nev
 With each copy the server also records the app version, the time, and a random device ID that tells
 your phones apart.
 
-**Sign-in.** During the beta you sign in with an email address we have invited: with a one-time
-code mailed to it, or, for a Gmail address, with Google, which handles the sign-in under
-[Google's privacy policy](https://policies.google.com/privacy). An invitation adds your address to our sign-in service
-(Amazon Cognito) before you first sign in. Your email address and your sign-in, with Google or by an
+**Sign-in.** You sign in with your email address: with a one-time code mailed to it, or, for a
+Gmail address, with Google, which handles the sign-in under
+[Google's privacy policy](https://policies.google.com/privacy). Your address is added to our sign-in service
+(Amazon Cognito) before you first sign in, by an invitation or by **Connect Claude** itself. In a
+copy of the app installed from Google Play, Connect Claude asks for your address, and the app asks
+Google Play to confirm that it is a genuine copy installed from Google Play. Our server sends that
+answer to Google to read. For the check, the server keeps a hash of your address, not the address
+itself. It is good for 10 minutes and then deleted, usually within a day or two. Your email address and your sign-in, with Google or by an
 emailed code, are held by that service. The training copy is filed under an opaque ID, not your name
 or email. It is still your personal data, because the sign-in service can tie the ID back to you.
 
