@@ -20,8 +20,8 @@ One program runs at a time. Starting another keeps the old one and its sessions.
 ## The Program tab
 
 The tabs under the title are the blocks. Pick one to see its weeks, its days and each day's
-exercises. Tap an exercise to edit it. A finished block has **Review**, which shows your lifts, the
-sessions you did, your volume and your records.
+exercises. Tap an exercise to open it, and edit it on its **Sets** tab. A finished block has
+**Review**, which shows your lifts, the sessions you did, your volume and your records.
 
 <div class="shots">
 
