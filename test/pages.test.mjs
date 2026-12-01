@@ -17,3 +17,9 @@ test("the FAQ's privacy answer opens by saying where training is kept, not that 
   assert.match(answer, /^Your training is kept on your phone\. /);
   assert.match(answer, /Your training goes elsewhere only if you choose: to Anthropic .* to your Overload Vector account .* to your Google account/);
 });
+
+test("getting started says where training is kept, not that it never leaves", () => {
+  const words = page("/docs/getting-started/").replace(/<[^>]+>/g, "").replace(/\s+/g, " ");
+  assert.match(words, /Your training is kept on your phone, and you need an account only to connect Claude\./);
+  assert.doesNotMatch(words, /Your training stays on your phone/);
+});
