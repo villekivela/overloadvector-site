@@ -137,7 +137,10 @@ for (const [width, height] of [[390, 800], [1280, 800], [1440, 900], [1600, 900]
       await pickTheme(theme);
       await pause(400);
       const blank = await lookWith(`${alone} .hero h1 { visibility: hidden !important }`);
-      const whole = await lookWith(`${alone} .hero h1 { -webkit-mask: none !important; mask: none !important }`);
+      // The whole lettering to compare with: under a solid mask that reaches past the title's box.
+      // With no mask at all, a Chrome set up for subpixel antialiasing draws the letters' edges in
+      // colour, which it never does under a mask, and the edges would read as cut.
+      const whole = await lookWith(`${alone} .hero h1 { mask: linear-gradient(#000 0 0) center / 400vmax 400vmax no-repeat !important; mask-clip: no-clip !important }`);
       const worn = await lookWith(alone);
       // The grain thins the ink to no less than three quarters; a pixel that loses more than half
       // of it was cut.
