@@ -3,6 +3,7 @@ import { after, before, test } from "node:test";
 import sharp from "sharp";
 import { openSite } from "./browser.mjs";
 import { builtFiles, page, read } from "./dist.mjs";
+import { faintOn } from "./faint.mjs";
 
 // The feature sections in page order, by the screen each puts on the live phone. Technique's is
 // the mannequin's clip, which shows its muscles too.
@@ -18,11 +19,73 @@ const POCKET = { width: 390, height: 800 };
 const HIGH_DESK = { width: 1440, height: 1100 };
 // A window taller than it is wide, where the phone is sized by its side's width.
 const NARROW_DESK = { width: 1000, height: 1200 };
+// The widest desk the design was drawn at.
+const WIDE_DESK = { width: 1600, height: 900 };
 
-test("the home page names Overload Vector, a word a line", () => {
-  const [, name] = page("/").match(/<h1[^>]*>(.*?)<\/h1>/s);
-  assert.match(name, /^\s*<span[^>]*>Overload<\/span>\s+<span[^>]*>Vector<\/span>\s*$/);
+test("the hero says to lift heavier every week, a part a line", () => {
+  const [, title] = page("/").match(/<h1[^>]*>(.*?)<\/h1>/s);
+  assert.match(title, /^\s*<span[^>]*>Lift<\/span>\s+<span[^>]*>heavier<\/span>\s+<span[^>]*>every week<\/span>\s*$/);
 });
+
+/** The box of each line of the hero's title as it is drawn, with the text column's. */
+const heroLines = () =>
+  site.run(async () => {
+    await document.fonts.ready;
+    const lines = [...document.querySelectorAll(".hero h1 span")].map((span) => {
+      const range = document.createRange();
+      range.selectNodeContents(span);
+      const { left, right, top } = range.getBoundingClientRect();
+      const style = getComputedStyle(span);
+      return { left, right, top, size: parseFloat(style.fontSize), colour: style.color, rows: range.getClientRects().length };
+    });
+    const { left, right } = document.querySelector(".home-copy").getBoundingClientRect();
+    return { lines, column: { left, right }, window: document.documentElement.clientWidth, scrolls: document.documentElement.scrollWidth };
+  });
+
+// A colour as red, green and blue out of 255.
+const INK = { dark: "rgb(237, 237, 239)", light: "rgb(25, 25, 27)" };
+const SIGNAL = { dark: "rgb(236, 114, 65)", light: "rgb(224, 82, 24)" };
+const MUTED = { dark: "rgb(163, 163, 168)", light: "rgb(92, 92, 98)" };
+
+test("the hero's last line is smaller and in orange, and on a narrow screen every line fits the text column", async () => {
+  await visit(POCKET);
+  for (const theme of ["dark", "light"]) {
+    await pickTheme(theme);
+    const { lines, column, window, scrolls } = await heroLines();
+    assert.deepEqual(lines.map(({ colour }) => colour), [INK[theme], INK[theme], SIGNAL[theme]]);
+    assert.deepEqual(lines.map(({ rows }) => rows), [1, 1, 1], "a part of the title broke over two lines");
+    assert.ok(lines[2].size < lines[0].size * 0.6, `the last line is ${lines[2].size}px under ${lines[0].size}px`);
+    for (const { left, right } of lines) assert.ok(left >= 0 && right <= column.right + 1, `a line runs from ${left} to ${right}, past a column ending at ${column.right}`);
+    assert.ok(scrolls <= window, `the page is ${scrolls}px wide in a ${window}px window`);
+  }
+});
+
+for (const [layout, reducedMotion, phone] of [["live", false, ".home-stage canvas"], ["still", true, ".hero .phone-still img"]]) {
+  test(`on a wide desk the end of "heavier" runs on into the ${layout} phone's side of the page, and lies under it`, async () => {
+    await visit(WIDE_DESK, { reducedMotion });
+    if (!reducedMotion) await phoneShows("today");
+    const { lines, window, scrolls } = await heroLines();
+    const seen = await site.run(
+      (phone, end, top, size) => {
+        const found = [...document.querySelectorAll(phone)].find((element) => element.getClientRects().length);
+        const title = document.querySelector(".hero h1");
+        const { left } = found.getBoundingClientRect();
+        // What lies on top where the word's end and the phone's side of the page meet, also where the
+        // phone lets the pointer through.
+        document.head.appendChild(document.createElement("style")).textContent = "* { pointer-events: auto !important }";
+        const stack = document.elementsFromPoint(end - 2, top + size / 2);
+        return { left, over: stack.findIndex((element) => element === found), under: stack.findIndex((element) => title.contains(element)) };
+      },
+      phone,
+      lines[1].right,
+      lines[1].top,
+      lines[1].size,
+    );
+    assert.ok(lines[1].right > seen.left, `"heavier" ends at ${lines[1].right}, short of the phone's side at ${seen.left}`);
+    assert.ok(seen.over >= 0 && (seen.under < 0 || seen.over < seen.under), `the word lies over the phone: ${JSON.stringify(seen)}`);
+    assert.ok(scrolls <= window, `the page is ${scrolls}px wide in a ${window}px window`);
+  });
+}
 
 test("the home page's address is on overloadvector.com", () => {
   assert.match(page("/"), /<link rel="canonical" href="https:\/\/overloadvector\.com\/"\s*\/?>/);
@@ -34,7 +97,7 @@ test("the home page's first buttons lead to the band it ends with and to the doc
   assert.match(hero, /href="#start"[^>]*>\s*Get the beta/);
   assert.match(hero, /href="\/docs\/getting-started\/"[^>]*>\s*Read the docs/);
   const band = html.slice(html.indexOf('id="start"'), html.indexOf('<footer class="site-footer'));
-  assert.match(band, /<h2[^>]*>\s*Start training\s*<\/h2>/);
+  assert.match(band, /<h2[^>]*>\s*Load the bar\s*<\/h2>/);
   // Both open the invite pop-up (invite.test.mjs); the band's leads to the contact page without it.
   assert.match(hero, /<a\b[^>]*\bdata-invite\b[^>]*>\s*Get the beta/);
   assert.match(band, /<a\b[^>]*href="\/contact\/"[^>]*\bdata-invite\b[^>]*>\s*Get the beta/);
@@ -42,23 +105,90 @@ test("the home page's first buttons lead to the band it ends with and to the doc
   assert.match(band, /href="\/docs\/getting-started\/"[^>]*>\s*Install guide/);
 });
 
-test("the Program section draws its block: twelve weeks of three days, four weeks done and the next day marked", () => {
+// The program setup writes by default (the app's docs/research/program-generator.md §14.9): 12
+// weeks in two blocks, week 1 eased and week 7, which opens the second, a deload.
+test("the Program section draws its program: two blocks of six weeks, three days a week, four weeks done, the next day marked and week 7 a deload", () => {
   const html = page("/");
-  const block = html.slice(html.indexOf('class="block'), html.indexOf('class="points', html.indexOf('class="block')));
-  const days = [...block.matchAll(/<i\b([^>]*)><\/i>/g)].map(([, set]) => set.match(/class="(done|now)"/)?.[1] ?? "");
+  const block = html.slice(html.indexOf('class="block'), html.indexOf("</section>", html.indexOf('class="block')));
+  const blocks = [...block.matchAll(/<b\b[^>]*class="phase"[^>]*style="grid-column: span (\d+)"[^>]*>([^<]*)<\/b>/g)].map(([, weeks, name]) => `${name} ${weeks}`);
+  assert.deepEqual(blocks, ["Build 6", "Intensify 6"]);
+  const days = [...block.matchAll(/<i\b([^>]*)><\/i>/g)].map(([, set]) => set.match(/class="([^"]*)"/)?.[1] ?? "");
   assert.equal(days.length, 36);
-  // A row is a training day and a column a week: weeks 1 to 4 are done, and week 5 has day A done and day B next.
-  const row = (done, fifth) => [...Array(done).fill("done"), fifth, ...Array(7).fill("")];
+  // A row is a training day and a column a week: weeks 1 to 4 are done, week 5 has day A done and
+  // day B next, and week 7 is the deload.
+  const row = (done, fifth) => [...Array(done).fill("done"), fifth, "", "deload", ...Array(5).fill("")];
   assert.deepEqual(days, [...row(4, "done"), ...row(4, "now"), ...row(4, "")]);
-  assert.match(block, /role="img" aria-label="A 12-week block of three training days a week, with four weeks done and week 5's second day next"/);
+  assert.match(
+    block,
+    /role="img" aria-label="A 12-week program of three training days a week in two blocks: Build, weeks 1 to 6, and Intensify, weeks 7 to 12\. Week 1 is eased and week 7 is a deload\. Four weeks are done and week 5's second day is next"/,
+  );
+  assert.match(text(block), /Full Body, 3 days\. 12 weeks, 60 minutes a day\. Week 1 is eased, and week 7 is a deload at half the sets\./);
+  assert.match(text(page("/")), /An eased first week and a planned deload/);
 });
 
-test("the facts under the hero are Android, free in the beta, and no ads or trackers, with no Android version on the page", () => {
+test("each block's name lies over its weeks, a day to come is a shade harder in the second block, and a deload's days are half as tall", async () => {
+  await visit(POCKET);
+  for (const theme of ["dark", "light"]) {
+    await pickTheme(theme);
+    const seen = await site.run(() => {
+      const days = [...document.querySelectorAll(".block i")];
+      // Day A is the first twelve cells, a week each.
+      const week = (number) => days[number - 1].getBoundingClientRect();
+      const spans = [...document.querySelectorAll(".block .phase")].map((name) => name.getBoundingClientRect());
+      const fill = (day) => getComputedStyle(day).backgroundColor;
+      // How far a fill stands out from the card behind it.
+      const pen = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+      const red = (colour) => {
+        pen.fillStyle = colour;
+        pen.fillRect(0, 0, 1, 1);
+        return pen.getImageData(0, 0, 1, 1).data[0];
+      };
+      const card = red(fill(document.querySelector("#program .inst")));
+      const apart = (day) => Math.abs(red(fill(day)) - card);
+      return {
+        over: spans.map((span, at) => Math.max(Math.abs(span.left - week(at * 6 + 1).left), Math.abs(span.right - week(at * 6 + 6).right)) < 1),
+        harder: apart(days[11]) - apart(days[5]),
+        deload: week(7).height / week(8).height,
+        done: fill(days[0]),
+        next: fill(days[16]),
+      };
+    });
+    assert.deepEqual(seen.over, [true, true]);
+    assert.ok(seen.harder >= 8, `the second block's days stand out ${seen.harder} more than the first's`);
+    assert.ok(Math.abs(seen.deload - 0.5) < 0.05, `a deload's day is ${seen.deload} of another's height`);
+    assert.deepEqual([seen.done, seen.next], [MUTED[theme], SIGNAL[theme]]);
+  }
+});
+
+// The app runs on Android 8.0 and newer (its minSdk is 26).
+test("the facts under the hero are Android 8.0 or newer, free in the beta with everything included, and no ads or trackers", () => {
   const html = page("/");
   const facts = html.slice(html.indexOf('class="facts'), html.indexOf("</ul>", html.indexOf('class="facts')));
-  const said = facts.split("<li").slice(1).map((item) => text(item.slice(item.indexOf(">") + 1)).trim());
-  assert.deepEqual(said, ["Android", "Free in the beta", "No ads, no trackers"]);
-  assert.doesNotMatch(text(html.slice(html.indexOf("<main"), html.indexOf('<footer class="site-footer'))), /8\.0/);
+  const said = facts
+    .split("<li")
+    .slice(1)
+    .map((item) => item.match(/<b\b[^>]*>([^<]*)<\/b>\s*<span\b[^>]*>([^<]*)<\/span>/)?.slice(1));
+  assert.deepEqual(said, [
+    ["Android", "8.0 or newer"],
+    ["Free", "in the beta, with everything included"],
+    ["No ads", "and no trackers"],
+  ]);
+});
+
+test("each fact's icon is drawn in ink, and its brush word is larger than the rest of it", async () => {
+  await visit(POCKET);
+  for (const theme of ["dark", "light"]) {
+    await pickTheme(theme);
+    const seen = await site.run(() =>
+      [...document.querySelectorAll(".facts li")].map((fact) => {
+        const icon = fact.querySelector("svg");
+        const style = getComputedStyle(icon);
+        const size = (selector) => parseFloat(getComputedStyle(fact.querySelector(selector)).fontSize);
+        return { icon: icon.classList.contains("solid") ? style.fill : style.stroke, larger: size("b") > size("span") * 1.5 };
+      }),
+    );
+    assert.deepEqual(seen, Array(3).fill({ icon: INK[theme], larger: true }));
+  }
 });
 
 test("the Android fact carries the Android robot's head, filled in, and the footer credits Google for it", () => {
@@ -77,6 +207,169 @@ test("the facts under the hero each carry an icon, and the closing band doesn't 
   for (const item of items) assert.match(item, /^[^>]*>\s*<svg[^>]*aria-hidden="true"/, "a fact starts with an icon that a screen reader skips");
   const band = html.slice(html.indexOf('id="start"'), html.indexOf('<footer class="site-footer')).replace(/<[^>]+>/g, " ");
   assert.doesNotMatch(band, /Android|free|account|ads|trackers/i);
+});
+
+// The sections' brush words, and what each says the reader gets, which opens its paragraph.
+const SHOUTS = ["Plan it", "Log it", "Nail it", "Add it", "Bend it"];
+const CLAIMS = [
+  "Get a program built for your week and your gym.",
+  "Log every set in a few taps.",
+  "See every rep from any angle.",
+  "Know what to lift next.",
+  "Replan when the week changes.",
+];
+
+test("each section is headed by its brush word, which is what a screen reader hears", async () => {
+  await visit(DESK);
+  await site.send("DOM.enable");
+  const { root } = await site.send("DOM.getDocument", { depth: -1 });
+  const { nodeIds } = await site.send("DOM.querySelectorAll", { nodeId: root.nodeId, selector: ".home-feature h2, .home-cta h2" });
+  const heard = [];
+  for (const nodeId of nodeIds) {
+    const { nodes } = await site.send("Accessibility.getPartialAXTree", { nodeId, fetchRelatives: false });
+    heard.push(`${nodes[0].role.value}: ${nodes[0].name.value.toLowerCase()}`);
+  }
+  assert.deepEqual(heard, [...SHOUTS, "Load the bar"].map((shout) => `heading: ${shout.toLowerCase()}`));
+  const labelled = await site.run(() => document.querySelectorAll(".home h1[aria-label], .home h2[aria-label], .home h2[aria-labelledby]").length);
+  assert.equal(labelled, 0, "a heading is renamed");
+});
+
+test("each section's paragraph opens with its main point in ink, and the rest of it and the points are muted", async () => {
+  for (const size of [POCKET, DESK]) {
+    await visit(size);
+    for (const theme of ["dark", "light"]) {
+      await pickTheme(theme);
+      const seen = await site.run(() =>
+        [...document.querySelectorAll(".home-feature")].map((section) => {
+          const colour = (element) => getComputedStyle(element).color;
+          const lead = section.querySelector(".lead");
+          const claim = lead.firstElementChild;
+          return {
+            opens: lead.firstChild === claim && claim.textContent,
+            claim: colour(claim),
+            rest: colour(lead),
+            points: [...new Set([...section.querySelectorAll(".points li")].map(colour))].join(),
+          };
+        }),
+      );
+      assert.deepEqual(seen, CLAIMS.map((opens) => ({ opens, claim: INK[theme], rest: MUTED[theme], points: MUTED[theme] })));
+    }
+  }
+});
+
+const LAYOUTS = [
+  ["a phone", POCKET, false],
+  ["a wide desk", WIDE_DESK, false],
+  ["a wide desk with less motion", WIDE_DESK, true],
+];
+
+for (const [where, size, reducedMotion] of LAYOUTS) {
+  test(`on ${where} each section reads straight down: heading, paragraph, points, the example, then the link`, async () => {
+    await visit(size, { reducedMotion });
+    const crooked = await site.run(() =>
+      [...document.querySelectorAll(".home-feature")].flatMap((section) => {
+        // A still stands under the text on a narrow screen, and beside the column on a wide one.
+        const under = window.innerWidth < 800 ? ".phone-still" : null;
+        const parts = ["h2", ".lead", ".points", ".inst", ".more", under].filter(Boolean).map((selector) => section.querySelector(selector));
+        // Where each lies before a title's slant.
+        const boxes = parts.map((part) => ({ left: part.offsetLeft - section.offsetLeft, top: part.offsetTop, height: part.offsetHeight }));
+        return boxes.flatMap(({ left, top }, at) => {
+          const above = boxes[at - 1];
+          const beside = above && top < above.top + above.height * 0.8;
+          return beside || Math.abs(left) > 24 ? [`${section.id} ${parts[at].className || parts[at].tagName}: ${JSON.stringify(boxes[at])} after ${JSON.stringify(above)}`] : [];
+        });
+      }),
+    );
+    assert.deepEqual(crooked, []);
+  });
+
+  test(`on ${where} each example is one raised, gently rounded card as wide as the text column, its figures big`, async () => {
+    await visit(size, { reducedMotion });
+    for (const [theme, raised] of [["dark", "rgb(27, 27, 30)"], ["light", "rgb(236, 236, 239)"]]) {
+      await pickTheme(theme);
+      const seen = await site.run(
+        (raised) =>
+          [...document.querySelectorAll(".home-feature")].map((section) => {
+            const cards = [...section.querySelectorAll("*")].filter((element) => getComputedStyle(element).backgroundColor === raised);
+            const round = cards.map((card) => parseFloat(getComputedStyle(card).borderTopLeftRadius));
+            // The text column: the section, or its first column where a still stands beside it.
+            const { display, gridTemplateColumns } = getComputedStyle(section);
+            const column = display === "grid" ? parseFloat(gridTemplateColumns) : section.clientWidth;
+            return {
+              section: section.id,
+              cards: cards.length,
+              short: cards.map((card) => Math.round(column - card.offsetWidth)),
+              rounded: round.every((radius) => radius >= 8 && radius <= 16),
+              small: [...section.querySelectorAll(".inst .fig")].map((figure) => parseFloat(getComputedStyle(figure).fontSize)).filter((size) => size < 48),
+            };
+          }),
+        raised,
+      );
+      const card = (section) => ({ section, cards: 1, short: [0], rounded: true, small: [] });
+      assert.deepEqual(seen, ["program", "logging", "technique", "progression", "coaching"].map(card), theme);
+    }
+  });
+}
+
+// The app draws no borders: fills and space separate things. The reps-in-reserve chips are the
+// exception, outlined in their colours as the app draws them.
+test("nothing on the home page has a border, but for the reps-in-reserve chips", async () => {
+  for (const size of [POCKET, WIDE_DESK]) {
+    await visit(size);
+    for (const theme of ["dark", "light"]) {
+      await pickTheme(theme);
+      const seen = await site.run(() => {
+        const bordered = [];
+        for (const element of document.querySelectorAll(".home, .home *:not(dialog, dialog *, .rir button)")) {
+          for (const part of [null, "::before", "::after"]) {
+            const style = getComputedStyle(element, part);
+            if (part && style.content === "none") continue;
+            const sides = ["Top", "Right", "Bottom", "Left"].filter((side) => style[`border${side}Style`] !== "none" && parseFloat(style[`border${side}Width`]) > 0);
+            if (sides.length) bordered.push(`${element.closest("section, ul, div")?.className} ${element.tagName.toLowerCase()}${part ?? ""}: ${sides.join(" ")}`);
+          }
+        }
+        // The closing band's second button, which was outlined by a shadow.
+        const second = getComputedStyle(document.querySelector(".home-cta .ov-alt"));
+        return { bordered: [...new Set(bordered)], rim: second.boxShadow, filled: second.backgroundColor !== "rgba(0, 0, 0, 0)" };
+      });
+      assert.deepEqual(seen, { bordered: [], rim: "none", filled: true }, theme);
+    }
+  }
+});
+
+test("the closing band's buttons read at AA contrast in both themes, also under the pointer", async () => {
+  await visit(DESK, { reducedMotion: true });
+  for (const theme of ["dark", "light"]) {
+    await pickTheme(theme);
+    for (const button of [".home-cta .ov-go", ".home-cta .ov-alt"]) {
+      const { x, y } = await site.run((button) => {
+        const found = document.querySelector(button);
+        found.scrollIntoView({ block: "center", behavior: "instant" });
+        const { left, top, width, height } = found.getBoundingClientRect();
+        return { x: left + width / 2, y: top + height / 2 };
+      }, button);
+      for (const [where, at] of [["at rest", { x: 1, y: 1 }], ["under the pointer", { x, y }]]) {
+        await site.send("Input.dispatchMouseEvent", { type: "mouseMoved", ...at });
+        await pause(300);
+        const faint = (await faintOn(site)).filter((found) => /Get the beta|Install guide/.test(found));
+        assert.deepEqual(faint, [], `${theme}, ${button} ${where}`);
+      }
+    }
+  }
+});
+
+test("the brush titles are in worn print, thinned by the faint grain, their letters' edges left clean", async () => {
+  const requests = await visit(DESK);
+  const seen = await site.run(() =>
+    [...document.querySelectorAll(".home h1, .home h2:not(dialog h2), .facts b")].map((title) => {
+      const style = getComputedStyle(title);
+      return { grain: /worn-faint\.svg/.test(style.maskImage), filter: style.filter, stroke: parseFloat(style.webkitTextStrokeWidth), shadow: style.textShadow };
+    }),
+  );
+  // The hero's title, five sections', the closing band's and three facts'.
+  assert.deepEqual(seen, Array(10).fill({ grain: true, filter: "none", stroke: 0, shadow: "none" }));
+  assert.ok(requests().some((url) => url.endsWith("/worn-faint.svg")), "the grain wasn't asked for");
+  assert.ok(builtFiles().includes("worn-faint.svg"), "the grain isn't published");
 });
 
 test("the outcome buttons stand apart, and the reps-in-reserve numbers are larger than the text beside them", async () => {
@@ -98,30 +391,62 @@ test("the Logging section's example set is the one its clip logs: 50 kg for 8 re
 
 const text = (html) => html.replace(/<[^>]+>/g, "").replace(/\s+/g, " ");
 
-test("the home page keeps a space between its words and the link to the privacy policy", () => {
-  assert.match(text(page("/")), /and the privacy policy lists each case/);
+test("the home page goes from its last section to the beta's band, with no privacy section: the policy is in the footer", () => {
+  const html = page("/");
+  const [main, footer] = [html.slice(html.indexOf("<h1"), html.indexOf('<footer class="site-footer')), html.slice(html.indexOf('<footer class="site-footer'))];
+  assert.equal([...main.matchAll(/<h2\b[^>]*>/g)].filter(([tag]) => !tag.includes("invite-title")).length, 6, "five sections and the band");
+  assert.doesNotMatch(main, /Your training stays on your phone|href="\/privacy\/"/);
+  assert.match(footer, /<a\b[^>]*href="\/privacy\/"[^>]*>\s*Privacy policy/);
 });
 
 test("the home page leaves the processor to the install guide", () => {
   assert.doesNotMatch(text(page("/")), /64-bit|ARM/);
 });
 
-test("the home page's example Change swaps an exercise without calling either one safer", () => {
+// Short on time ends in a Change for today that drops the day's last exercise (the app's SPEC,
+// Check-in).
+test("the home page's example Change cuts today's session short, leaving one exercise out", () => {
   const html = page("/");
-  const change = text(html.slice(html.indexOf('class="change"'), html.indexOf('class="verdict"')));
-  assert.match(change, /Machine chest press/);
-  assert.doesNotMatch(change, /easier|safer|joints/i);
+  const change = html.slice(html.indexOf(">", html.indexOf('class="change"')) + 1, html.lastIndexOf("<p", html.indexOf('class="verdict"')));
+  assert.equal(
+    text(change.replace(/></g, "> <")).trim(),
+    "Short on time. 50 minutes today. Today only: the day ends one exercise early. Left out Cable lateral raise, 3 sets The day About 60 minutes About 50 minutes",
+  );
+  assert.match(change, /<s\b[^>]*>About 60 minutes<\/s>/);
 });
 
-test("the Progression section draws three steps of the gym's weights", () => {
-  const steps = [...page("/").matchAll(/<g\b[^>]*data-kg="([\d.]+)"/g)].map(([, kg]) => kg);
-  assert.deepEqual(steps.sort(), ["57.5", "60", "62.5"]);
+// The connector needs a Claude account, and a check-in in the app an Anthropic API key (the
+// coaching docs).
+test("the Coaching section says what each way to Claude needs, the Claude account first", () => {
+  const html = page("/");
+  const section = text(html.slice(html.indexOf('id="coaching"'), html.indexOf("</section>", html.indexOf('id="coaching"'))));
+  assert.match(section, /Replan when the week changes\. Sore wrist, short evening, hotel gym\? Tell Claude, and it drafts the change: an exercise swapped, a day cut short, a lighter week\./);
+  assert.match(section, /Ask in the Claude app with your Claude account, or in Overload Vector with an Anthropic API key/);
+});
+
+test("no words on the home page, nor of its pictures and labels, say 3D or mannequin", () => {
+  const html = page("/").replace(/<(script|style)\b.*?<\/\1>/gs, "");
+  const attributes = [...html.matchAll(/\s(?:alt|aria-label|title|content|data-sum|data-say|data-why)="([^"]*)"/g)].map(([, words]) => words);
+  // What the live phone's screen is called, whichever it shows.
+  const screens = JSON.parse(html.match(/data-screens="([^"]*)"/)[1].replaceAll("&quot;", '"').replaceAll("&#39;", "'").replaceAll("&amp;", "&"));
+  const said = [html.replace(/<[^>]+>/g, " "), ...attributes, ...Object.values(screens).map(({ alt }) => alt)];
+  assert.deepEqual(said.join("\n").match(/.{0,40}(\b3-?D\b|mannequin).{0,40}/gi), null);
 });
 
 test("no style on the site is cyan, which a lit muscle was", () => {
   for (const path of builtFiles().filter((file) => /\.(css|html)$/.test(file))) {
     assert.doesNotMatch(read(path).toString("utf8"), /#1fd6f0|#0aa9c4|\bcyan\b/i, path);
   }
+});
+
+test("every --ov- token the site declares is used somewhere", () => {
+  const built = builtFiles()
+    .filter((file) => /\.(css|html)$/.test(file))
+    .map((file) => read(file).toString("utf8"))
+    .join("\n");
+  const declared = [...new Set([...built.matchAll(/(--ov-[a-z0-9-]+)\s*:/g)].map(([, token]) => token))];
+  assert.ok(declared.length > 20, `only ${declared.length} tokens`);
+  assert.deepEqual(declared.filter((token) => !new RegExp(`var\\(\\s*${token}\\s*[,)]`).test(built)), []);
 });
 
 test("the search is on every page but the home page", () => {
@@ -742,22 +1067,76 @@ test("pressing a reps-in-reserve chip marks it and says what it means", async ()
   assert.deepEqual(seen.after, { pressed: ["0"], says: "0 in reserve. That was the last rep possible." });
 });
 
-test("saying how the last session went shows the next weight, its step and its plates", async () => {
-  await visit(POCKET);
-  const seen = await site.run(() => {
-    const state = () => ({
+// The last session was done at 60 kg on a 20 kg bar, with plates of 20, 10, 5, 2.5 and 1.25 kg.
+// Each load is worked out by hand: half of what is over the bar goes on each side. An asterisk
+// marks a plate that wasn't on the bar last time.
+const LOADS = [
+  { said: "Every set: 8, with 2 in reserve", kg: "62.5", why: "Up one step.", side: ["20", "1.25*"], sum: "20 + 1.25" },
+  { said: "In the range, short of that", kg: "60", why: "The same weight, and one more rep.", side: ["20"], sum: "20" },
+  { said: "2 or more reps under 6", kg: "57.5", why: "One step down, about 5% lighter.", side: ["10*", "5*", "2.5*", "1.25*"], sum: "10 + 5 + 2.5 + 1.25" },
+];
+// A plate's iron, per theme.
+const IRON = { dark: "rgb(85, 85, 92)", light: "rgb(25, 25, 27)" };
+
+/** The Progression card as it reads now: the next weight, why, and each end of the bar. */
+const loadedBar = () =>
+  site.run(() => {
+    const end = (side) =>
+      [...document.querySelectorAll(`.bar .plates.${side} i`)].map((plate) => `${plate.dataset.kg}${plate.classList.contains("fresh") ? "*" : ""}`);
+    const box = (selector) => {
+      const { left, right, top, bottom } = document.querySelector(selector).getBoundingClientRect();
+      return [left, right, top, bottom].map(Math.round);
+    };
+    const [left, right] = ["left", "right"].map((side) => [...document.querySelectorAll(`.bar .plates.${side} i`)].map((plate) => plate.getBoundingClientRect()));
+    const [leftEnd, rightEnd] = [box(".bar .plates.left"), box(".bar .plates.right")];
+    return {
+      pressed: [...document.querySelectorAll('.outcomes button[aria-pressed="true"]')].map((button) => button.textContent.trim()),
       kg: document.querySelector("#next-kg").textContent,
-      why: document.querySelector("#next-why").parentElement.textContent.trim().replace(/\s+/g, " "),
-      step: [...document.querySelectorAll("#rungs g.on")].map((step) => step.dataset.kg),
-      plates: [...document.querySelectorAll("#next-plates span")].map((plate) => plate.textContent.trim()),
-    });
-    const before = state();
-    [...document.querySelectorAll(".outcomes button")].find((button) => button.textContent.includes("under 6")).click();
-    return { before, after: state() };
+      why: document.querySelector(".why").textContent.trim().replace(/\s+/g, " "),
+      left: end("left"),
+      right: end("right"),
+      // An end is as tall as its tallest plate, so it is placed by its sides and its middle.
+      stand: { bar: box(".bar"), ends: [leftEnd, rightEnd].map(([from, to, top, bottom]) => [from, to, Math.round((top + bottom) / 4)]) },
+      // How far the plates nearest the middle stand from their end's inner side, where its collar is,
+      // and whether every plate keeps to its end.
+      seated: [Math.round(leftEnd[1] - left.at(-1).right), Math.round(right[0].left - rightEnd[0])],
+      within: left.every((plate) => plate.left >= leftEnd[0] - 1) && right.every((plate) => plate.right <= rightEnd[1] + 1),
+      fills: [...document.querySelectorAll(".bar .plates.right i")].map((plate) => getComputedStyle(plate).backgroundColor),
+    };
   });
-  assert.deepEqual(seen.before, { kg: "62.5", why: "Up one step. A side, on plates this gym has:", step: ["62.5"], plates: ["1 × 20", "1 × 10", "1 × 1.25"] });
-  assert.deepEqual(seen.after, { kg: "57.5", why: "One step down, about 5% lighter. A side, on plates this gym has:", step: ["57.5"], plates: ["1 × 20", "1 × 5", "1 × 2.5", "1 × 1.25"] });
-});
+
+for (const [where, size] of [["a phone", POCKET], ["a wide desk", WIDE_DESK]]) {
+  test(`on ${where} saying how the last session went loads the bar for the next one, the bar itself standing still`, async () => {
+    // Less motion, so no plate is on its way on when it is looked at.
+    await visit(size, { reducedMotion: true });
+    assert.deepEqual(
+      await site.run(() => [...document.querySelectorAll(".outcomes button")].map((button) => button.textContent.trim())),
+      LOADS.map(({ said }) => said),
+    );
+    for (const theme of ["dark", "light"]) {
+      await pickTheme(theme);
+      let first;
+      // The first answer is picked as the page opens; the last time round comes back to it.
+      for (const at of [0, 1, 2, 0]) {
+        const { said, kg, why, side, sum } = LOADS[at];
+        await site.run((at) => document.querySelectorAll(".outcomes button")[at].click(), at);
+        const { stand, seated, within, fills, ...seen } = await loadedBar();
+        assert.deepEqual(seen, {
+          pressed: [said],
+          kg,
+          why: `${why} A 20 kg bar with ${sum} kg on each side, from your gym's plates.`,
+          left: [...side].reverse(),
+          right: side,
+        });
+        // Only a plate that adds weight is the signal.
+        assert.deepEqual(fills, side.map((plate) => (plate.endsWith("*") && Number(kg) > 60 ? SIGNAL[theme] : IRON[theme])));
+        first ??= { stand, seated };
+        assert.deepEqual({ stand, seated }, first, `the bar moved at ${said}`);
+        assert.ok(within, `a plate runs off its end at ${said}`);
+      }
+    }
+  });
+}
 
 test("Technique lists the muscles of a barbell bench press as the app names them: the main ones, then the rest", () => {
   const html = page("/");

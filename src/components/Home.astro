@@ -9,26 +9,29 @@ import BigMark from "./BigMark.astro";
 import Invite from "./Invite.astro";
 import Mark from "./Mark.astro";
 
+// Each section's title, by its `kicker`: two words in the brush lettering, said as an order.
+const SHOUT: Record<string, string> = { Program: "Plan it", Logging: "Log it", Technique: "Nail it", Progression: "Add it", Coaching: "Bend it" };
 const INSTALL = "/docs/getting-started/";
 // A build that names the app's api takes invite requests (README, The beta invite).
 const INVITE_API: string | undefined = import.meta.env.PUBLIC_INVITE_API;
 
-// Each thing the app does for the reader: a heading that says what the reader gets, one sentence, a
-// small working model of it (below, by `kicker`), and three particulars. `screens` are what the
+// Each thing the app does for the reader: what the reader gets, which opens the section's text
+// under its title, the rest of that text, three particulars, and a small working model of it
+// (below, by `kicker`). `screens` are what the
 // phone shows as the section passes, each with its words in `alts`.
 const FEATURES = [
   {
     screens: ["new-program"],
     kicker: "Program",
-    title: "A program built for your week and your gym",
+    title: "Get a program built for your week and your gym",
     text: "Pick your training days and your gym's equipment. The app writes a periodized program on the phone, ready to start the same day.",
     points: [
       "Blocks, weeks and days, with weekly set targets per muscle",
-      "Built for the equipment your gym has",
+      "An eased first week and a planned deload",
       "Or import a program file of your own",
     ],
     more: { text: "How programs work", href: "/docs/programs/" },
-    alts: ["A new program for review, with its weekly sets per muscle shown on the mannequin"],
+    alts: ["A new program for review, with its weekly sets per muscle shown on the body, front and back"],
   },
   {
     screens: ["logging"],
@@ -46,8 +49,8 @@ const FEATURES = [
   {
     screens: ["mannequin", "muscles"],
     kicker: "Technique",
-    title: "See how every lift is done",
-    text: "A 3D mannequin does each exercise on the machine your gym has. Watch the rep before you load the bar.",
+    title: "See every rep from any angle",
+    text: "Turn the lift around and pause it mid-rep, shown on the machine your gym has. Watch it once before you load the bar.",
     points: [
       "Step through the rep, phase by phase",
       "See which muscles each exercise works",
@@ -55,8 +58,8 @@ const FEATURES = [
     ],
     more: { text: "How exercises are shown", href: "/docs/logging/#moving-between-exercises" },
     alts: [
-      "An exercise's details: the mannequin doing a barbell bench press, and the muscles it works",
-      "An exercise's details with the muscles layer on: the mannequin doing a barbell bench press, its working muscles lit up",
+      "An exercise's details: a figure doing a barbell bench press, and the muscles it works",
+      "An exercise's details with the muscles layer on: a figure doing a barbell bench press, its working muscles lit up",
     ],
   },
   {
@@ -76,23 +79,24 @@ const FEATURES = [
     screens: ["check-in"],
     kicker: "Coaching",
     title: "Replan when the week changes",
-    text: "Sore wrist, short evening, hotel gym? Tell Claude, and it proposes what to change.",
+    text: "Sore wrist, short evening, hotel gym? Tell Claude, and it drafts the change: an exercise swapped, a day cut short, a lighter week.",
     points: [
       "For pain, too little time and missing equipment",
       "Nothing changes until you accept it",
-      "Needs an Anthropic API key or a Claude account",
+      "Ask in the Claude app with your Claude account, or in Overload Vector with an Anthropic API key",
     ],
     more: { text: "How coaching works", href: "/docs/coaching/" },
     alts: ["The coach asking what's going on: pain, short on time, another gym and more"],
   },
 ];
-// What a visitor asks first, under the hero.
-// Each fact's icon is the path of a 24-unit drawing: a phone, a price tag, a shield.
+// What a visitor asks first, under the hero: the fact in a word or two of the brush lettering,
+// and the rest of it beside (the FAQ and the privacy policy say each in full).
+// Each fact's icon is the path of a 24-unit drawing: Android's robot, a price tag, a shield.
 const FACTS = [
   // The Android robot's head, as Google draws it, filled in; the footer credits it.
-  { text: "Android", icon: "M17.6,9.48l1.84-3.18c0.16-0.31,0.04-0.69-0.26-0.85c-0.29-0.15-0.65-0.06-0.83,0.22l-1.88,3.24c-2.86-1.21-6.08-1.21-8.94,0L5.65,5.67c-0.19-0.29-0.58-0.38-0.87-0.2C4.5,5.65,4.41,6.01,4.56,6.3L6.4,9.48C3.3,11.25,1.28,14.44,1,18h22C22.72,14.44,20.7,11.25,17.6,9.48z M7,15.25c-0.69,0-1.25-0.56-1.25-1.25c0-0.69,0.56-1.25,1.25-1.25S8.25,13.31,8.25,14C8.25,14.69,7.69,15.25,7,15.25z M17,15.25c-0.69,0-1.25-0.56-1.25-1.25c0-0.69,0.56-1.25,1.25-1.25s1.25,0.56,1.25,1.25C18.25,14.69,17.69,15.25,17,15.25z", solid: true },
-  { text: "Free in the beta", icon: "M3.5 3.5h8l9 9-8 8-9-9v-8ZM8 8h.01" },
-  { text: "No ads, no trackers", icon: "M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6l8-3ZM8.5 12l2.5 2.5 4.5-5" },
+  { word: "Android", rest: "8.0 or newer", icon: "M17.6,9.48l1.84-3.18c0.16-0.31,0.04-0.69-0.26-0.85c-0.29-0.15-0.65-0.06-0.83,0.22l-1.88,3.24c-2.86-1.21-6.08-1.21-8.94,0L5.65,5.67c-0.19-0.29-0.58-0.38-0.87-0.2C4.5,5.65,4.41,6.01,4.56,6.3L6.4,9.48C3.3,11.25,1.28,14.44,1,18h22C22.72,14.44,20.7,11.25,17.6,9.48z M7,15.25c-0.69,0-1.25-0.56-1.25-1.25c0-0.69,0.56-1.25,1.25-1.25S8.25,13.31,8.25,14C8.25,14.69,7.69,15.25,7,15.25z M17,15.25c-0.69,0-1.25-0.56-1.25-1.25c0-0.69,0.56-1.25,1.25-1.25s1.25,0.56,1.25,1.25C18.25,14.69,17.69,15.25,17,15.25z", solid: true },
+  { word: "Free", rest: "in the beta, with everything included", icon: "M3.5 3.5h8l9 9-8 8-9-9v-8ZM8 8h.01" },
+  { word: "No ads", rest: "and no trackers", icon: "M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6l8-3ZM8.5 12l2.5 2.5 4.5-5" },
 ];
 const TODAY = {
   screen: "today",
@@ -144,11 +148,23 @@ for (const { screen, alt } of shown) {
   if (LIT[screen]) screens[screen].lit = LIT[screen];
 }
 
-// Program: the block as it is, a column a week and a row a training day. Four weeks are done,
-// and in week 5 the first day is done and the second is next.
+// Program: the program setup writes with the default training style (the app's ProgramFile and
+// docs/research/program-generator.md §14.9): 12 weeks in two blocks, a column a week and a row a
+// training day. Week 1 is eased and week 7, which opens Intensify, is the deload. Four weeks are
+// done, and in week 5 the first day is done and the second is next.
 const WEEKS = Array.from({ length: 12 }, (_, week) => week + 1);
 const DAYS = ["A", "B", "C"];
 const NOW = { week: 5, day: 1 };
+const BLOCKS = [
+  { name: "Build", weeks: 6 },
+  { name: "Intensify", weeks: 6 },
+];
+const DELOAD = 7;
+// The block a week is in, counted from 1: each is drawn a shade harder than the one before.
+const blockOf = (week: number) => {
+  let end = 0;
+  return BLOCKS.findIndex((block) => week <= (end += block.weeks)) + 1;
+};
 const dayState = (week: number, day: number) =>
   week < NOW.week || (week === NOW.week && day < NOW.day) ? "done" : week === NOW.week && day === NOW.day ? "now" : undefined;
 
@@ -174,44 +190,41 @@ const MUSCLES = [
 // share (its MuscleColours.pale and three steps): none for a main muscle, more for a helping one.
 const pale = (share: number) => 0.45 * (1 - (share >= 0.75 ? 1 : share >= 0.4 ? 0.55 : 0.2));
 
-// Progression: how the last session went, and the weight that follows from it.
+// Progression: how the last session went against 6 to 8 reps with 2 in reserve, and the weight
+// that follows from it (SPEC, Progression: every set at the top of the range with the reserve
+// moves up a step, a miss of two or more reps moves down one).
 const OUTCOMES = [
-  { text: "Every set reached 8", kg: 62.5, why: "Up one step." },
-  { text: "In the range, short of 8", kg: 60, why: "The same weight, and one more rep." },
-  { text: "Two or more reps under 6", kg: 57.5, why: "One step down, about 5% lighter." },
+  { text: "Every set: 8, with 2 in reserve", kg: 62.5, why: "Up one step." },
+  { text: "In the range, short of that", kg: 60, why: "The same weight, and one more rep." },
+  { text: "2 or more reps under 6", kg: 57.5, why: "One step down, about 5% lighter." },
 ];
-// Three steps of the gym's weights, drawn as the mark's steps: each rises as far as it runs, and
-// its weight lies on its tread.
-const STEPS = [57.5, 60, 62.5];
-// The plates this gym has, heaviest first, in the app's colours, and what goes on each side of the
-// bar for a weight.
-const PLATES: [number, string][] = [[20, "#2f6fdb"], [10, "#3b9c55"], [5, "#f2f2f2"], [2.5, "#d9453b"], [1.25, "#a7adb4"]];
+// The weight the last session was done at, the bar's own weight, and the plates the gym has,
+// heaviest first. A weight is the bar plus a pair of each plate on it, one a side.
+const LAST = 60;
+const BAR = 20;
+const PLATES = [20, 10, 5, 2.5, 1.25];
 function side(kg: number) {
-  const loaded: [number, string][] = [];
-  let left = kg / 2;
+  const loaded: number[] = [];
+  let left = (kg - BAR) / 2;
   for (const plate of PLATES) {
-    while (left >= plate[0] - 1e-9) {
+    while (left >= plate - 1e-9) {
       loaded.push(plate);
-      left -= plate[0];
+      left -= plate;
     }
   }
   return loaded;
 }
-const [RUN, RISE] = [2.7, 1];
-const project = ([x, y, z]: number[]) => [0.866 * (x - y), 0.5 * (x + y) - z];
-const rungs = STEPS.map((kg, at) => {
-  const high = (at + 1) * RISE;
-  const faces = {
-    side: [[RUN, -at, high - RISE], [RUN, -at, high], [RUN, -at - 1, high], [RUN, -at - 1, 0], [RUN, -at, 0]],
-    riser: [[0, -at, high], [RUN, -at, high], [RUN, -at, high - RISE], [0, -at, high - RISE]],
-    tread: [[0, -at, high], [RUN, -at, high], [RUN, -at - 1, high], [0, -at - 1, high]],
-  };
-  return { kg, faces: Object.entries(faces).map(([face, points]) => ({ face, points: points.map(project) })), label: project([RUN / 2, -at - 0.5, high]) };
-}).reverse();
-const corners = rungs.flatMap(({ faces }) => faces.flatMap(({ points }) => points));
-const [left, top] = [0, 1].map((axis) => Math.min(...corners.map((point) => point[axis])) - 0.05);
-const [right, bottom] = [0, 1].map((axis) => Math.max(...corners.map((point) => point[axis])) + 0.05);
-const path = (points: number[][]) => `M${points.map((point) => point.map((value) => value.toFixed(3)).join(",")).join("L")}Z`;
+// The load in words, as the app names it: the bar, then the plates on each side.
+const sum = (kg: number) => `A ${BAR} kg bar with ${side(kg).join(" + ")} kg on each side`;
+// A side's plates for a weight, heaviest first, each with whether it wasn't on the bar last time.
+function loaded(kg: number): [number, boolean][] {
+  const before = side(LAST);
+  return side(kg).map((size) => {
+    const at = before.indexOf(size);
+    if (at >= 0) before.splice(at, 1);
+    return [size, at < 0];
+  });
+}
 ---
 
 {/* Before the first paint, so the page never jumps from one layout to the other. */}
@@ -246,7 +259,7 @@ const path = (points: number[][]) => `M${points.map((point) => point.map((value)
     <BigMark />
     <div class="home-copy">
       <section class="hero">
-        <h1 id="_top" data-page-title><span>Overload</span> <span>Vector</span></h1>
+        <h1 id="_top" data-page-title class="brush"><span>Lift</span> <span>heavier</span> <span class="small">every week</span></h1>
         <p class="lead">
           <b>Strength training for Android.</b> Run a periodized program, log every set and get the next weight from
           your last session. Can't train as planned? Claude can propose what to change.
@@ -264,31 +277,36 @@ const path = (points: number[][]) => `M${points.map((point) => point.map((value)
         </div>
       </section>
       <ul class="facts">
-        {FACTS.map(({ text, icon, solid }) => (
+        {FACTS.map(({ word, rest, icon, solid }) => (
           <li>
             <svg class:list={{ solid }} viewBox="0 0 24 24" aria-hidden="true"><path d={icon} /></svg>
-            {text}
+            <b class="brush">{word}</b>
+            <span>{rest}</span>
           </li>
         ))}
       </ul>
       {FEATURES.map(({ screens, kicker, title, text, points, more, alts }) => (
         <section class="home-feature" id={kicker.toLowerCase()} data-screen={live(screens).join(" ")}>
-          <h2>{title}</h2>
-          <p class="lead">{text}</p>
+          <h2 class="brush">{SHOUT[kicker]}</h2>
+          <p class="lead"><b>{title}.</b> {text}</p>
           <div class="inst">
             {kicker === "Program" && (
               <Fragment>
-                <div class="block" role="img" aria-label="A 12-week block of three training days a week, with four weeks done and week 5's second day next">
+                <div class="block" role="img" aria-label="A 12-week program of three training days a week in two blocks: Build, weeks 1 to 6, and Intensify, weeks 7 to 12. Week 1 is eased and week 7 is a deload. Four weeks are done and week 5's second day is next">
+                  <span></span>
+                  {BLOCKS.map(({ name, weeks }) => <b class="phase" style={`grid-column: span ${weeks}`}>{name}</b>)}
                   <span></span>
                   {WEEKS.map((week) => <span>{week}</span>)}
                   {DAYS.map((day, row) => (
                     <Fragment>
                       <span class="day">Day {day}</span>
-                      {WEEKS.map((week) => <i class={dayState(week, row)}></i>)}
+                      {WEEKS.map((week) => (
+                        <i class:list={[dayState(week, row), { deload: week === DELOAD }]} data-block={blockOf(week)}></i>
+                      ))}
                     </Fragment>
                   ))}
                 </div>
-                <p class="note"><b>Full Body, 3 days.</b> 12 weeks, 60 minutes a day, built for the gym you set up.</p>
+                <p class="note"><b>Full Body, 3 days.</b> 12 weeks, 60 minutes a day. Week 1 is eased, and week 7 is a deload at half the sets.</p>
               </Fragment>
             )}
             {kicker === "Logging" && (
@@ -318,37 +336,37 @@ const path = (points: number[][]) => `M${points.map((point) => point.map((value)
                 <p class="ask">Last time: 60 kg, aiming for 6 to 8 reps with 2 in reserve. How did it go?</p>
                 <div class="outcomes" role="group" aria-label="How the last session went">
                   {OUTCOMES.map(({ text, kg, why }, at) => (
-                    <button type="button" data-kg={kg} data-why={why} data-side={JSON.stringify(side(kg))} aria-pressed={at === 0 ? "true" : "false"}>{text}</button>
+                    <button type="button" data-kg={kg} data-why={why} data-sum={sum(kg)} data-load={JSON.stringify(loaded(kg))} data-up={kg > LAST ? "" : undefined} aria-pressed={at === 0 ? "true" : "false"}>{text}</button>
                   ))}
                 </div>
-                <div class="rungs">
-                  <svg id="rungs" viewBox={`${left} ${top} ${right - left} ${bottom - top}`} role="img" aria-label="Three steps of this gym's weights: 57.5, 60 and 62.5 kg">
-                    {rungs.map(({ kg, faces, label }) => (
-                      <g data-kg={kg} class={kg === OUTCOMES[0].kg ? "on" : undefined}>
-                        {faces.map(({ face, points }) => <path class={face} d={path(points)}></path>)}
-                        <text transform={`matrix(.866,.5,-.866,.5,${label.map((value) => value.toFixed(3)).join(",")})`}>{kg}</text>
-                      </g>
-                    ))}
-                  </svg>
-                  <div class="verdict-fig" aria-live="polite">
+                <div aria-live="polite">
+                  <div class="bar" class:list={{ up: OUTCOMES[0].kg > LAST }}>
+                    <span class="plates left" aria-hidden="true">
+                      {loaded(OUTCOMES[0].kg).reverse().map(([size, fresh]) => <i data-kg={size} class:list={{ fresh }}></i>)}
+                    </span>
+                    <span class="shaft"></span>
                     <div class="fig"><span id="next-kg">{OUTCOMES[0].kg}</span><small>kg</small></div>
-                    <p><span id="next-why">{OUTCOMES[0].why}</span> <span class="aside">A side, on plates this gym has:</span></p>
-                    <div class="plates" id="next-plates">
-                      {side(OUTCOMES[0].kg).map(([size, colour]) => <span><i style={`--c:${colour}`}></i>1 × {size}</span>)}
-                    </div>
+                    <span class="shaft"></span>
+                    <span class="plates right" aria-hidden="true">
+                      {loaded(OUTCOMES[0].kg).map(([size, fresh]) => <i data-kg={size} class:list={{ fresh }}></i>)}
+                    </span>
                   </div>
+                  <p class="why">
+                    <span id="next-why">{OUTCOMES[0].why}</span>{" "}
+                    <span class="aside"><span id="next-sum">{sum(OUTCOMES[0].kg)}</span>, from your gym's plates.</span>
+                  </p>
                 </div>
               </Fragment>
             )}
             {kicker === "Coaching" && (
               <div class="change">
-                <p class="said"><b>Something hurts.</b> My wrist, on the Smith machine bench press.</p>
-                <h3>For a week: another chest exercise and one more rep in reserve.</h3>
+                <p class="said"><b>Short on time.</b> 50 minutes today.</p>
+                <h3>Today only: the day ends one exercise early.</h3>
                 <dl>
-                  <dt>Exercise</dt>
-                  <dd><s>Smith machine bench press</s> Machine chest press</dd>
-                  <dt>Reps in reserve</dt>
-                  <dd><s>2</s> 3</dd>
+                  <dt>Left out</dt>
+                  <dd>Cable lateral raise, 3 sets</dd>
+                  <dt>The day</dt>
+                  <dd><s>About 60 minutes</s> About 50 minutes</dd>
                 </dl>
                 <p class="verdict"><span>Ask for changes</span><span>Accept</span></p>
               </div>
@@ -373,18 +391,9 @@ const path = (points: number[][]) => `M${points.map((point) => point.map((value)
     </div>
   </div>
 
-  <div class="home-closing grid">
-    <section>
-      <h2>Your training stays on your phone</h2>
-      <p>
-        No ads, no trackers. Your training leaves the phone only through what you switch on, and
-        the <a href="/privacy/">privacy policy</a> lists each case.
-      </p>
-    </section>
-  </div>
   <div class="home-cta grid" id="start">
     <Mark />
-    <h2>Start training</h2>
+    <h2 class="brush">Load the bar</h2>
     <div class="actions">
       {INVITE_API ? (
         /* It opens the pop-up; without the pop-up's script it leads to the contact page. */
@@ -434,23 +443,26 @@ const path = (points: number[][]) => `M${points.map((point) => point.map((value)
     });
   }
 
-  // Progression: the step you take, and what goes on each side of the bar for it.
+  // Progression: the bar loaded for next time, and why.
   const outcomes = all<HTMLButtonElement>(".outcomes button");
   function next(outcome: HTMLButtonElement) {
     press(outcome, outcomes);
     const kg = Number(outcome.dataset.kg);
-    for (const step of all<SVGGElement>("#rungs g")) step.classList.toggle("on", Number(step.dataset.kg) === kg);
+    const load = JSON.parse(outcome.dataset.load!) as [number, boolean][];
+    document.querySelector(".bar")!.classList.toggle("up", "up" in outcome.dataset);
+    for (const end of all<HTMLElement>(".bar .plates")) {
+      end.replaceChildren(
+        ...(end.classList.contains("left") ? [...load].reverse() : load).map(([size, fresh]) => {
+          const plate = document.createElement("i");
+          plate.dataset.kg = String(size);
+          plate.classList.toggle("fresh", fresh);
+          return plate;
+        }),
+      );
+    }
     document.querySelector("#next-kg")!.textContent = String(kg);
     document.querySelector("#next-why")!.textContent = outcome.dataset.why!;
-    document.querySelector("#next-plates")!.replaceChildren(
-      ...(JSON.parse(outcome.dataset.side!) as [number, string][]).map(([size, colour]) => {
-        const plate = document.createElement("span");
-        const swatch = document.createElement("i");
-        swatch.style.setProperty("--c", colour);
-        plate.append(swatch, `1 × ${size}`);
-        return plate;
-      }),
-    );
+    document.querySelector("#next-sum")!.textContent = outcome.dataset.sum!;
   }
   for (const outcome of outcomes) outcome.addEventListener("click", () => next(outcome));
 </script>
@@ -480,28 +492,28 @@ const path = (points: number[][]) => `M${points.map((point) => point.map((value)
     padding-inline: var(--ov-m);
   }
   .home-copy,
-  .home-closing section,
   .home-cta > * {
     grid-column: 1 / -1;
   }
-  h1,
-  h2,
+  /* Titles are brush lettering in capitals (fonts.css), set at a slant and in worn print: a mask
+     thins the ink in specks (public/worn-faint.svg). A mask stops at its box and the lettering
+     runs past it, so each title's box grows by a padding that its margin takes back. */
+  .brush {
+    font-family: var(--ov-font-brush);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    text-wrap: balance;
+    color: inherit;
+    -webkit-mask: url("/worn-faint.svg") 0 0 / 512px 512px repeat;
+    mask: url("/worn-faint.svg") 0 0 / 512px 512px repeat;
+  }
   .fig {
     font-family: var(--ov-font-title);
     font-stretch: 75%;
     font-weight: 800;
     font-variant-numeric: normal;
-    line-height: 0.86;
     color: inherit;
-  }
-  h1,
-  h2 {
-    letter-spacing: 0.01em;
-    text-transform: uppercase;
-    text-wrap: balance;
-  }
-  h2 {
-    font-size: clamp(2.75rem, calc(5.4 * var(--ov-u)), 8rem);
   }
   .lead {
     font-size: 1.2em;
@@ -548,13 +560,27 @@ const path = (points: number[][]) => `M${points.map((point) => point.map((value)
     padding-block: 1.75rem 0;
   }
   .hero h1 {
-    font-size: 23.5vw;
-    line-height: 0.82;
+    padding: 0 35% 0 0.1em;
+    margin: 0.12em -35% 0.05em -0.14em;
+    font-size: 22.5vw;
+    line-height: 0.86;
+    transform: rotate(-6deg);
+    transform-origin: 0.1em 50%;
   }
-  /* A word a line, each whole: on a desk the name runs on under the phone's edge. */
+  /* A word a line, each whole and each set in from the one above. The last is smaller, in the
+     signal colour. On a narrow screen the second ends inside the page's margin; on a desk it is
+     set further in and runs on behind the phone. */
   .hero h1 span {
     display: block;
     white-space: nowrap;
+  }
+  .hero h1 span:nth-child(2) {
+    margin-left: 0.1em;
+  }
+  .hero h1 .small {
+    margin: 0.42em 0 0 0.7em;
+    font-size: 0.42em;
+    color: var(--ov-signal-ink);
   }
   .hero .lead,
   .hero .actions {
@@ -582,34 +608,50 @@ const path = (points: number[][]) => `M${points.map((point) => point.map((value)
     z-index: 1;
     min-width: 0;
   }
+  /* Three facts, each read down: its sign in ink, the fact in the brush lettering, the rest of it
+     muted beneath. */
   .facts {
-    margin-top: 2.5rem;
-    border-block: 1px solid var(--ov-line);
+    display: grid;
+    gap: 1.5rem var(--ov-gut);
+    margin-top: 3rem;
   }
   .facts li {
-    display: flex;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 0.9em;
     align-items: center;
-    gap: 0.7em;
-    padding: 0.875rem 0;
-    font-weight: 500;
   }
   .facts svg {
-    flex: none;
-    width: 1.5em;
-    height: 1.5em;
+    grid-row: 1 / span 2;
+    width: 2.4em;
+    height: 2.4em;
     fill: none;
-    stroke: var(--ov-signal);
+    stroke: var(--ov-ink);
     stroke-width: 1.5;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
   .facts svg.solid {
-    fill: var(--ov-signal);
+    fill: var(--ov-ink);
     fill-rule: evenodd;
     stroke: none;
   }
-  .facts li + li {
-    border-top: 1px solid var(--ov-line);
+  .facts b {
+    justify-self: start;
+    padding: 0.14em 0.3em 0.14em 0.1em;
+    margin: -0.14em -0.3em -0.14em -0.1em;
+    font-size: clamp(1.9rem, calc(2.5 * var(--ov-u) + 0.6rem), 3rem);
+    line-height: 0.95;
+    white-space: nowrap;
+    transform: rotate(-4deg);
+    transform-origin: 0.1em 50%;
+  }
+  .facts span {
+    margin-top: 0.3em;
+    font-size: 0.92em;
+    line-height: 1.4;
+    color: var(--ov-muted);
+    text-wrap: balance;
   }
 
   /* ---------- The phone. ---------- */
@@ -638,32 +680,65 @@ const path = (points: number[][]) => `M${points.map((point) => point.map((value)
     display: none;
   }
 
-  /* ---------- What the app does: five sections beside one phone. ---------- */
+  /* ---------- What the app does: five sections beside one phone. ----------
+     Each reads straight down in every layout: the shout, the claim with its support, the
+     particulars, then the example in a card of its own, and the way to more. */
   .home-feature {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
     padding: 5.5rem 0 0;
   }
   .home-feature h2 {
-    margin-bottom: 0.42em;
+    padding: 0.12em 0.3em 0.12em 0.12em;
+    margin: -0.12em -0.3em 0.23em -0.15em;
+    font-size: clamp(3.6rem, 8vw, 7.5rem);
+    line-height: 0.88;
+    transform: rotate(-6deg);
+    transform-origin: 0.12em 50%;
   }
   .home-feature .lead {
-    max-width: 31em;
-  }
-  .inst,
-  .points {
-    margin-top: clamp(1.75rem, 4.5vh, 3.5rem);
+    order: 1;
+    max-width: 36rem;
   }
   .points {
-    display: grid;
-    column-gap: var(--ov-gut);
+    order: 2;
+    max-width: 36rem;
+    margin-top: 1.1rem;
   }
   .points li {
-    padding-block: 0.8em;
-    border-top: 1px solid var(--ov-line);
-    font-size: 0.92em;
+    position: relative;
+    padding: 0.3em 0 0.3em 1.6em;
     line-height: 1.45;
+    color: var(--ov-muted);
     text-wrap: pretty;
   }
+  .points li::before {
+    content: "";
+    position: absolute;
+    top: 0.95em;
+    left: 0.15em;
+    width: 0.7em;
+    height: 2px;
+    background: var(--ov-muted);
+  }
+  /* The example's card: a fill, no rim. Its figures size from its width. Coaching's example is a
+     card already. */
+  .inst {
+    order: 3;
+    container-type: inline-size;
+    width: 100%;
+    margin-top: 2.2rem;
+    padding: 1.2rem 1.1rem 1.1rem;
+    border-radius: 12px;
+    background: var(--ov-raised);
+  }
+  .inst:has(.change) {
+    padding: 0;
+    background: none;
+  }
   .more {
+    order: 4;
     display: inline-block;
     margin-top: 1.8em;
     font-weight: 500;
@@ -674,8 +749,14 @@ const path = (points: number[][]) => `M${points.map((point) => point.map((value)
   .more:hover {
     text-decoration-color: var(--ov-ink);
   }
+  .home-feature .phone-still {
+    order: 5;
+    align-self: stretch;
+  }
 
-  /* Program: the block drawn as it is, a column a week, a row a training day. */
+  /* Program: the program drawn as it is, a column a week, a row a training day, its blocks named
+     over their weeks. A day to come is a shade harder in each block, and a deload's days are
+     half as tall, as it has half the sets. */
   .block {
     display: grid;
     grid-template-columns: auto repeat(12, minmax(0, 1fr));
@@ -695,17 +776,32 @@ const path = (points: number[][]) => `M${points.map((point) => point.map((value)
     white-space: nowrap;
     color: var(--ov-ink);
   }
+  .block .phase {
+    padding-bottom: 0.45em;
+    box-shadow: inset 0 -3px var(--ov-line);
+    font-size: 0.72em;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    line-height: 1.2;
+    text-transform: uppercase;
+    color: var(--ov-muted);
+  }
   .block i {
-    height: clamp(1.375rem, calc(2 * var(--ov-u)), 2.75rem);
-    border: 1px solid var(--ov-line);
-    background: var(--ov-raised);
+    --h: clamp(1.375rem, calc(2 * var(--ov-u)), 2.75rem);
+    height: var(--h);
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--ov-muted) var(--hard, 12%), var(--ov-line));
+  }
+  .block i[data-block="2"] {
+    --hard: 30%;
+  }
+  .block i.deload {
+    height: calc(var(--h) / 2);
   }
   .block i.done {
-    border-color: var(--ov-muted);
     background: var(--ov-muted);
   }
   .block i.now {
-    border-color: var(--ov-signal);
     background: var(--ov-signal);
   }
   .inst .note {
@@ -715,7 +811,6 @@ const path = (points: number[][]) => `M${points.map((point) => point.map((value)
   /* Logging: one set as the app takes it. */
   .set {
     display: flex;
-    flex-wrap: wrap;
     align-items: flex-end;
     gap: 0.2em calc(2.2 * var(--ov-u));
   }
@@ -794,16 +889,12 @@ const path = (points: number[][]) => `M${points.map((point) => point.map((value)
     background: var(--f);
     color: var(--on);
   }
-  .rir .note {
-    margin-left: 0.6em;
-  }
 
   /* Technique: the muscles a lift works, lit as the mannequin lights them. */
   .muscles {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5em 1.6em;
-    max-width: 40em;
   }
   .muscles li {
     display: flex;
@@ -831,7 +922,7 @@ const path = (points: number[][]) => `M${points.map((point) => point.map((value)
     box-shadow: none;
   }
 
-  /* Progression: say how the last session went, and see the step you take. The steps are the mark's. */
+  /* Progression: say how the last session went, and see the bar loaded for the next one. */
   .ask {
     margin-bottom: 0.8em;
     font-weight: 500;
@@ -843,103 +934,153 @@ const path = (points: number[][]) => `M${points.map((point) => point.map((value)
   }
   .outcomes button {
     padding: 0.8em 0.9em;
-    border: 1px solid var(--ov-rim);
     border-radius: 8px;
+    background: var(--ov-line);
     font-size: 0.9em;
     font-weight: 500;
-    color: var(--ov-muted);
-  }
-  .outcomes button:hover {
     color: var(--ov-ink);
   }
+  .outcomes button:hover {
+    background: color-mix(in srgb, var(--ov-muted) 25%, var(--ov-line));
+  }
   .outcomes button[aria-pressed="true"] {
-    border-color: var(--ov-primary);
     background: var(--ov-primary);
     color: var(--ov-on-primary);
   }
-  .rungs {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1.75rem;
-    margin-top: 1.75rem;
-  }
-  .rungs svg {
-    flex: none;
-    width: 62vw;
-    height: auto;
-    overflow: visible;
-  }
-  /* Solid, as the mark is: the tread mid, the riser in shade, the side in light, seams in the page's colour. */
-  .rungs path {
-    stroke: var(--ov-bg);
-    stroke-width: 0.045;
-    stroke-linejoin: round;
-    transition: fill 0.25s;
-  }
-  .rungs .tread {
-    fill: var(--ov-step-tread);
-  }
-  .rungs .riser {
-    fill: var(--ov-step-riser);
-  }
-  .rungs .side {
-    fill: var(--ov-step-side);
-  }
-  .rungs g.on .tread {
-    fill: var(--ov-signal);
-  }
-  .rungs g.on .riser {
-    fill: color-mix(in srgb, var(--ov-signal), #000 50%);
-  }
-  .rungs g.on .side {
-    fill: color-mix(in srgb, var(--ov-signal), #000 22%);
-  }
-  .rungs text {
-    font: 800 0.56px var(--ov-font-title);
-    font-stretch: 75%;
-    font-variant-numeric: normal;
-    fill: var(--ov-muted);
-    text-anchor: middle;
-    dominant-baseline: central;
-    transition: fill 0.25s;
-  }
-  .rungs g.on text {
-    fill: var(--ov-on-signal);
-  }
-  .verdict-fig p {
-    max-width: 22em;
-    margin-top: 0.9em;
-    font-size: 0.92em;
-  }
-  .verdict-fig p .aside {
-    color: var(--ov-muted);
-  }
-  /* The load a side, written as the app writes it. */
-  .plates {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.3em 1em;
-    margin-top: 0.5em;
-    font-size: 0.92em;
-    font-weight: 500;
-  }
-  .plates :global(span) {
+  /* The bar as you load it next time, across the card: this gym's plates on each end, the weight
+     in the middle of the shaft. Fills only, iron and steel in each theme's own (graphite.css), with the titles' worn print;
+     a plate that wasn't on the bar last time slides on, in the signal colour when it adds weight. --p is a
+     hundredth of the card's width. */
+  .bar {
+    --p: min(1cqi, 9px);
     display: flex;
     align-items: center;
-    gap: 0.45em;
+    height: calc(32 * var(--p));
+    margin-top: clamp(1.25rem, calc(1.6 * var(--ov-u)), 2.25rem);
   }
-  .plates :global(i) {
-    width: 0.8em;
-    height: 0.8em;
-    background: var(--c);
-    outline: 1px solid rgb(128 128 128 / 0.4);
+  .bar .shaft {
+    flex: 1;
+    height: calc(1.5 * var(--p));
+    background: var(--ov-steel);
+  }
+  .bar .fig {
+    margin: 0 calc(2.2 * var(--p)) 0 calc(2.6 * var(--p));
+    font-size: calc(21 * var(--p));
+  }
+  .bar .fig small {
+    margin-left: 0.12em;
+    font-size: max(0.15em, 0.7rem);
+  }
+  /* An end of the bar: a sleeve as long as the most plates an outcome loads, so the bar and its
+     collars stand still and only the plates change. The plates sit against the collar and stack
+     outward. */
+  .bar .plates {
+    position: relative;
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: calc(0.5 * var(--p));
+    width: calc(15 * var(--p));
+  }
+  .bar .left {
+    justify-content: flex-end;
+  }
+  .bar .plates::before,
+  .bar .plates::after {
+    content: "";
+    background: var(--ov-steel);
+  }
+  /* The collar, at the shaft's end. */
+  .bar .left::after,
+  .bar .right::before {
+    flex: none;
+    width: calc(1.3 * var(--p));
+    height: calc(5.5 * var(--p));
+    border-radius: 2px;
+  }
+  /* The sleeve, behind the plates. */
+  .bar .left::before,
+  .bar .right::after {
+    position: absolute;
+    inset: 50% 0 auto;
+    height: calc(2.4 * var(--p));
+    translate: 0 -50%;
+  }
+  .bar .left::before {
+    border-radius: 3px 0 0 3px;
+  }
+  .bar .right::after {
+    border-radius: 0 3px 3px 0;
+  }
+  .bar .plates :global(i) {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    width: calc(1.5 * var(--p));
+    height: calc(11 * var(--p));
+    border-radius: calc(0.6 * var(--p));
+    background: var(--ov-plate);
+    -webkit-mask: url("/worn-faint.svg") 0 0 / 512px 512px;
+    mask: url("/worn-faint.svg") 0 0 / 512px 512px;
+  }
+  .bar .plates :global(i[data-kg="2.5"]) {
+    width: calc(1.9 * var(--p));
+    height: calc(14.5 * var(--p));
+    mask-position: -90px -40px;
+  }
+  .bar .plates :global(i[data-kg="5"]) {
+    width: calc(2.4 * var(--p));
+    height: calc(19 * var(--p));
+    mask-position: -180px -130px;
+  }
+  .bar .plates :global(i[data-kg="10"]) {
+    width: calc(3 * var(--p));
+    height: calc(25 * var(--p));
+    mask-position: -270px -60px;
+  }
+  .bar .plates :global(i[data-kg="20"]) {
+    width: calc(3.8 * var(--p));
+    height: calc(32 * var(--p));
+    mask-position: -360px -200px;
+  }
+  .bar.up .plates :global(i.fresh) {
+    background: var(--ov-signal);
+  }
+  .bar .plates :global(i.fresh) {
+    animation: plate-on 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+  .bar .left :global(i.fresh) {
+    --from: calc(-5 * var(--p));
+  }
+  @keyframes plate-on {
+    from {
+      opacity: 0;
+      transform: translateX(var(--from, calc(5 * var(--p))));
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bar .plates :global(i.fresh) {
+      animation: none;
+    }
+  }
+  .why {
+    max-width: 34em;
+    margin-top: clamp(1.25rem, calc(1.6 * var(--ov-u)), 2.25rem);
+    font-size: 1.1em;
+    font-weight: 600;
+    text-wrap: pretty;
+  }
+  .why .aside {
+    display: block;
+    margin-top: 0.25em;
+    font-size: 0.9em;
+    font-weight: 400;
+    color: var(--ov-muted);
   }
 
   /* Coaching: a Change as Claude proposes it. Nothing here is the signal colour: it isn't yours to press yet. */
   .change {
-    max-width: 38em;
-    border: 1px solid var(--ov-line);
+    border-radius: 12px;
     background: var(--ov-raised);
   }
   .change > * {
@@ -947,7 +1088,7 @@ const path = (points: number[][]) => `M${points.map((point) => point.map((value)
     padding: 1em 1.3em;
   }
   .change .said {
-    border-bottom: 1px solid var(--ov-line);
+    padding-bottom: 0.2em;
     color: var(--ov-muted);
   }
   .change .said b {
@@ -978,7 +1119,6 @@ const path = (points: number[][]) => `M${points.map((point) => point.map((value)
     justify-content: flex-end;
     align-items: center;
     gap: 1.6em;
-    border-top: 1px solid var(--ov-line);
     font-size: 0.92em;
     font-weight: 500;
   }
@@ -990,24 +1130,7 @@ const path = (points: number[][]) => `M${points.map((point) => point.map((value)
     color: var(--ov-on-signal);
   }
 
-  /* ---------- What the page ends with: privacy, then the beta's band. ---------- */
-  .home-closing {
-    margin-top: clamp(5rem, 14vh, 12.5rem);
-  }
-  .home-closing section {
-    padding-top: 1.75rem;
-    border-top: 1px solid var(--ov-line);
-  }
-  .home-closing h2 {
-    margin-bottom: 0.4em;
-  }
-  .home-closing p {
-    max-width: 31em;
-    color: var(--ov-muted);
-  }
-  .home-closing p a {
-    color: var(--ov-ink);
-  }
+  /* ---------- What the page ends with: the beta's band. ---------- */
   .home-cta {
     --s: clamp(1.75rem, calc(4.2 * var(--ov-u)), 6.875rem);
     position: relative;
@@ -1020,8 +1143,11 @@ const path = (points: number[][]) => `M${points.map((point) => point.map((value)
     color: var(--ov-on-signal);
   }
   .home-cta h2 {
-    font-size: clamp(4rem, calc(11 * var(--ov-u)), 17.5rem);
-    line-height: 0.8;
+    padding: 0.12em 0.2em;
+    margin: -0.12em -0.2em;
+    font-size: clamp(4rem, 9vw, 9rem);
+    line-height: 0.9;
+    transform: rotate(-5deg);
   }
   .home-cta .actions {
     position: relative;
@@ -1034,19 +1160,25 @@ const path = (points: number[][]) => `M${points.map((point) => point.map((value)
     font-weight: 600;
   }
   /* On the orange band the primary action is the app's ink button, dark in both themes as the
-     light theme's ink is, and the other its outlined one. */
+     light theme's ink is, and the other a tonal one: the band a shade darker, and on the light
+     theme's deeper orange a shade lighter, where darker would fail AA under the near-black words. */
   .home-cta .ov-go {
     background: #1c1c1f;
     color: #fff;
   }
   .home-cta .ov-alt {
-    background: none;
-    box-shadow: inset 0 0 0 1px var(--ov-on-signal);
+    background: rgb(0 0 0 / 0.13);
     color: var(--ov-on-signal);
   }
   .home-cta .ov-alt:hover {
-    background: rgb(0 0 0 / 0.1);
+    background: rgb(0 0 0 / 0.17);
     filter: none;
+  }
+  :global(:root[data-theme="light"]) .home-cta .ov-alt {
+    background: rgb(255 255 255 / 0.22);
+  }
+  :global(:root[data-theme="light"]) .home-cta .ov-alt:hover {
+    background: rgb(255 255 255 / 0.32);
   }
   .home-cta :global(:focus-visible) {
     outline-color: var(--ov-on-signal);
@@ -1068,7 +1200,6 @@ const path = (points: number[][]) => `M${points.map((point) => point.map((value)
     }
     /* The words take seven columns and the phone four, with one free between them. */
     .home-copy,
-    .home-closing section,
     .home-cta h2 {
       grid-column: 1 / 8;
     }
@@ -1086,7 +1217,12 @@ const path = (points: number[][]) => `M${points.map((point) => point.map((value)
     }
     .hero h1 {
       font-size: calc(17.4 * var(--ov-u));
-      line-height: 0.8;
+    }
+    .hero h1 span:nth-child(2) {
+      margin-left: 0.35em;
+    }
+    .hero h1 .small {
+      margin: 0.12em 0 0 1.1em;
     }
     .hero .lead {
       max-width: min(27em, 72%);
@@ -1108,41 +1244,18 @@ const path = (points: number[][]) => `M${points.map((point) => point.map((value)
       translate: 0 -47%;
     }
     .facts {
-      display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      column-gap: var(--ov-gut);
       margin-top: 0;
-    }
-    .facts li {
-      padding: 1.2em 0;
-    }
-    .facts li + li {
-      margin-left: calc(-1 * var(--ov-gut));
-      padding-left: var(--ov-gut);
-      border-top: 0;
-      border-left: 1px solid var(--ov-line);
     }
     .home-feature {
       padding: clamp(4.5rem, 12vh, 10rem) 0 2.5rem;
     }
-    .points {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-    .points li {
-      padding-block: 0.8em 0;
+    .inst {
+      padding: 1.4rem 1.5rem 1.2rem;
     }
     .outcomes button {
       padding: 0.85em 1.3em;
       font-size: 1em;
-    }
-    .rungs {
-      flex-direction: row;
-      align-items: flex-end;
-      gap: calc(2.4 * var(--ov-u));
-      margin-top: calc(2 * var(--ov-u));
-    }
-    .rungs svg {
-      width: calc(21 * var(--ov-u));
     }
     /* Without the live phone, each section's still stands in the phone's columns beside it. */
     :global(:root[data-home="still"]) {

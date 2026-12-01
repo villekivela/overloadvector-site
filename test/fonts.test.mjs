@@ -28,12 +28,17 @@ function onlyIn(family, fonts, what) {
   }
 }
 
-test("the site's name, the hero title and headings are in Mona Sans", async () => {
+test("the home page's titles are brush lettering, in Knewave", async () => {
+  await site.visit("/");
+  onlyIn("Knewave", await fontsOf(".hero h1 span"), "the hero title");
+  onlyIn("Knewave", await fontsOf(".facts li b"), "a fact's word");
+  onlyIn("Knewave", await fontsOf(".home-feature h2"), "a feature's heading");
+  onlyIn("Knewave", await fontsOf(".home-cta h2"), "the closing band's heading");
+});
+
+test("the site's name and the reading pages' titles and headings are in Mona Sans", async () => {
   await site.visit("/");
   onlyIn("Mona Sans", await fontsOf(".site-title"), "the site's name");
-  onlyIn("Mona Sans", await fontsOf(".hero h1 span"), "the hero title");
-  onlyIn("Mona Sans", await fontsOf(".home-feature h2"), "a feature's heading");
-  onlyIn("Mona Sans", await fontsOf(".home-cta h2"), "the closing band's heading");
   await site.visit("/docs/logging/");
   onlyIn("Mona Sans", await fontsOf("h1#_top"), "a page's title");
   onlyIn("Mona Sans", await fontsOf(".sl-markdown-content h2"), "a heading");
@@ -93,14 +98,14 @@ test("no page loads anything from another server", async () => {
 
 test("the footer's credit reads as a sentence", () => {
   const words = page("/faq/").replace(/<[^>]*>/g, "").replace(/\s+/g, " ");
-  assert.ok(words.includes("Fonts: Inter and Mona Sans, under the SIL Open Font License."), words.slice(-300));
+  assert.ok(words.includes("Fonts: Inter, Mona Sans and Knewave, under the SIL Open Font License."), words.slice(-300));
 });
 
-for (const family of ["Inter", "MonaSans"]) {
+for (const family of ["Inter", "MonaSans", "Knewave"]) {
   test(`the site ships ${family}'s licence and every page credits it`, () => {
     const licence = `fonts/${family}-OFL.txt`;
     assert.ok(builtFiles().includes(licence), `${licence} isn't published`);
-    assert.match(read(licence).toString("utf8"), /SIL OPEN FONT LICENSE Version 1\.1/);
+    assert.match(read(licence).toString("utf8"), /SIL Open Font License, Version 1\.1/i);
     for (const route of ["/", ...Object.keys(PAGES)]) {
       assert.ok(page(route).includes(`href="/${licence}"`), `${route} doesn't link ${licence}`);
     }

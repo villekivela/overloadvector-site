@@ -1,6 +1,6 @@
-/* The site's two faces, served from this site so a visitor asks nobody else for them: Mona Sans,
-   condensed to 75% at weight 800, for the name, the headings and every large figure, and Inter for
-   the rest. */
+/* The site's faces, served from this site so a visitor asks nobody else for them: Mona Sans,
+   condensed to 75% at weight 800, for the name, the headings and every large figure, Inter for
+   the rest, and Knewave for the home page's brush titles. */
 @font-face {
   font-family: "Inter";
   font-weight: 400;
@@ -31,8 +31,17 @@
   src: url("../assets/fonts/mona-sans-condensed-800.woff2") format("woff2");
 }
 
+/* The home page's titles, in capitals only. The whole font as its designer made it. */
+@font-face {
+  font-family: "Knewave";
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/knewave-400.woff2") format("woff2");
+}
+
 :root {
   --sl-font: "Inter";
   --ov-font-title: "Mona Sans", var(--sl-font-system);
+  --ov-font-brush: "Knewave", var(--ov-font-title);
   font-variant-numeric: tabular-nums;
 }

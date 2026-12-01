@@ -59,12 +59,12 @@ export const faintOn = (site) =>
       if (seen(step) && style.content !== "none") check("a step's number", style.color, step, needed(style));
     }
     // What tells a control's state: the line under the header's current part and beside the
-    // sidebar's current page, and the rims of chips, buttons and fields.
+    // sidebar's current page, the rims of chips and fields, and a picked answer's fill.
     for (const [what, selector, colour] of [
       ["the header's current part", ".site-links a[aria-current]", (style) => style.boxShadow.match(/(rgb|color)\([^)]*\)/)?.[0]],
       ["the sidebar's current page", ".sidebar-content a[aria-current]", (style) => style.boxShadow.match(/(rgb|color)\([^)]*\)/)?.[0]],
       ["a chip's rim", ".rir button", (style) => style.borderTopColor],
-      ["a button's rim", ".ov-alt, .outcomes button", (style) => style.borderTopColor],
+      ["a picked answer's fill", '.outcomes button[aria-pressed="true"]', (style) => style.backgroundColor],
       ["a field's rim", ".invite input", (style) => style.borderTopColor],
     ]) {
       for (const element of document.querySelectorAll(selector)) {

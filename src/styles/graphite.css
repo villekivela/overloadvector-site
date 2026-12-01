@@ -2,7 +2,7 @@
 
    The signal is for the primary action and "you are here". As a fill it is an orange with
    near-black on it, lighter on the dark theme than on the light one. As text or a thin line it is
-   --ov-signal-ink. Today that is a step's large number and a link's underline, which need 3:1
+   --ov-signal-ink. Today that is the hero's last line and a link's underline, which need 3:1
    (WCAG AA) and get it from each theme's orange on its page; smaller orange text on the light
    theme would need this darkened, and test/contrast.test.mjs would say so.
    A lit muscle (--ov-muscle) is the orange of the app's muscles in the clip beside it, tuned for
@@ -21,13 +21,14 @@
   --ov-lit: #ec7241;
   --ov-muscle: #f07c1d;
   --ov-shadow: #000;
-  /* The big mark's faces, and a step's, lit from the upper left. */
+  /* The big mark's faces, lit from the upper left. */
   --ov-mark-band: #34343a;
   --ov-mark-top: #27272b;
   --ov-mark-left: #18181b;
-  --ov-step-tread: #3d3d43;
-  --ov-step-riser: #222226;
-  --ov-step-side: #5a5a61;
+  /* The home page's barbell: its plates' iron and the bar's steel. On the dark theme the iron is
+     a grey, so the weight on the bar stays the brightest thing. */
+  --ov-plate: #55555c;
+  --ov-steel: #3a3a40;
 
   /* The page's unit, which the home page's large type scales with, its margin and its gutter. */
   --ov-u: min(1vw, 1.6vh);
@@ -83,9 +84,8 @@
   --ov-mark-band: #d9d9de;
   --ov-mark-top: #fff;
   --ov-mark-left: #e4e4e8;
-  --ov-step-tread: #fff;
-  --ov-step-riser: #c9c9cf;
-  --ov-step-side: #e2e2e7;
+  --ov-plate: var(--ov-ink);
+  --ov-steel: var(--ov-rim);
 
   --sl-color-white: var(--ov-ink);
   --sl-color-gray-1: #232326;
