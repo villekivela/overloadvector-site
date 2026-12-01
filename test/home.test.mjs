@@ -1086,11 +1086,13 @@ test("pressing a reps-in-reserve chip marks it and says what it means", async ()
 
 // The last session was done at 60 kg on a 20 kg bar, with plates of 20, 10, 5, 2.5 and 1.25 kg.
 // Each load is worked out by hand: half of what is over the bar goes on each side. An asterisk
-// marks a plate that wasn't on the bar last time.
+// marks a plate that wasn't on the bar last time. The app judges reps and reps in reserve together
+// (SPEC, Progression), so each answer names both: at 2 in reserve, 8 reps tops the range, 6 or 7
+// keeps the weight, and 4 or fewer is two short of 6.
 const LOADS = [
   { said: "Every set: 8, with 2 in reserve", kg: "62.5", why: "Up one step.", side: ["20", "1.25*"], sum: "20 + 1.25" },
-  { said: "In the range, short of that", kg: "60", why: "The same weight, and one more rep.", side: ["20"], sum: "20" },
-  { said: "2 or more reps under 6", kg: "57.5", why: "One step down, about 5% lighter.", side: ["10*", "5*", "2.5*", "1.25*"], sum: "10 + 5 + 2.5 + 1.25" },
+  { said: "6 or 7, with 2 in reserve", kg: "60", why: "The same weight, and one more rep.", side: ["20"], sum: "20" },
+  { said: "4 or fewer, with 2 in reserve", kg: "57.5", why: "One step down, about 5% lighter.", side: ["10*", "5*", "2.5*", "1.25*"], sum: "10 + 5 + 2.5 + 1.25" },
 ];
 // A plate's iron, per theme.
 const IRON = { dark: "rgb(85, 85, 92)", light: "rgb(25, 25, 27)" };

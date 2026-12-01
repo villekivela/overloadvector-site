@@ -195,11 +195,12 @@ const pale = (share: number) => 0.45 * (1 - (share >= 0.75 ? 1 : share >= 0.4 ? 
 
 // Progression: how the last session went against 6 to 8 reps with 2 in reserve, and the weight
 // that follows from it (SPEC, Progression: every set at the top of the range with the reserve
-// moves up a step, a miss of two or more reps moves down one).
+// moves up a step, a miss of two or more reps moves down one). The app counts reps and reps in
+// reserve together, so each answer names both.
 const OUTCOMES = [
   { text: "Every set: 8, with 2 in reserve", kg: 62.5, why: "Up one step." },
-  { text: "In the range, short of that", kg: 60, why: "The same weight, and one more rep." },
-  { text: "2 or more reps under 6", kg: 57.5, why: "One step down, about 5% lighter." },
+  { text: "6 or 7, with 2 in reserve", kg: 60, why: "The same weight, and one more rep." },
+  { text: "4 or fewer, with 2 in reserve", kg: 57.5, why: "One step down, about 5% lighter." },
 ];
 // The weight the last session was done at, the bar's own weight, and the plates the gym has,
 // heaviest first. A weight is the bar plus a pair of each plate on it, one a side.

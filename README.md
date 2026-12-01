@@ -45,8 +45,8 @@ muscle is that orange made paler, as the app fades a lower share. Reps-in-reserv
 app's colours: a choice outlined in its colour, the picked one filled. The bar's plates are iron
 (`--ov-plate`) on a steel bar (`--ov-steel`).
 
-The home page has no borders, as the app has none: fills and space separate things (owner,
-2026-12-01). The reps-in-reserve chips' coloured outlines are the app's own, and the one line drawn
+Nothing on the home page between its header and footer has a border, as nothing in the app has:
+fills and space separate things (owner, 2026-12-01). The invite pop-up keeps its rims. The reps-in-reserve chips' coloured outlines are the app's own, and the one line drawn
 is the bar under each block's name in Program's grid, over the weeks it spans. A section's link to
 the docs keeps its underline in the signal.
 
