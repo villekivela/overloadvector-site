@@ -564,12 +564,15 @@ function loaded(kg: number): [number, boolean][] {
     padding-block: 1.75rem 0;
   }
   .hero h1 {
-    padding: 0 35% 0 0.1em;
-    margin: 0.12em -35% 0.05em -0.14em;
+    /* Room below the last line for what dips under it, which the mask would cut off; the margin
+       takes it back, and the slant keeps turning about the middle of the lines. */
+    --under: 0.2em;
+    padding: 0 35% var(--under) 0.1em;
+    margin: 0.12em -35% calc(-1 * var(--under)) -0.14em;
     font-size: 22.5vw;
     line-height: 0.86;
     transform: rotate(-6deg);
-    transform-origin: 0.1em 50%;
+    transform-origin: 0.1em calc(50% - var(--under) / 2);
   }
   /* A part of the title a line, each whole and each set in from the one above. The last is smaller, in the
      signal colour. On a narrow screen the second ends inside the page's margin; on a desk it is
@@ -1213,14 +1216,32 @@ function loaded(kg: number): [number, boolean][] {
       min-height: calc(100vh - var(--head));
       padding-block: calc(2.4 * var(--ov-u));
     }
+    /* On a desk the second line is set in as far as it takes for its end to run a little behind
+       the phone, wherever the phone stands (--phone, below). Past an indent of one letter size, as
+       on an ultrawide window, the whole title moves along by the rest, so its lines keep together.
+       The slant would lift what moves along, by a tenth of the way (the tangent of 6 degrees), so
+       the lines come down by that much, and the margin takes it back. The last line stays set in a
+       little further than the second. */
     .hero h1 {
-      font-size: calc(17.4 * var(--ov-u));
+      --size: calc(17.4 * var(--ov-u));
+      /* Without --phone, as without the script, the second line stands at its least indent. The
+         word's end lies 3.4 letter sizes past its indent, reaching a little over the phone. */
+      --indent: max(0px, var(--phone) - 3.4 * var(--size));
+      --along: max(0px, var(--indent, 0px) - var(--size));
+      margin-bottom: calc(0.05em - var(--under) - 0.105 * var(--along));
+      font-size: var(--size);
+    }
+    .hero h1 span {
+      margin-left: var(--along);
+    }
+    .hero h1 span:first-child {
+      margin-top: calc(0.105 * var(--along));
     }
     .hero h1 span:nth-child(2) {
-      margin-left: 0.35em;
+      margin-left: var(--indent, calc(0.35 * var(--size)));
     }
     .hero h1 .small {
-      margin: 0.12em 0 0 1.1em;
+      margin: 0.12em 0 0 calc(var(--indent, calc(0.35 * var(--size))) + 0.11 * var(--size));
     }
     .hero .lead {
       max-width: min(27em, 72%);
@@ -1257,6 +1278,11 @@ function loaded(kg: number): [number, boolean][] {
     }
     /* Without the live phone, each section's still stands in the phone's columns beside it. */
     :global(:root[data-home="still"]) {
+      .hero h1 {
+        /* The picture's phone starts a little way into its column, which is half as wide as the
+           text's and a gutter beyond it. 100% is a line's width, the text column's. */
+        --phone: calc(1.09 * 100% + var(--ov-gut));
+      }
       .home-copy {
         grid-column: 1 / -1;
       }
@@ -1285,6 +1311,16 @@ function loaded(kg: number): [number, boolean][] {
   }
   /* The live phone: the texts scroll past on one side, the phone stays on the other. */
   :global(:root[data-home="live"]) {
+    .hero h1 {
+      /* The phone stands in the middle of the last four of twelve columns, and the text takes the
+         first seven: 10/7 of the text's width and 13/14 of a gutter from its left is the middle.
+         Half the phone's width is 0.19 of the view's height, or in a narrow window, where its
+         width sizes it, 0.38 of its four columns. */
+      --phone: calc(
+        1.4286 * 100% + 0.9286 * var(--ov-gut) -
+          min(0.19 * (100vh - var(--head)), 0.2171 * 100% - 0.1634 * var(--ov-gut))
+      );
+    }
     .home-feature {
       min-height: 92vh;
       /* A link to a section lands it in the middle of the view, on the first of its screens. */

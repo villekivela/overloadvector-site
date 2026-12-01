@@ -60,37 +60,97 @@ test("the hero's last line is smaller and in orange, and on a narrow screen ever
   }
 });
 
-for (const [layout, reducedMotion, phone] of [["live", false, ".home-stage canvas"], ["still", true, ".hero .phone-still img"]]) {
-  // On a desk of 1280 by 800 the word reaches the phone itself.
-  test(`on a desk the end of "heavier" runs on behind the ${layout} phone`, async () => {
-    await visit(DESK, { reducedMotion });
-    if (!reducedMotion) await phoneShows("today");
-    const { lines, window, scrolls } = await heroLines();
-    const seen = await site.run((phone) => {
-      const found = [...document.querySelectorAll(phone)].find((element) => element.getClientRects().length);
-      const word = document.querySelector(".hero h1 span:nth-child(2)");
-      const range = document.createRange();
-      range.selectNodeContents(word);
-      const [text, side] = [range.getBoundingClientRect(), found.getBoundingClientRect()];
-      // What lies on top at each point where the word's box and the phone's overlap, also where
-      // the phone lets the pointer through.
-      document.head.appendChild(document.createElement("style")).textContent = "* { pointer-events: auto !important }";
-      let [both, covered] = [0, 0];
-      for (let x = Math.max(text.left, side.left) + 2; x < Math.min(text.right, side.right); x += 6) {
-        for (let y = Math.max(text.top, side.top) + 2; y < Math.min(text.bottom, side.bottom, innerHeight); y += 6) {
-          const stack = document.elementsFromPoint(x, y);
-          // Where the word runs past its own box it answers as the title does.
-          const [over, under] = [stack.indexOf(found), stack.findIndex((element) => element.closest(".hero h1"))];
-          if (over < 0 || under < 0) continue;
-          both++;
-          if (over < under) covered++;
-        }
+/** A screenshot of the window with \`css\` added to the page, as raw pixels. */
+async function lookWith(css) {
+  await site.run(async (css) => {
+    let added = document.getElementById("look");
+    added ??= document.head.appendChild(Object.assign(document.createElement("style"), { id: "look" }));
+    added.textContent = css;
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  }, css);
+  await pause(150);
+  const { data } = await site.send("Page.captureScreenshot", { format: "png" });
+  return sharp(Buffer.from(data, "base64")).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+}
+
+/** How far apart two such pictures are at a pixel, 0 to 255. */
+const apartAt = (one, other, i) => Math.max(...[0, 1, 2].map((c) => Math.abs(one.data[i + c] - other.data[i + c])));
+
+// Whatever moves or lies behind the title, out of the way of a look at it.
+const BARE = ".mark-big { visibility: hidden !important } .home-stage img { transition: none !important }";
+
+// Desks from the narrowest, the common shapes up to an ultrawide one, and a window taller than wide.
+const DESKS = [[960, 600], [1024, 768], [1280, 720], [1280, 800], [1440, 900], [1600, 900], [1920, 1080], [2560, 1440], [2560, 1080], [1000, 1200]];
+
+for (const [layout, reducedMotion] of [["live", false], ["still", true]]) {
+  test(`at every desk size the end of "heavier" runs a little behind the ${layout} phone`, async () => {
+    const reaches = [];
+    for (const [width, height] of DESKS) {
+      await visit({ width, height }, { reducedMotion });
+      if (!reducedMotion) await phoneShows("today");
+      const size = await site.run(async () => {
+        await document.fonts.ready;
+        const pictures = [...document.querySelectorAll(".hero img, .home-stage img")].filter((img) => img.getClientRects().length);
+        for (const img of pictures) img.loading = "eager";
+        await Promise.all(pictures.map((img) => img.decode()));
+        return parseFloat(getComputedStyle(document.querySelector(".hero h1")).fontSize);
+      });
+      await pause(700);
+      const noPhone = `${BARE} .home-stage, .hero .phone-still { visibility: hidden !important }`;
+      const noWord = ".hero h1 span:nth-child(2) { visibility: hidden !important }";
+      // The page without either, with the word alone and with the phone alone: the word runs
+      // behind the phone where both would paint.
+      const [none, word, phone] = [await lookWith(`${noPhone} ${noWord}`), await lookWith(noPhone), await lookWith(`${BARE} ${noWord}`)];
+      let [end, from, covered] = [0, Infinity, 0];
+      for (let at = 0, i = 0; at < none.info.width * none.info.height; at++, i += 3) {
+        if (apartAt(word, none, i) <= 60) continue;
+        const x = at % none.info.width;
+        end = Math.max(end, x);
+        if (apartAt(phone, none, i) <= 24) continue;
+        from = Math.min(from, x);
+        covered++;
       }
-      return { left: side.left, both, covered };
-    }, phone);
-    assert.ok(lines[1].right > seen.left, `"heavier" ends at ${lines[1].right}, short of the phone's side at ${seen.left}`);
-    assert.ok(seen.both > 0 && seen.covered === seen.both, `the word doesn't lie under the phone: ${JSON.stringify(seen)}`);
-    assert.ok(scrolls <= window, `the page is ${scrolls}px wide in a ${window}px window`);
+      // How far from the word's end the phone reaches back over it, in the title's own size.
+      const reach = covered ? (end - from) / size : 0;
+      const { scrolls, under } = await site.run(() => ({
+        scrolls: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+        under: document.querySelector("header.header").offsetHeight,
+      }));
+      // The title's highest ink, with the header out of its way: nothing of it lies under the header.
+      const noHeader = `${noPhone} header.header { visibility: hidden !important }`;
+      const [bare, title] = [await lookWith(`${noHeader} .hero h1 { visibility: hidden !important }`), await lookWith(noHeader)];
+      let top = 0;
+      while (top < bare.info.height && !Array.from({ length: bare.info.width }, (_, x) => apartAt(title, bare, (top * bare.info.width + x) * 3)).some((apart) => apart > 60)) top++;
+      reaches.push({ window: `${width}x${height}`, reach: Math.round(reach * 100) / 100, covered: covered > size, scrolls, hidden: Math.max(0, under - top) });
+    }
+    assert.deepEqual(reaches.filter(({ reach, covered, scrolls, hidden }) => !(covered && reach >= 0.05 && reach <= 0.45 && !scrolls && !hidden)), []);
+  });
+}
+
+// A mask paints nothing outside its box, and slanted lettering runs past its lines.
+for (const [width, height] of [[390, 800], [1280, 800], [1440, 900], [1600, 900], [1920, 1080]]) {
+  test(`the worn print cuts nothing off the hero's lines at ${width} wide`, async () => {
+    await visit({ width, height }, { reducedMotion: true });
+    await site.run(async () => void (await document.fonts.ready));
+    const alone = `${BARE} .hero .phone-still, .home-stage { visibility: hidden !important }`;
+    for (const theme of ["dark", "light"]) {
+      await pickTheme(theme);
+      await pause(400);
+      const blank = await lookWith(`${alone} .hero h1 { visibility: hidden !important }`);
+      const whole = await lookWith(`${alone} .hero h1 { -webkit-mask: none !important; mask: none !important }`);
+      const worn = await lookWith(alone);
+      // The grain thins the ink to no less than three quarters; a pixel that loses more than half
+      // of it was cut.
+      let [inked, cut] = [0, []];
+      for (let at = 0, i = 0; at < blank.info.width * blank.info.height; at++, i += 3) {
+        const ink = apartAt(whole, blank, i);
+        if (ink <= 60) continue;
+        inked++;
+        if (apartAt(worn, blank, i) < ink / 2) cut.push([at % blank.info.width, Math.floor(at / blank.info.width)]);
+      }
+      assert.ok(inked > 1000, `no title to look at: ${inked} pixels`);
+      assert.deepEqual({ cut: cut.length, first: cut[0], last: cut.at(-1) }, { cut: 0, first: undefined, last: undefined }, theme);
+    }
   });
 }
 

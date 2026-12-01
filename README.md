@@ -92,8 +92,14 @@ checks that, and that no page joins a sentence with a dash. A new page goes in t
 pitch), three facts, what the app does, section by section, beside one phone, and the closing band.
 That band offers the beta, or says it is invite only in a build that takes no requests (The beta
 invite). The privacy policy is linked from the footer. `index.mdx` only gives the page its title and
-description. On a desktop the end of "heavier" runs on out of its column toward the phone, and in a
-window such as 1280 by 800 behind it; on a narrow screen the title fits its column.
+description. On a narrow screen the hero's title fits its column.
+
+At every desktop size the end of "heavier" runs a little behind the phone (owner, 2026-12-01).
+`Home.astro` sets the second line's indent from where the phone's side stands (`--phone`, one sum
+for the live phone and one for the still), and on a very wide window moves the whole title along.
+Those sums follow the grid, the phone's size (`phone.js`, `FILL`) and its opening pose, so change
+them with it. `test/home.test.mjs` looks at which letters the phone covers, from 960 by 600 to an
+ultrawide window.
 
 Each section reads straight down, in every layout: its title (Plan it, Log it, Nail it, Add it,
 Bend it), a paragraph that opens with the main point in ink, three points, an example in a card as
@@ -237,7 +243,9 @@ never from a font service, and their licences are published beside them (`public
 linked in the footer.
 
 The brush titles are printed worn: `public/worn-faint.svg`, a grain used as a CSS mask, thins their
-ink in specks and leaves the letters' edges clean. The bar's plates take it too.
+ink in specks and leaves the letters' edges clean. The bar's plates take it too. A mask paints
+nothing outside its element's box, and this lettering runs past its lines, so each title's box has a
+padding that its margin takes back. `test/home.test.mjs` fails if the hero's loses a pixel.
 
 `src/assets/fonts/` holds them as woff2. Mona Sans is the app's one cut, whole, packed with
 `woff2_compress`. Knewave is [Google Fonts' file](https://github.com/google/fonts/tree/main/ofl/knewave),
