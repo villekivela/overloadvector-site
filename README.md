@@ -37,21 +37,32 @@ colour, beside the name in Mona Sans capitals. Running text says Overload Vector
 `src/styles/graphite.css` holds the look, as `--ov-` variables that Starlight's own are set from:
 the app's Graphite greys, dark and light, and one signal colour, an orange with `#111` on it:
 `#ec7241` on the dark theme and the deeper `#e05218` on the light one (owner, 2026-11-28). The
-signal is for the primary action and "you are here". A lit
+signal is for the primary action and "you are here", and on the home page for three more things:
+the hero's "every week" (owner, 2026-12-01, the one orange words), the pictured **Accept** on
+Coaching's card, which is the app's own primary button, and the plate Progression's bar gains. A lit
 muscle (`--ov-muscle`) is the app's own muscle orange, as in the clip beside it, and a helping
-muscle is that orange made paler, as the app fades a lower share. Plates and reps-in-reserve chips
-keep the app's colours: a choice outlined in its colour, the picked one filled.
+muscle is that orange made paler, as the app fades a lower share. Reps-in-reserve chips keep the
+app's colours: a choice outlined in its colour, the picked one filled. The bar's plates are iron
+(`--ov-plate`) on a steel bar (`--ov-steel`).
+
+Nothing on the home page between its header and footer has a border, as nothing in the app has:
+fills and space separate things (owner, 2026-12-01). The invite pop-up keeps its rims. The reps-in-reserve chips' coloured outlines are the app's own, and the one line drawn
+is the bar under each block's name in Program's grid, over the weeks it spans. A section's link to
+the docs keeps its underline in the signal.
 
 What you press is drawn as the app draws its buttons (owner, 2026-11-28): 8 px of rounding, the
 label in Inter Medium, the primary action in the signal under near-black words (the app's deeper
 orange `#e05218` on the light theme) and the one beside it in the app's tonal grey. A picked answer
 in Progression is filled in the app's ink, as the app fills a picked choice. On the orange closing
-band the primary action is the ink button and the other is outlined; while the beta takes no
-requests it has no primary one. The closing band itself and the big mark behind the phone keep the
+band the primary action is the ink button and the other is tonal, a shade darker than the band on
+the dark theme and a shade lighter on the light one, where darker would fail AA; while the beta takes
+no requests it has no primary one. The closing band itself and the big mark behind the phone keep the
 mark's stepped corner.
 
 Both themes meet WCAG AA, which `test/contrast.test.mjs` checks on the home page, two docs pages,
-the FAQ and the privacy policy: text at 4.5:1, large text and the rim or line that tells a control's state at 3:1.
+the FAQ and the privacy policy: text at 4.5:1, large text and whatever tells a control's state (a
+rim, a line or a picked answer's fill) at 3:1. `test/home.test.mjs` checks the closing band's
+buttons too, and its second one under the pointer.
 Orange text smaller than large would fail on the light theme: darken `--ov-signal-ink` there if a
 page ever needs it.
 
@@ -77,14 +88,31 @@ checks that, and that no page joins a sentence with a dash. A new page goes in t
 
 ### The home page
 
-`src/components/Home.astro` is the whole home page: the name and the pitch, then what the app
-does, section by section, beside one phone, then privacy and the closing band, which says the beta
-is invite only. `index.mdx` only gives the page its title and description.
+`src/components/Home.astro` is the whole home page: the hero ("Lift heavier every week", then the
+pitch), three facts, what the app does, section by section, beside one phone, and the closing band.
+That band offers the beta, or says it is invite only in a build that takes no requests (The beta
+invite). The privacy policy is linked from the footer. `index.mdx` only gives the page its title and
+description. On a narrow screen the hero's title fits its column.
 
-Each section has a small working model of what it describes, drawn by the page: Program's 12-week
-block, Logging's set and its reps-in-reserve chips, Technique's muscles,
-Progression's three steps and plates, Coaching's proposed Change. They show made-up training, and
-read whole without JavaScript.
+At every desktop size the end of "heavier" runs a little behind the phone (owner, 2026-12-01).
+`Home.astro` sets the second line's indent from where the phone's side stands (`--phone`, one sum
+for the live phone and one for the still), and on a very wide window moves the whole title along.
+Those sums follow the grid, the phone's size (`phone.js`, `FILL`) and its opening pose, so change
+them with it. `test/home.test.mjs` looks at which letters the phone covers, from 960 by 600 to an
+ultrawide window.
+
+Each section reads straight down, in every layout: its title (Plan it, Log it, Nail it, Add it,
+Bend it), a paragraph that opens with the main point in ink, three points, an example in a card as
+wide as the text, and a link to the docs. The examples are small working models drawn by the page:
+Program's 12 weeks in two blocks, Logging's set and its reps-in-reserve chips, Technique's muscles,
+Progression's bar loaded for next time, and Coaching's proposed Change. They show made-up training,
+and read whole without JavaScript.
+
+Their claims and numbers are the app's, from its `SPEC.md` and
+`docs/research/program-generator.md`: the program setup writes (§14.9), the progression rule, a
+load worked out on a 20 kg bar, Android 8.0 or newer, and what each way to Claude needs. Check them
+there when you change one. The page's words and pictures don't say "3D" or "mannequin" (owner,
+2026-12-01); `test/home.test.mjs` checks that.
 
 On a wide screen the phone is a 3D model drawn with three.js (`src/phone/`): it opens turned a
 little further away, turns into place, slightly side on, over the first quarter of a view of
@@ -98,7 +126,7 @@ position, how long its turn takes and where a section takes the screen, and `sta
 model from it.
 
 A narrow screen, a visitor who asked for less motion and a browser without WebGL get a still of the
-same phone with each text instead, under it on a narrow screen and beside it on a wide one, and
+same phone with each section instead, under it on a narrow screen and beside it on a wide one, and
 never load three.js. Technique's still is the mannequin with its muscles lit, as the list beside it is. The stills are in `src/assets/phone/`,
 drawn from the model by `npm run stills` (it needs Chrome, as the tests do). Run it after changing
 the model, a pose or a screenshot the home page shows, and commit what it draws. Today's still stands
@@ -207,13 +235,23 @@ shows its own:
 
 ## Fonts
 
-Mona Sans, condensed to 75% at weight 800 and set in capitals, for the name, a page's title, its
-sections' headings and large figures; Inter for everything else, smaller headings included (`src/styles/fonts.css`). They are served from this site, never
-from a font service, and their licences are published beside them (`public/fonts/`) and linked in
-the footer.
+Mona Sans, condensed to 75% at weight 800 and set in capitals, for the name, a reading page's title
+and its sections' headings, and large figures; Knewave, a brush lettering set in capitals, for the
+home page's titles and the facts' words, and for nothing else (owner, 2026-12-01); Inter for
+everything else, smaller headings included (`src/styles/fonts.css`). They are served from this site,
+never from a font service, and their licences are published beside them (`public/fonts/`) and
+linked in the footer.
+
+The brush titles are printed worn: `public/worn-faint.svg`, a grain used as a CSS mask, thins their
+ink in specks and leaves the letters' edges clean. The bar's plates take it too. A mask paints
+nothing outside its element's box, and this lettering runs past its lines, so each title's box has a
+padding that its margin takes back. `test/home.test.mjs` fails if the hero's loses a pixel.
 
 `src/assets/fonts/` holds them as woff2. Mona Sans is the app's one cut, whole, packed with
-`woff2_compress`. Inter's three weights are the app's files, which keep the hyphen proportional
+`woff2_compress`. Knewave is [Google Fonts' file](https://github.com/google/fonts/tree/main/ofl/knewave),
+whole, packed the same way: don't subset it. Its licence reserves the name, and the OFL counts a
+subset as a modified font, which may not use it
+([FAQ 2.6](https://openfontlicense.org/ofl-faq/)). Inter's three weights are the app's files, which keep the hyphen proportional
 under tabular figures, cut down to the letters the site can need:
 
 ```sh
