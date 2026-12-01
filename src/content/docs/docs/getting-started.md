@@ -25,9 +25,10 @@ On first launch the app asks its questions, one on each screen. You can skip mos
 nothing is saved until the last step.
 
 1. **Units:** kilograms or pounds.
-2. **Your gym:** its name and the equipment it has, starting from a
+2. **Your gyms:** up to three, each with its name and the equipment it has, starting from a
    [preset](/docs/gyms/#gear).
-3. **Training days:** the weekdays you train, up to six.
+3. **Training days:** the weekdays you train, up to six. With more than one gym, pick each day's
+   gym, and the first program fits that day to its equipment.
 4. **Session length:** 45, 60, 75 or 90 minutes, the same every day or different per day.
 5. **Goal:** hypertrophy, strength or both, and whether you're coming back from a break.
 6. **Focus:** up to two muscle groups to bring up.
