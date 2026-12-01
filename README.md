@@ -46,7 +46,9 @@ app's colours: a choice outlined in its colour, the picked one filled. The bar's
 (`--ov-plate`) on a steel bar (`--ov-steel`).
 
 The home page has no borders, as the app has none: fills and space separate things (owner,
-2026-12-01). The reps-in-reserve chips' coloured outlines are the app's own.
+2026-12-01). The reps-in-reserve chips' coloured outlines are the app's own, and the one line drawn
+is the bar under each block's name in Program's grid, over the weeks it spans. A section's link to
+the docs keeps its underline in the signal.
 
 What you press is drawn as the app draws its buttons (owner, 2026-11-28): 8 px of rounding, the
 label in Inter Medium, the primary action in the signal under near-black words (the app's deeper
@@ -60,7 +62,7 @@ mark's stepped corner.
 Both themes meet WCAG AA, which `test/contrast.test.mjs` checks on the home page, two docs pages,
 the FAQ and the privacy policy: text at 4.5:1, large text and whatever tells a control's state (a
 rim, a line or a picked answer's fill) at 3:1. `test/home.test.mjs` checks the closing band's
-buttons under the pointer too.
+buttons too, and its second one under the pointer.
 Orange text smaller than large would fail on the light theme: darken `--ov-signal-ink` there if a
 page ever needs it.
 
@@ -90,8 +92,8 @@ checks that, and that no page joins a sentence with a dash. A new page goes in t
 pitch), three facts, what the app does, section by section, beside one phone, and the closing band.
 That band offers the beta, or says it is invite only in a build that takes no requests (The beta
 invite). The privacy policy is linked from the footer. `index.mdx` only gives the page its title and
-description. On a wide screen the end of "heavier" runs on behind the phone; on a narrow one the
-title fits its column.
+description. On a desktop the end of "heavier" runs on out of its column toward the phone, and in a
+window such as 1280 by 800 behind it; on a narrow screen the title fits its column.
 
 Each section reads straight down, in every layout: its title (Plan it, Log it, Nail it, Add it,
 Bend it), a paragraph that opens with the main point in ink, three points, an example in a card as

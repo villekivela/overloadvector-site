@@ -1,28 +1,27 @@
 ---
-// The home page: the pitch, then what the app does, section by section, beside one phone. On a wide screen the
-// phone is a live 3D model (src/phone/) that turns a little into place as the scroll begins, then
-// stands still, pinned, while its screen changes or plays a section's clip. A narrow screen, a
-// visitor who asked for less motion and a browser without WebGL get a still of the same phone with
-// each text, and never load three.js or a clip.
+// The home page: the pitch, then what the app does, section by section, beside one phone. On a wide
+// screen the phone is a live 3D model (src/phone/) that turns a little into place as the scroll
+// begins, then stands still, pinned, while its screen changes or plays a section's clip. A narrow
+// screen, a visitor who asked for less motion and a browser without WebGL get a still of the same
+// phone with each section, and never load three.js or a clip.
 import { getImage, Image } from "astro:assets";
 import BigMark from "./BigMark.astro";
 import Invite from "./Invite.astro";
 import Mark from "./Mark.astro";
 
-// Each section's title, by its `kicker`: two words in the brush lettering, said as an order.
-const SHOUT: Record<string, string> = { Program: "Plan it", Logging: "Log it", Technique: "Nail it", Progression: "Add it", Coaching: "Bend it" };
 const INSTALL = "/docs/getting-started/";
 // A build that names the app's api takes invite requests (README, The beta invite).
 const INVITE_API: string | undefined = import.meta.env.PUBLIC_INVITE_API;
 
-// Each thing the app does for the reader: what the reader gets, which opens the section's text
-// under its title, the rest of that text, three particulars, and a small working model of it
-// (below, by `kicker`). `screens` are what the
-// phone shows as the section passes, each with its words in `alts`.
+// Each thing the app does for the reader: a title of two words in the brush lettering, said as an
+// order; what the reader gets, which opens the section's text; the rest of that text; three
+// particulars; and a small working model of it (below, by `kicker`). `screens` are what the phone
+// shows as the section passes, each with its words in `alts`.
 const FEATURES = [
   {
     screens: ["new-program"],
     kicker: "Program",
+    shout: "Plan it",
     title: "Get a program built for your week and your gym",
     text: "Pick your training days and your gym's equipment. The app writes a periodized program on the phone, ready to start the same day.",
     points: [
@@ -36,6 +35,7 @@ const FEATURES = [
   {
     screens: ["logging"],
     kicker: "Logging",
+    shout: "Log it",
     title: "Log every set in a few taps",
     text: "Weight, reps, reps in reserve. The app fills in the weight it suggests, so a set done as planned takes its reps and one tap.",
     points: [
@@ -49,6 +49,7 @@ const FEATURES = [
   {
     screens: ["mannequin", "muscles"],
     kicker: "Technique",
+    shout: "Nail it",
     title: "See every rep from any angle",
     text: "Turn the lift around and pause it mid-rep, shown on the machine your gym has. Watch it once before you load the bar.",
     points: [
@@ -65,6 +66,7 @@ const FEATURES = [
   {
     screens: ["progress"],
     kicker: "Progression",
+    shout: "Add it",
     title: "Know what to lift next",
     text: "Every exercise gets its next weight, worked out from the reps and reps in reserve you logged last time.",
     points: [
@@ -78,6 +80,7 @@ const FEATURES = [
   {
     screens: ["check-in"],
     kicker: "Coaching",
+    shout: "Bend it",
     title: "Replan when the week changes",
     text: "Sore wrist, short evening, hotel gym? Tell Claude, and it drafts the change: an exercise swapped, a day cut short, a lighter week.",
     points: [
@@ -90,7 +93,7 @@ const FEATURES = [
   },
 ];
 // What a visitor asks first, under the hero: the fact in a word or two of the brush lettering,
-// and the rest of it beside (the FAQ and the privacy policy say each in full).
+// and the rest of it beneath (the FAQ and the privacy policy say each in full).
 // Each fact's icon is the path of a 24-unit drawing: Android's robot, a price tag, a shield.
 const FACTS = [
   // The Android robot's head, as Google draws it, filled in; the footer credits it.
@@ -204,18 +207,18 @@ const LAST = 60;
 const BAR = 20;
 const PLATES = [20, 10, 5, 2.5, 1.25];
 function side(kg: number) {
-  const loaded: number[] = [];
+  const plates: number[] = [];
   let left = (kg - BAR) / 2;
   for (const plate of PLATES) {
     while (left >= plate - 1e-9) {
-      loaded.push(plate);
+      plates.push(plate);
       left -= plate;
     }
   }
-  return loaded;
+  return plates;
 }
 // The load in words, as the app names it: the bar, then the plates on each side.
-const sum = (kg: number) => `A ${BAR} kg bar with ${side(kg).join(" + ")} kg on each side`;
+const inWords = (kg: number) => `A ${BAR} kg bar with ${side(kg).join(" + ")} kg on each side`;
 // A side's plates for a weight, heaviest first, each with whether it wasn't on the bar last time.
 function loaded(kg: number): [number, boolean][] {
   const before = side(LAST);
@@ -285,14 +288,17 @@ function loaded(kg: number): [number, boolean][] {
           </li>
         ))}
       </ul>
-      {FEATURES.map(({ screens, kicker, title, text, points, more, alts }) => (
+      {FEATURES.map(({ screens, kicker, shout, title, text, points, more, alts }) => (
         <section class="home-feature" id={kicker.toLowerCase()} data-screen={live(screens).join(" ")}>
-          <h2 class="brush">{SHOUT[kicker]}</h2>
+          <h2 class="brush">{shout}</h2>
           <p class="lead"><b>{title}.</b> {text}</p>
+          <ul class="points">
+            {points.map((point) => <li>{point}</li>)}
+          </ul>
           <div class="inst">
             {kicker === "Program" && (
               <Fragment>
-                <div class="block" role="img" aria-label="A 12-week program of three training days a week in two blocks: Build, weeks 1 to 6, and Intensify, weeks 7 to 12. Week 1 is eased and week 7 is a deload. Four weeks are done and week 5's second day is next">
+                <div class="block" role="img" aria-label="A 12-week program of three training days a week in two blocks: Build, weeks 1 to 6, and Intensify, weeks 7 to 12. Week 7 is a deload. Four weeks are done and week 5's second day is next">
                   <span></span>
                   {BLOCKS.map(({ name, weeks }) => <b class="phase" style={`grid-column: span ${weeks}`}>{name}</b>)}
                   <span></span>
@@ -333,10 +339,10 @@ function loaded(kg: number): [number, boolean][] {
             )}
             {kicker === "Progression" && (
               <Fragment>
-                <p class="ask">Last time: 60 kg, aiming for 6 to 8 reps with 2 in reserve. How did it go?</p>
+                <p class="ask">Last time: {LAST} kg, aiming for 6 to 8 reps with 2 in reserve. How did it go?</p>
                 <div class="outcomes" role="group" aria-label="How the last session went">
                   {OUTCOMES.map(({ text, kg, why }, at) => (
-                    <button type="button" data-kg={kg} data-why={why} data-sum={sum(kg)} data-load={JSON.stringify(loaded(kg))} data-up={kg > LAST ? "" : undefined} aria-pressed={at === 0 ? "true" : "false"}>{text}</button>
+                    <button type="button" data-kg={kg} data-why={why} data-load-words={inWords(kg)} data-load={JSON.stringify(loaded(kg))} data-up={kg > LAST ? "" : undefined} aria-pressed={at === 0 ? "true" : "false"}>{text}</button>
                   ))}
                 </div>
                 <div aria-live="polite">
@@ -353,7 +359,7 @@ function loaded(kg: number): [number, boolean][] {
                   </div>
                   <p class="why">
                     <span id="next-why">{OUTCOMES[0].why}</span>{" "}
-                    <span class="aside"><span id="next-sum">{sum(OUTCOMES[0].kg)}</span>, from your gym's plates.</span>
+                    <span class="aside"><span id="next-load">{inWords(OUTCOMES[0].kg)}</span>, from your gym's plates.</span>
                   </p>
                 </div>
               </Fragment>
@@ -372,9 +378,6 @@ function loaded(kg: number): [number, boolean][] {
               </div>
             )}
           </div>
-          <ul class="points">
-            {points.map((point) => <li>{point}</li>)}
-          </ul>
           <a class="more" href={more.href}>{more.text}</a>
           <div class="phone-still">
             {/* Technique's is its second screen, the mannequin with its muscles lit, as the list is. */}
@@ -462,7 +465,7 @@ function loaded(kg: number): [number, boolean][] {
     }
     document.querySelector("#next-kg")!.textContent = String(kg);
     document.querySelector("#next-why")!.textContent = outcome.dataset.why!;
-    document.querySelector("#next-sum")!.textContent = outcome.dataset.sum!;
+    document.querySelector("#next-load")!.textContent = outcome.dataset.loadWords!;
   }
   for (const outcome of outcomes) outcome.addEventListener("click", () => next(outcome));
 </script>
@@ -552,7 +555,7 @@ function loaded(kg: number): [number, boolean][] {
     gap: 0.75rem 0.5em;
   }
 
-  /* ---------- The hero: the name, and the phone standing in front of the mark. ---------- */
+  /* ---------- The hero: the title, and the phone standing in front of the mark. ---------- */
   .home-top {
     position: relative;
   }
@@ -567,7 +570,7 @@ function loaded(kg: number): [number, boolean][] {
     transform: rotate(-6deg);
     transform-origin: 0.1em 50%;
   }
-  /* A word a line, each whole and each set in from the one above. The last is smaller, in the
+  /* A part of the title a line, each whole and each set in from the one above. The last is smaller, in the
      signal colour. On a narrow screen the second ends inside the page's margin; on a desk it is
      set further in and runs on behind the phone. */
   .hero h1 span {
@@ -681,7 +684,7 @@ function loaded(kg: number): [number, boolean][] {
   }
 
   /* ---------- What the app does: five sections beside one phone. ----------
-     Each reads straight down in every layout: the shout, the claim with its support, the
+     Each reads straight down in every layout: the title, the claim with its support, the
      particulars, then the example in a card of its own, and the way to more. */
   .home-feature {
     display: flex;
@@ -698,11 +701,9 @@ function loaded(kg: number): [number, boolean][] {
     transform-origin: 0.12em 50%;
   }
   .home-feature .lead {
-    order: 1;
     max-width: 36rem;
   }
   .points {
-    order: 2;
     max-width: 36rem;
     margin-top: 1.1rem;
   }
@@ -722,23 +723,19 @@ function loaded(kg: number): [number, boolean][] {
     height: 2px;
     background: var(--ov-muted);
   }
-  /* The example's card: a fill, no rim. Its figures size from its width. Coaching's example is a
-     card already. */
+  /* The example, as wide as the text. Progression's bar sizes from this width. */
   .inst {
-    order: 3;
     container-type: inline-size;
     width: 100%;
     margin-top: 2.2rem;
+  }
+  /* Its card: a fill, no rim. Coaching's example is a card already. */
+  .inst:not(:has(> .change)) {
     padding: 1.2rem 1.1rem 1.1rem;
     border-radius: 12px;
     background: var(--ov-raised);
   }
-  .inst:has(.change) {
-    padding: 0;
-    background: none;
-  }
   .more {
-    order: 4;
     display: inline-block;
     margin-top: 1.8em;
     font-weight: 500;
@@ -750,7 +747,6 @@ function loaded(kg: number): [number, boolean][] {
     text-decoration-color: var(--ov-ink);
   }
   .home-feature .phone-still {
-    order: 5;
     align-self: stretch;
   }
 
@@ -1078,7 +1074,8 @@ function loaded(kg: number): [number, boolean][] {
     color: var(--ov-muted);
   }
 
-  /* Coaching: a Change as Claude proposes it. Nothing here is the signal colour: it isn't yours to press yet. */
+  /* Coaching: a Change as Claude proposes it. Only Accept is the signal colour, drawn as the app
+     draws its primary button. */
   .change {
     border-radius: 12px;
     background: var(--ov-raised);
@@ -1123,7 +1120,7 @@ function loaded(kg: number): [number, boolean][] {
     font-weight: 500;
   }
   .change .verdict span:last-child {
-    /* Accept as the app draws it: its accent in each theme, the lit muscles' orange. */
+    /* Accept as the app draws it: its accent in each theme, the signal's orange. */
     padding: 0.6em 1.3em;
     border-radius: 8px;
     background: var(--ov-lit);
@@ -1250,7 +1247,7 @@ function loaded(kg: number): [number, boolean][] {
     .home-feature {
       padding: clamp(4.5rem, 12vh, 10rem) 0 2.5rem;
     }
-    .inst {
+    .inst:not(:has(> .change)) {
       padding: 1.4rem 1.5rem 1.2rem;
     }
     .outcomes button {

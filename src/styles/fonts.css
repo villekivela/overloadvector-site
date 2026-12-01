@@ -1,6 +1,6 @@
 /* The site's faces, served from this site so a visitor asks nobody else for them: Mona Sans,
-   condensed to 75% at weight 800, for the name, the headings and every large figure, Inter for
-   the rest, and Knewave for the home page's brush titles. */
+   condensed to 75% at weight 800, for the name, the reading pages' headings and every large figure,
+   Knewave for the home page's brush titles, and Inter for the rest. */
 @font-face {
   font-family: "Inter";
   font-weight: 400;

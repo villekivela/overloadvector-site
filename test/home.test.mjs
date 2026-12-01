@@ -61,28 +61,35 @@ test("the hero's last line is smaller and in orange, and on a narrow screen ever
 });
 
 for (const [layout, reducedMotion, phone] of [["live", false, ".home-stage canvas"], ["still", true, ".hero .phone-still img"]]) {
-  test(`on a wide desk the end of "heavier" runs on into the ${layout} phone's side of the page, and lies under it`, async () => {
-    await visit(WIDE_DESK, { reducedMotion });
+  // On a desk of 1280 by 800 the word reaches the phone itself.
+  test(`on a desk the end of "heavier" runs on behind the ${layout} phone`, async () => {
+    await visit(DESK, { reducedMotion });
     if (!reducedMotion) await phoneShows("today");
     const { lines, window, scrolls } = await heroLines();
-    const seen = await site.run(
-      (phone, end, top, size) => {
-        const found = [...document.querySelectorAll(phone)].find((element) => element.getClientRects().length);
-        const title = document.querySelector(".hero h1");
-        const { left } = found.getBoundingClientRect();
-        // What lies on top where the word's end and the phone's side of the page meet, also where the
-        // phone lets the pointer through.
-        document.head.appendChild(document.createElement("style")).textContent = "* { pointer-events: auto !important }";
-        const stack = document.elementsFromPoint(end - 2, top + size / 2);
-        return { left, over: stack.findIndex((element) => element === found), under: stack.findIndex((element) => title.contains(element)) };
-      },
-      phone,
-      lines[1].right,
-      lines[1].top,
-      lines[1].size,
-    );
+    const seen = await site.run((phone) => {
+      const found = [...document.querySelectorAll(phone)].find((element) => element.getClientRects().length);
+      const word = document.querySelector(".hero h1 span:nth-child(2)");
+      const range = document.createRange();
+      range.selectNodeContents(word);
+      const [text, side] = [range.getBoundingClientRect(), found.getBoundingClientRect()];
+      // What lies on top at each point where the word's box and the phone's overlap, also where
+      // the phone lets the pointer through.
+      document.head.appendChild(document.createElement("style")).textContent = "* { pointer-events: auto !important }";
+      let [both, covered] = [0, 0];
+      for (let x = Math.max(text.left, side.left) + 2; x < Math.min(text.right, side.right); x += 6) {
+        for (let y = Math.max(text.top, side.top) + 2; y < Math.min(text.bottom, side.bottom, innerHeight); y += 6) {
+          const stack = document.elementsFromPoint(x, y);
+          // Where the word runs past its own box it answers as the title does.
+          const [over, under] = [stack.indexOf(found), stack.findIndex((element) => element.closest(".hero h1"))];
+          if (over < 0 || under < 0) continue;
+          both++;
+          if (over < under) covered++;
+        }
+      }
+      return { left: side.left, both, covered };
+    }, phone);
     assert.ok(lines[1].right > seen.left, `"heavier" ends at ${lines[1].right}, short of the phone's side at ${seen.left}`);
-    assert.ok(seen.over >= 0 && (seen.under < 0 || seen.over < seen.under), `the word lies over the phone: ${JSON.stringify(seen)}`);
+    assert.ok(seen.both > 0 && seen.covered === seen.both, `the word doesn't lie under the phone: ${JSON.stringify(seen)}`);
     assert.ok(scrolls <= window, `the page is ${scrolls}px wide in a ${window}px window`);
   });
 }
@@ -120,7 +127,7 @@ test("the Program section draws its program: two blocks of six weeks, three days
   assert.deepEqual(days, [...row(4, "done"), ...row(4, "now"), ...row(4, "")]);
   assert.match(
     block,
-    /role="img" aria-label="A 12-week program of three training days a week in two blocks: Build, weeks 1 to 6, and Intensify, weeks 7 to 12\. Week 1 is eased and week 7 is a deload\. Four weeks are done and week 5's second day is next"/,
+    /role="img" aria-label="A 12-week program of three training days a week in two blocks: Build, weeks 1 to 6, and Intensify, weeks 7 to 12\. Week 7 is a deload\. Four weeks are done and week 5's second day is next"/,
   );
   assert.match(text(block), /Full Body, 3 days\. 12 weeks, 60 minutes a day\. Week 1 is eased, and week 7 is a deload at half the sets\./);
   assert.match(text(page("/")), /An eased first week and a planned deload/);
@@ -271,6 +278,9 @@ for (const [where, size, reducedMotion] of LAYOUTS) {
         // A still stands under the text on a narrow screen, and beside the column on a wide one.
         const under = window.innerWidth < 800 ? ".phone-still" : null;
         const parts = ["h2", ".lead", ".points", ".inst", ".more", under].filter(Boolean).map((selector) => section.querySelector(selector));
+        // A screen reader and the tab key go through the parts as the page holds them.
+        const held = [...section.children].filter((child) => parts.includes(child));
+        if (held.some((child, at) => child !== parts[at])) return [`${section.id} holds ${held.map((child) => child.className || child.tagName).join(", ")}`];
         // Where each lies before a title's slant.
         const boxes = parts.map((part) => ({ left: part.offsetLeft - section.offsetLeft, top: part.offsetTop, height: part.offsetHeight }));
         return boxes.flatMap(({ left, top }, at) => {
@@ -312,8 +322,9 @@ for (const [where, size, reducedMotion] of LAYOUTS) {
 }
 
 // The app draws no borders: fills and space separate things. The reps-in-reserve chips are the
-// exception, outlined in their colours as the app draws them.
-test("nothing on the home page has a border, but for the reps-in-reserve chips", async () => {
+// exception, outlined in their colours as the app draws them. The one line drawn is the design's
+// bar under each block's name, over the weeks it spans.
+test("nothing on the home page has a border, but for the reps-in-reserve chips, and the one line drawn lies under each block's name", async () => {
   for (const size of [POCKET, WIDE_DESK]) {
     await visit(size);
     for (const theme of ["dark", "light"]) {
@@ -328,16 +339,19 @@ test("nothing on the home page has a border, but for the reps-in-reserve chips",
             if (sides.length) bordered.push(`${element.closest("section, ul, div")?.className} ${element.tagName.toLowerCase()}${part ?? ""}: ${sides.join(" ")}`);
           }
         }
-        // The closing band's second button, which was outlined by a shadow.
+        // A line can be a shadow too, as the closing band's second button's rim was.
+        const lined = [...document.querySelectorAll(".home, .home *:not(dialog, dialog *)")]
+          .filter((element) => /inset/.test(getComputedStyle(element).boxShadow))
+          .map((element) => element.className);
         const second = getComputedStyle(document.querySelector(".home-cta .ov-alt"));
-        return { bordered: [...new Set(bordered)], rim: second.boxShadow, filled: second.backgroundColor !== "rgba(0, 0, 0, 0)" };
+        return { bordered: [...new Set(bordered)], lined, filled: second.backgroundColor !== "rgba(0, 0, 0, 0)" };
       });
-      assert.deepEqual(seen, { bordered: [], rim: "none", filled: true }, theme);
+      assert.deepEqual(seen, { bordered: [], lined: ["phase", "phase"], filled: true }, theme);
     }
   }
 });
 
-test("the closing band's buttons read at AA contrast in both themes, also under the pointer", async () => {
+test("the closing band's buttons read at AA contrast in both themes, the second also under the pointer", async () => {
   await visit(DESK, { reducedMotion: true });
   for (const theme of ["dark", "light"]) {
     await pickTheme(theme);
@@ -348,9 +362,12 @@ test("the closing band's buttons read at AA contrast in both themes, also under 
         const { left, top, width, height } = found.getBoundingClientRect();
         return { x: left + width / 2, y: top + height / 2 };
       }, button);
-      for (const [where, at] of [["at rest", { x: 1, y: 1 }], ["under the pointer", { x, y }]]) {
+      // The first only brightens under the pointer, which doesn't change a colour to be read.
+      const places = [["at rest", { x: 1, y: 1 }], ["under the pointer", { x, y }]];
+      for (const [where, at] of button.endsWith(".ov-alt") ? places : places.slice(0, 1)) {
         await site.send("Input.dispatchMouseEvent", { type: "mouseMoved", ...at });
         await pause(300);
+        assert.equal(await site.run((button) => document.querySelector(button).matches(":hover"), button), where === "under the pointer", `${button} ${where}`);
         const faint = (await faintOn(site)).filter((found) => /Get the beta|Install guide/.test(found));
         assert.deepEqual(faint, [], `${theme}, ${button} ${where}`);
       }
@@ -358,7 +375,7 @@ test("the closing band's buttons read at AA contrast in both themes, also under 
   }
 });
 
-test("the brush titles are in worn print, thinned by the faint grain, their letters' edges left clean", async () => {
+test("the brush titles are in worn print, thinned by the faint grain, with no filter, stroke or shadow on their letters", async () => {
   const requests = await visit(DESK);
   const seen = await site.run(() =>
     [...document.querySelectorAll(".home h1, .home h2:not(dialog h2), .facts b")].map((title) => {
@@ -426,7 +443,7 @@ test("the Coaching section says what each way to Claude needs, the Claude accoun
 
 test("no words on the home page, nor of its pictures and labels, say 3D or mannequin", () => {
   const html = page("/").replace(/<(script|style)\b.*?<\/\1>/gs, "");
-  const attributes = [...html.matchAll(/\s(?:alt|aria-label|title|content|data-sum|data-say|data-why)="([^"]*)"/g)].map(([, words]) => words);
+  const attributes = [...html.matchAll(/\s(?:alt|aria-label|title|content|data-load-words|data-say|data-why)="([^"]*)"/g)].map(([, words]) => words);
   // What the live phone's screen is called, whichever it shows.
   const screens = JSON.parse(html.match(/data-screens="([^"]*)"/)[1].replaceAll("&quot;", '"').replaceAll("&#39;", "'").replaceAll("&amp;", "&"));
   const said = [html.replace(/<[^>]+>/g, " "), ...attributes, ...Object.values(screens).map(({ alt }) => alt)];

@@ -1,6 +1,7 @@
-/* The site's look: the app's Graphite greys, one signal colour, and two faces (fonts.css).
+/* The site's look: the app's Graphite greys, one signal colour, and three faces (fonts.css).
 
-   The signal is for the primary action and "you are here". As a fill it is an orange with
+   The signal is for the primary action and "you are here", and on the home page for the hero's last
+   line, the pictured Accept and the plate the bar gains. As a fill it is an orange with
    near-black on it, lighter on the dark theme than on the light one. As text or a thin line it is
    --ov-signal-ink. Today that is the hero's last line and a link's underline, which need 3:1
    (WCAG AA) and get it from each theme's orange on its page; smaller orange text on the light

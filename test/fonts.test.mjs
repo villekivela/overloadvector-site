@@ -12,13 +12,22 @@ before(async () => {
 });
 after(() => site?.close());
 
+const named = (fonts) => fonts.map((font) => `${font.familyName}${font.isCustomFont ? "" : " (the system's)"}`).sort();
+
 /** The fonts that drew the text of the first element matching `selector`, as Chrome names them. */
 async function fontsOf(selector) {
+  const [first] = await fontsOfEach(selector);
+  return first;
+}
+
+/** The same for every element matching `selector`. */
+async function fontsOfEach(selector) {
   const { root } = await site.send("DOM.getDocument", { depth: -1 });
-  const { nodeId } = await site.send("DOM.querySelector", { nodeId: root.nodeId, selector });
-  assert.ok(nodeId, `nothing matches ${selector}`);
-  const { fonts } = await site.send("CSS.getPlatformFontsForNode", { nodeId });
-  return fonts.map((font) => `${font.familyName}${font.isCustomFont ? "" : " (the system's)"}`).sort();
+  const { nodeIds } = await site.send("DOM.querySelectorAll", { nodeId: root.nodeId, selector });
+  assert.ok(nodeIds.length, `nothing matches ${selector}`);
+  const found = [];
+  for (const nodeId of nodeIds) found.push(named((await site.send("CSS.getPlatformFontsForNode", { nodeId })).fonts));
+  return found;
 }
 
 function onlyIn(family, fonts, what) {
@@ -30,10 +39,10 @@ function onlyIn(family, fonts, what) {
 
 test("the home page's titles are brush lettering, in Knewave", async () => {
   await site.visit("/");
-  onlyIn("Knewave", await fontsOf(".hero h1 span"), "the hero title");
-  onlyIn("Knewave", await fontsOf(".facts li b"), "a fact's word");
-  onlyIn("Knewave", await fontsOf(".home-feature h2"), "a feature's heading");
-  onlyIn("Knewave", await fontsOf(".home-cta h2"), "the closing band's heading");
+  // Three lines of the hero's title, three facts, five sections and the closing band.
+  const titles = await fontsOfEach(".hero h1 span, .facts li b, .home-feature h2, .home-cta h2");
+  assert.equal(titles.length, 12);
+  titles.forEach((fonts, at) => onlyIn("Knewave", fonts, `title ${at + 1}`));
 });
 
 test("the site's name and the reading pages' titles and headings are in Mona Sans", async () => {
