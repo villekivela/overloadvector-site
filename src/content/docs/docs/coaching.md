@@ -57,17 +57,20 @@ Settings shows what the month's check-ins have cost, as an estimate. **Remove** 
 
 You talk to Claude in the Claude app, and its proposals appear in Overload Vector.
 
-1. In Overload Vector, open **Settings → Connect Claude**. Read what will be copied, tap **Agree**
-   and sign in. During the beta only an invited email address can sign in: the one you gave when
-   you asked for your invite. Type it, all in lowercase, and enter the code mailed to you. With a
-   Gmail address you can sign in with Google instead and reach the same account. With any other
-   address, always use the code: Google is refused for it.
+1. In Overload Vector, open **Settings → Connect Claude**. Read what will be copied, type your email
+   address under it, tap **Agree** and sign in. If you installed the app from Google Play, this
+   makes your Overload Vector account, with no invite. Otherwise, use the address you were
+   invited with. On the sign-in page your address is filled in: enter the code mailed to it. With a
+   Gmail address you can sign in with Google instead and reach the same account, if you typed it
+   the way Google writes it, dots and all. With any other address, always use the code: Google
+   can't sign you in to it.
 2. Tap **Add to Claude**. It opens Claude's dialog for adding a custom connector, with the server
    address `https://mcp.overloadvector.com/mcp` filled in. Keep the other settings as they are and
    add it.
 3. When Claude asks you to sign in, a page headed **Sign in to Overload Vector** opens. Choose
    **Continue with Google** or **Sign in with an emailed code**, the way you signed in to the app.
-   For a code, type your invited address on the next page, all in lowercase.
+   For a code, type your address on the next page, all in lowercase. Connect Claude in the app first:
+   it's what makes your account.
 4. Ask Claude about your training, such as "My wrist hurts today. What should I change?"
 
 <div class="shots part">
@@ -90,8 +93,9 @@ can read the copy and propose. It can't change anything in your app.
 
 The app asks you to sign in again after a year, and Claude after 90 days.
 
-If signing in with Google fails, the Google account you chose isn't the invited address. Try the
-address you gave for your invite, or [write to support](/contact/).
+If signing in with Google fails, the Google account you chose has no Overload Vector account yet.
+Connect Claude in the app with that address first, or sign in with the code mailed to the address
+you typed there. Still stuck? [Write to support](/contact/).
 
 ## The coach line
 
