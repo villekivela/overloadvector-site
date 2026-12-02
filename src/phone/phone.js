@@ -49,7 +49,7 @@ export const POSES = {
 
 /** The body's colours by the page's theme: a charcoal phone on the dark page, a moonstone one on the light. */
 const FINISHES = {
-  dark: { frame: 0x5a5d62, glass: 0x202124, line: 0x55585e },
+  dark: { frame: 0x5c5f48, glass: 0x25271d, line: 0x575a45 },
   light: { frame: 0xa3abbd, glass: 0x6c7589, line: 0xc4cad8 },
 };
 
