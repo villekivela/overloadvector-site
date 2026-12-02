@@ -24,7 +24,7 @@ const PHONE = [
   { screen: "new-program", alt: "A new program for review, with its weekly sets per muscle shown on the body, front and back" },
   { screen: "logging", alt: "Logging a set: weight, reps and reps in reserve, with the rest timer running" },
   { screen: "mannequin", alt: "An exercise's details: a figure doing a barbell bench press, and the muscles it works" },
-  { screen: "trend", alt: "A lift's trend: the estimate's chart for the barbell bench press, with one session read on it" },
+  { screen: "trend", alt: "A lift's trend: the estimate's chart for the barbell bench press, with sessions read on it" },
   { screen: "check-in", alt: "The coach asking what's going on: pain, short on time, another gym and more" },
 ];
 const files = (pattern: Record<string, { default: ImageMetadata }>) => (name: string) => {
@@ -364,7 +364,7 @@ const STEPS = [
       </p>
       <figure class="p-fig p-chart">
         <figcaption class="ov-label">Estimate after each session, barbell bench press. Example figures</figcaption>
-        <svg viewBox={`0 0 ${CHART.w} ${CHART.h}`} role="img" aria-label="A lift's estimate over eight sessions, from 80 to 92 kg">
+        <svg viewBox={`0 0 ${CHART.w} ${CHART.h}`} role="img" aria-label={`A lift's estimate over eight sessions, from ${TREND[0]} to ${TREND.at(-1)} kg`}>
           {[80, 85, 90].map((kg) => (
             <g>
               <line class="grid" x1={CHART.left} x2={CHART.w - CHART.right} y1={py(kg)} y2={py(kg)} />

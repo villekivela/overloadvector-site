@@ -112,7 +112,7 @@ rim.
 On a wide screen the phone is a 3D model drawn with three.js (`src/phone/`): it opens turned a
 little further away, turns into place, slightly side on, over the first quarter of a view of
 scroll, and from there on stands still, pinned in the last four columns, while each section's
-screen crossfades onto it as the section reaches the middle of the view. Train, its lift and Adapt
+screen crossfades onto it as the section reaches the middle of the view. Train, its lift, Measure and Adapt
 play a clip of the app there instead (Clips). The phone leaves with the last section and never
 covers the closing band.
 `phone.js` is the model, a Pixel 10 Pro's shape built from plain geometry, with no maker's logo and
@@ -181,7 +181,9 @@ clock, which only counts on; `:a:b` lets it go between the clip's seconds a and 
 timer takes its place. The script prints the seam beside a step from one frame to the next: a seam
 well below the step will show.
 
-Understand's clip (`trend`, `0 7.4`) goes from Progress into a lift, reads three sessions on its chart and comes back. Its history is made up and imported from a Strong file, so the dates need no clock change, and its `shot-trend-dark.png` is the lift's page with the latest session read.
+Measure's clip (`trend`, `0 7.4`) goes from Progress into a lift, reads three sessions on its
+chart and comes back. Its history is made up and imported from a Strong file, so the dates need
+no clock change, and its `shot-trend-dark.png` is the lift's page with the latest session read.
 
 A section with a clip puts only that on the live phone: Technique's clip shows its muscles, so the
 live phone doesn't change to `muscles`, which the stills show.
