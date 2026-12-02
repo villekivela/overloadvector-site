@@ -41,10 +41,12 @@ const FIELD_OF_VIEW = 30;
 /** The share of the canvas's height the phone takes when it faces the reader. */
 export const FILL = 0.74;
 
-/** How the phone stands, in radians: `open` is how the page opens, `front` is where it rests. */
+/** How the phone stands, in radians: `open` is the still the page opens on, `back` is how the live phone opens, `front` is where it rests. */
 export const POSES = {
   open: { yaw: -0.7, pitch: 0.1, roll: -0.04 },
   front: { yaw: -0.3, pitch: 0.05, roll: 0 },
+  // The live phone opens on its back, the camera bar showing, and turns to the screen.
+  back: { yaw: 2.6, pitch: 0.1, roll: -0.04 },
 };
 
 /** The body's colours by the page's theme: a charcoal phone on the dark page, a moonstone one on the light. */
@@ -348,7 +350,7 @@ export function createPhone(canvas, { pixelRatio = 1 } = {}) {
 
   // The body's own materials, coloured by setFinish.
   const body = {
-    frame: new MeshStandardMaterial({ roughness: 0.2, metalness: 1 }),
+    frame: new MeshStandardMaterial({ roughness: 0.15, metalness: 1 }),
     glass: new MeshStandardMaterial({ roughness: 0.8, metalness: 0.05 }),
     line: new MeshStandardMaterial({ roughness: 0.6, metalness: 0.2 }),
   };
