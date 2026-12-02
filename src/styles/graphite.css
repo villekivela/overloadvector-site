@@ -351,11 +351,6 @@ mobile-starlight-toc a[aria-current="true"] {
   border-radius: 0.75rem;
 }
 
-/* Each screen is there in both themes, and the site is dark only: the dark one shows. */
-.sl-markdown-content .shots img[src*="-light."] {
-  display: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

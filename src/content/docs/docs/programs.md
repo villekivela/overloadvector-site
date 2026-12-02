@@ -25,7 +25,6 @@ exercises. Tap an exercise to open it, and edit it on its **Sets** tab. A finish
 
 <div class="shots">
 
-![The Program tab: the blocks, the weeks you're in, a block's days and their exercises](../../../assets/shots/shot-program-light.png)
 ![The Program tab: the blocks, the weeks you're in, a block's days and their exercises](../../../assets/shots/shot-program-dark.png)
 
 </div>

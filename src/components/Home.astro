@@ -38,19 +38,18 @@ const shotFile = files(import.meta.glob("../assets/shots/shot-*.png", { eager: t
 const poster = files(import.meta.glob("../assets/clips/clip-*.png", { eager: true }));
 const videos = import.meta.glob<string>("../assets/clips/clip-*.{webm,mp4}", { eager: true, query: "?url", import: "default" });
 const video = (name: string) => Object.entries(videos).find(([path]) => path.endsWith(`/${name}`))?.[1];
-const played = (screen: string) => Boolean(video(`clip-${screen}-light.webm`));
+const played = (screen: string) => Boolean(video(`clip-${screen}-dark.webm`));
 type Span = [number, number];
 type Clip = { webm: string; mp4: string };
 // The seconds of the mannequin's clip between which its muscles are lit (Home.astro, LIT).
-const LIT: Record<string, { light: Span; dark: Span }> = { mannequin: { dark: [1.5, 5.53], light: [1.5, 5.53] } };
-const screens: Record<string, { light: string; dark: string; alt: string; clip?: { light: Clip; dark: Clip }; lit?: { light: Span; dark: Span } }> = {};
+const LIT: Record<string, { dark: Span }> = { mannequin: { dark: [1.73, 5.93] } };
+const screens: Record<string, { dark: string; alt: string; clip?: { dark: Clip }; lit?: { dark: Span } }> = {};
 for (const { screen, alt } of PHONE) {
-  const picture = (theme: string) => (played(screen) ? poster(`clip-${screen}-${theme}`) : shotFile(`shot-${screen}-${theme}`));
-  const [light, dark] = await Promise.all(["light", "dark"].map((theme) => getImage({ src: picture(theme), format: "webp", quality: 90 })));
-  screens[screen] = { light: light.src, dark: dark.src, alt };
+  const picture = played(screen) ? poster(`clip-${screen}-dark`) : shotFile(`shot-${screen}-dark`);
+  const dark = await getImage({ src: picture, format: "webp", quality: 90 });
+  screens[screen] = { dark: dark.src, alt };
   if (!played(screen)) continue;
-  const clipOf = (theme: string) => ({ webm: video(`clip-${screen}-${theme}.webm`)!, mp4: video(`clip-${screen}-${theme}.mp4`)! });
-  screens[screen].clip = { light: clipOf("light"), dark: clipOf("dark") };
+  screens[screen].clip = { dark: { webm: video(`clip-${screen}-dark.webm`)!, mp4: video(`clip-${screen}-dark.mp4`)! } };
   if (LIT[screen]) screens[screen].lit = LIT[screen];
 }
 
@@ -174,7 +173,6 @@ const STEPS = [
 <div class="p-home home">
   <div class="p-pinned">
   <div class="home-stage" data-screens={JSON.stringify(screens)}>
-    <Image class="stage-opening" src={still("phone-today-light")} alt="" width={360} densities={[1, 2]} loading="lazy" />
     <Image class="stage-opening" src={still("phone-today-dark")} alt="" width={360} densities={[1, 2]} loading="lazy" />
     <canvas role="img" aria-label={TODAY_ALT}></canvas>
   </div>
@@ -195,7 +193,6 @@ const STEPS = [
       </ul>
     </div>
     <div class="p-hero-visual">
-      <Image src={still("phone-today-light")} alt={TODAY_ALT} width={360} densities={[1, 2]} />
       <Image src={still("phone-today-dark")} alt={TODAY_ALT} width={360} densities={[1, 2]} />
     </div>
   </section>
@@ -323,10 +320,6 @@ const STEPS = [
       <video class="dark" muted loop playsinline preload="none" poster={clip("clip-mannequin-dark.png")} aria-label="A figure doing a barbell bench press, turned around, its working muscles lit">
         <source src={clip("clip-mannequin-dark.webm")} type="video/webm" />
         <source src={clip("clip-mannequin-dark.mp4")} type="video/mp4" />
-      </video>
-      <video class="light" muted loop playsinline preload="none" poster={clip("clip-mannequin-light.png")} aria-label="A figure doing a barbell bench press, turned around, its working muscles lit">
-        <source src={clip("clip-mannequin-light.webm")} type="video/webm" />
-        <source src={clip("clip-mannequin-light.mp4")} type="video/mp4" />
       </video>
     </div>
     <div class="p-move-text">
@@ -641,10 +634,6 @@ const STEPS = [
     height: 100%;
     object-fit: cover;
     object-position: 0 var(--at);
-  }
-  /* The site is dark only: of each picture's two themes, the dark one shows. */
-  .p-home :is(img[src*="-light."], video.light) {
-    display: none;
   }
   /* A numbered mark on a picture, and the list that says what each marks. */
   .p-pin {

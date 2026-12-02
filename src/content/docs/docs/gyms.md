@@ -14,7 +14,6 @@ exercises you can do there.
 
 <div class="shots">
 
-![A gym's gear: a preset, then each kind of equipment, ticked or not](../../../assets/shots/shot-gear-light.png)
 ![A gym's gear: a preset, then each kind of equipment, ticked or not](../../../assets/shots/shot-gear-dark.png)
 
 </div>
@@ -32,7 +31,6 @@ phone reads the photo itself. If you'd rather, Claude reads it instead, with you
 
 <div class="shots">
 
-![Setting up a stack machine from the weights printed on it](../../../assets/shots/shot-stack-light.png)
 ![Setting up a stack machine from the weights printed on it](../../../assets/shots/shot-stack-dark.png)
 
 </div>

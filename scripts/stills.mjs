@@ -29,13 +29,11 @@ try {
     writeFileSync(join(ROOT, OUT, `${name}.png`), Buffer.from(url.split(",")[1], "base64"));
     console.log(`${OUT}/${name}.png`);
   };
-  for (const theme of ["light", "dark"]) {
-    for (const screen of SCREENS) {
-      // Today is what the page opens on, and holds the live phone's place: it stands as the model
-      // does then.
-      const pose = screen === "today" ? "open" : "front";
-      await draw(`phone-${screen}-${theme}`, pose, theme, `/src/assets/shots/shot-${screen}-${theme}.png`);
-    }
+  for (const screen of SCREENS) {
+    // Today is what the page opens on, and holds the live phone's place: it stands as the model
+    // does then.
+    const pose = screen === "today" ? "open" : "front";
+    await draw(`phone-${screen}-dark`, pose, "dark", `/src/assets/shots/shot-${screen}-dark.png`);
   }
 } finally {
   await browser.close();

@@ -18,7 +18,6 @@ One exercise shows at a time. Each set is a row with **kg** or lb, **reps**, **R
 
 <div class="shots">
 
-![The set table with one set logged, the rest timer at the top and the number pad below](../../../assets/shots/shot-logging-light.png)
 ![The set table with one set logged, the rest timer at the top and the number pad below](../../../assets/shots/shot-logging-dark.png)
 
 </div>
@@ -70,9 +69,7 @@ session's exercises with a dot for each set.
 
 <div class="shots">
 
-![The exercise rail open at the right edge, with a dot for each set](../../../assets/shots/shot-exercises-light.png)
 ![The exercise rail open at the right edge, with a dot for each set](../../../assets/shots/shot-exercises-dark.png)
-![An exercise's details: the mannequin doing a barbell bench press, the muscles it works, a note on technique and the setup cues](../../../assets/shots/shot-exercise-light.png)
 ![An exercise's details: the mannequin doing a barbell bench press, the muscles it works, a note on technique and the setup cues](../../../assets/shots/shot-exercise-dark.png)
 
 </div>
