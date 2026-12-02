@@ -1,5 +1,5 @@
 // Makes one of the home page's clips from a screen recording of the app (adb shell screenrecord),
-// with ffmpeg: npm run clips -- <recording> <screen> <light|dark> <from s> <to s> [<hold>] [+<t>:<d>...].
+// with ffmpeg: npm run clips -- <recording> <screen> <dark> <from s> <to s> [<hold>] [+<t>:<d>...].
 // The recording comes back to where it began (a set logged and taken back, the muscles shown and
 // hidden), and the cut ends a frame before it does, so the clip's last frame leads into its first
 // as any frame leads into the next. `hold` (x:y:w:h, in the clip's pixels) keeps a part of the
@@ -29,8 +29,8 @@ const [from, to] = times.slice(0, 2).map(Number);
 const hold = times[2]?.split(":").map(Number);
 const length = to - from + stops.reduce((sum, [, more]) => sum + more, 0);
 // The last frame is held 3 s past the recording's end, and no more.
-if (!recording || !screen || !["light", "dark"].includes(theme) || !(length > FRAME) || (hold && (![4, 6].includes(hold.length) || hold.some(Number.isNaN))) || stops.some((stop) => stop.length !== 2 || stop.some(Number.isNaN))) {
-  console.error("usage: npm run clips -- <recording> <screen> <light|dark> <from s> <to s> [<x:y:w:h[:a:b] held>] [+<t>:<d> stopped...]");
+if (!recording || !screen || !theme === "dark" || !(length > FRAME) || (hold && (![4, 6].includes(hold.length) || hold.some(Number.isNaN))) || stops.some((stop) => stop.length !== 2 || stop.some(Number.isNaN))) {
+  console.error("usage: npm run clips -- <recording> <screen> <dark> <from s> <to s> [<x:y:w:h[:a:b] held>] [+<t>:<d> stopped...]");
   process.exit(1);
 }
 const name = join(OUT, `clip-${screen}-${theme}`);

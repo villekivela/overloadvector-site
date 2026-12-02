@@ -63,9 +63,6 @@ the logo's stepped corner.
 Contrast, measured: text on the page 15.4 : 1, the words on the signal 14.6 : 1, secondary text
 5.3 : 1 on the page and 4.5 : 1 on a band, a control's rim 4.0 : 1.
 
-The app is not yet restyled, so the site's screenshots and clips show today's app, with its orange
-buttons and muscles, until they are retaken.
-
 Every page has the site's own header (`src/components/Header.astro`): the mark and the name,
 Product, Docs and FAQ, Starlight's search on every page but the home page, and **Get the beta**.
 The docs, the FAQ and the other reading pages are Starlight's, with its sidebar and its list of
@@ -151,7 +148,7 @@ PUBLIC_INVITE_API=<the dev stage's ApiUrl> npm run dev
 
 ### Clips
 
-`src/assets/clips/clip-<screen>-<theme>.webm`, `.mp4` and `.png`: what the live phone plays for a
+`src/assets/clips/clip-<screen>-dark.webm`, `.mp4` and `.png`: what the live phone plays for a
 screen, in place of its still. Muted and looping, a clip plays from its start whenever its section
 becomes the current one, and pauses when another takes over. The `.png` is its first frame, which
 the phone shows until the clip plays. The stills never load a clip.
@@ -170,7 +167,7 @@ adb shell screenrecord --size 640x1428 --bit-rate 40000000 /sdcard/rec.mp4
 Then cut it, with ffmpeg on your path:
 
 ```sh
-npm run clips -- rec.mp4 <screen> <light|dark> <from s> <to s> [<x:y:w:h[:a:b]>]
+npm run clips -- rec.mp4 <screen> <dark> <from s> <to s> [<x:y:w:h[:a:b]>]
 ```
 
 A loop closes on itself: the recording comes back to where it began, and the cut ends a frame
@@ -178,20 +175,18 @@ before it gets there, so the clip's last frame is next to its first. Logging typ
 logs it, takes it back and clears the reps; Technique turns the muscles layer on and off over two
 reps of 4 s, starting where the rep holds; and Coaching closes the check-in's proposal back to
 Coach. An argument `+<t>:<d>` stops the clip at its second t for d seconds more; put t where the
-screen stands still (Coaching's: `1.3 10.14 +3.55:0.8 +8.1:1.5` dark, `1.3 9.69 +3.4:1.2 +7.2:1.6`
-light, from recordings that tap a second and a half after they start). Something that repeats, such as the mannequin's rep, is best cut
+screen stands still (Coaching's: `1.3 11.1 +6.0:1.3`, from a recording that taps a second and a half after it starts). Something that repeats, such as the mannequin's rep, is best cut
 a whole number of repeats long, starting where it holds. The last argument keeps a part of the
 screen (x, y, width and height in the clip's pixels) as it is in the first frame, for the session
 clock, which only counts on; `:a:b` lets it go between the clip's seconds a and b, while the rest
 timer takes its place. The script prints the seam beside a step from one frame to the next: a seam
-well below the step will show. Retake both themes together, so that the section looks the same in
-either.
+well below the step will show.
 
 A section with a clip puts only that on the live phone: Technique's clip shows its muscles, so the
 live phone doesn't change to `muscles`, which the stills show.
 
 The list of muscles beside Technique's clip lights and dims with the clip. `LIT` in
-`src/components/Home.astro` holds, for each theme, the seconds between which that clip's muscles
+`src/components/Home.astro` holds the seconds between which that clip's muscles
 are lit; `src/phone/stage.js` marks the stage `data-unlit` outside them, and the list is lit
 whenever the clip isn't playing. After cutting the clip again, measure the two times again: write
 the clip out frame by frame with `ffmpeg` (30 a second), find the first frame with the muscles
@@ -214,16 +209,14 @@ have changed: update `scripts/sync-formats.mjs` then.
 
 ### Screenshots
 
-`src/assets/shots/shot-<screen>-light.png` and `-dark.png`, 640 px wide, from the app on an Android
+`src/assets/shots/shot-<screen>-dark.png`, 640 px wide, from the app on an Android
 emulator with made-up training. No real person's data, and nothing that shows a debug build.
 `shot-muscles-*` is on no page: it is the screen of Technique's still phone, which
 `npm run stills` draws from it.
 
-A docs page places both, the light one first, inside `<div class="shots">`; the site is dark only,
-so the dark one shows:
+A docs page places one inside `<div class="shots">`:
 
 ```md
-![What the screen shows](../../../assets/shots/shot-today-light.png)
 ![What the screen shows](../../../assets/shots/shot-today-dark.png)
 ```
 
