@@ -3,7 +3,7 @@ title: Privacy policy
 description: What stays on your phone, what leaves it and when, for the Overload Vector app, server and website.
 ---
 
-*Last updated 30 November 2026.*
+*Last updated 2 December 2026.*
 
 Overload Vector is a strength-training app for Android. Your training stays on your phone and
 leaves it only for the things you switch on below. There are no ads, no analytics and no
@@ -118,7 +118,7 @@ again.
 ## This website
 
 The site is hosted on GitHub Pages, and GitHub may log visitors' network addresses to run it. We add
-no cookies, analytics or trackers. Your light or dark choice is remembered in your own browser.
+no cookies, analytics or trackers, and the site stores nothing in your browser.
 
 ## Beta invite requests
 
