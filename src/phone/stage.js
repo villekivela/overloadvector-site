@@ -126,9 +126,9 @@ export function startStage(stage) {
 
     const placed = ease(turn);
     phone.setPose({
-      yaw: lerp(POSES.back.yaw, POSES.front.yaw, placed),
-      pitch: lerp(POSES.back.pitch, POSES.front.pitch, placed),
-      roll: lerp(POSES.back.roll, POSES.front.roll, placed),
+      yaw: lerp(POSES.open.yaw, POSES.front.yaw, placed),
+      pitch: lerp(POSES.open.pitch, POSES.front.pitch, placed),
+      roll: lerp(POSES.open.roll, POSES.front.roll, placed),
     });
     phone.render();
 
