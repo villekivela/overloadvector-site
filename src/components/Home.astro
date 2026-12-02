@@ -2,8 +2,7 @@
 // The home page (README, The home page): six sections on the training loop, Program, Train,
 // Measure, Progress, on one 12-column grid. On a wide screen a live 3D phone is pinned beside the
 // sections and shows each one's screen; elsewhere each section shows its screen bare. Every app
-// picture is one the site already has; where a section wants a screen the site lacks, a marked
-// placeholder says which to take.
+// picture is one taken from the app.
 import { getImage, Image } from "astro:assets";
 import Invite from "./Invite.astro";
 import Mark from "./Mark.astro";
@@ -25,7 +24,7 @@ const PHONE = [
   { screen: "new-program", alt: "A new program for review, with its weekly sets per muscle shown on the body, front and back" },
   { screen: "logging", alt: "Logging a set: weight, reps and reps in reserve, with the rest timer running" },
   { screen: "mannequin", alt: "An exercise's details: a figure doing a barbell bench press, and the muscles it works" },
-  { screen: "progress", alt: "The week's sets per muscle against their targets" },
+  { screen: "trend", alt: "A lift's trend: the estimate's chart for the barbell bench press, with sessions read on it" },
   { screen: "check-in", alt: "The coach asking what's going on: pain, short on time, another gym and more" },
 ];
 const files = (pattern: Record<string, { default: ImageMetadata }>) => (name: string) => {
@@ -95,8 +94,8 @@ const MUSCLES = [
 
 // 04: a lift's estimate after each session. Example figures, drawn as the app draws every line:
 // one smooth curve through each point that never overshoots one (monotone, Fritsch-Carlson).
-const TREND = [71, 72, 72, 74, 73.5, 75, 76.5, 78];
-const CHART = { w: 640, h: 300, left: 44, right: 64, top: 28, bottom: 34, min: 68, max: 80 };
+const TREND = [80, 83, 83, 85, 86, 88, 89, 92];
+const CHART = { w: 640, h: 300, left: 44, right: 64, top: 28, bottom: 34, min: 78, max: 94 };
 const px = (at: number) => CHART.left + (at * (CHART.w - CHART.left - CHART.right)) / (TREND.length - 1);
 const py = (kg: number) => CHART.top + ((CHART.max - kg) * (CHART.h - CHART.top - CHART.bottom)) / (CHART.max - CHART.min);
 function curve(ys: number[]) {
@@ -334,7 +333,7 @@ const STEPS = [
   </section>
 
   {/* ---------- 04 Understand ---------- */}
-  <section class="p-sec p-measure p-grid" id="measure" data-screen="progress">
+  <section class="p-sec p-measure p-grid" id="measure" data-screen="trend">
     <div class="p-shot-col">
       <Shot name="progress" alt="Progress: the week's sets per muscle against their targets, on the body and in rows">
         <i class="p-pin" style="--x:92%;--y:21.5%">1</i>
@@ -346,6 +345,16 @@ const STEPS = [
         <li>The week's sets, on the body</li>
         <li>Each muscle against its target</li>
       </ol>
+      <Shot name="trend" alt="A lift's trend: the estimate's chart for the barbell bench press, with one session read on it and the sessions listed under it">
+        <i class="p-pin" style="--x:92%;--y:17.5%">1</i>
+        <i class="p-pin" style="--x:92%;--y:28.3%">2</i>
+        <i class="p-pin" style="--x:92%;--y:57.5%">3</i>
+      </Shot>
+      <ol class="p-anno">
+        <li>The estimate for this lift now</li>
+        <li>A session read on the chart</li>
+        <li>Every session behind it</li>
+      </ol>
     </div>
     <div class="p-text">
       <h2>Understand your progress.</h2>
@@ -355,8 +364,8 @@ const STEPS = [
       </p>
       <figure class="p-fig p-chart">
         <figcaption class="ov-label">Estimate after each session, barbell bench press. Example figures</figcaption>
-        <svg viewBox={`0 0 ${CHART.w} ${CHART.h}`} role="img" aria-label="A lift's estimate over eight sessions, from 71 to 78 kg">
-          {[70, 75, 80].map((kg) => (
+        <svg viewBox={`0 0 ${CHART.w} ${CHART.h}`} role="img" aria-label={`A lift's estimate over eight sessions, from ${TREND[0]} to ${TREND.at(-1)} kg`}>
+          {[80, 85, 90].map((kg) => (
             <g>
               <line class="grid" x1={CHART.left} x2={CHART.w - CHART.right} y1={py(kg)} y2={py(kg)} />
               <text class="tick" x={CHART.left - 10} y={py(kg) + 4} text-anchor="end">{kg}</text>
@@ -382,10 +391,6 @@ const STEPS = [
       </dl>
       <a class="p-more" href="/docs/progression/">How progression works</a>
     </div>
-    <div class="p-todo">
-      <p class="ov-label">Screen to take</p>
-      <p>A lift's trend: Progress, then a lift. The estimate's chart with a session read on it.</p>
-    </div>
   </section>
 
   {/* ---------- 05 Adapt ---------- */}
@@ -402,7 +407,7 @@ const STEPS = [
       <dl class="p-rows">
         {ADAPT.map(([key, value]) => (
           <Fragment>
-            <dt>{key}</dt>
+            <dt class="ov-label">{key}</dt>
             <dd>{value}</dd>
           </Fragment>
         ))}
@@ -1042,23 +1047,8 @@ const STEPS = [
     gap: 1.5rem;
     max-width: 24rem;
   }
-  /* A picture the site doesn't have yet. */
-  .p-todo {
-    padding: 1.25rem;
-    border: 1px dashed var(--ov-rim);
-    border-radius: var(--ov-radius-surface);
-    font-size: 0.9em;
-    color: var(--ov-muted);
-  }
-  .p-todo .ov-label {
-    margin-bottom: 0.4rem !important;
-    color: var(--ov-ink);
-  }
 
   /* 05 Adapt. */
-  .p-step .p-rows dt {
-    color: var(--ov-ink);
-  }
   .p-step .p-shot {
     width: min(100%, 22rem);
   }
@@ -1122,15 +1112,6 @@ const STEPS = [
     .p-loop ol {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       column-gap: var(--ov-gut);
-    }
-    .p-rows {
-      grid-template-columns: minmax(8.5rem, auto) minmax(0, 1fr);
-      column-gap: 1.5rem;
-    }
-    .p-rows dt,
-    .p-rows dd {
-      padding-block: 0.85rem;
-      border-bottom: 1px solid var(--ov-line);
     }
     .p-next-in {
       grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
@@ -1272,10 +1253,6 @@ const STEPS = [
       grid-column: 6 / 13;
       grid-row: 1;
     }
-    .p-measure .p-todo {
-      grid-column: 6 / 10;
-      grid-row: 2;
-    }
     /* 05: the headline across, then three steps. */
     .p-adapt .p-head {
       grid-column: 1 / 10;
@@ -1283,16 +1260,6 @@ const STEPS = [
     .p-adapt .p-step,
     .p-adapt .p-step:first-of-type {
       grid-column: span 4;
-    }
-    .p-adapt .p-step .p-rows {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .p-adapt .p-step .p-rows dt {
-      padding-bottom: 0;
-      border-bottom: 0;
-    }
-    .p-adapt .p-step .p-rows dd {
-      padding-top: 0.2rem;
     }
     .p-adapt .p-step .p-shot {
       width: 100%;
@@ -1410,10 +1377,6 @@ const STEPS = [
       align-self: start;
     }
     .p-measure .p-text {
-      grid-row: auto;
-    }
-    .p-measure .p-todo {
-      grid-column: 1 / 5;
       grid-row: auto;
     }
     .p-adapt .p-step:nth-of-type(2) {
