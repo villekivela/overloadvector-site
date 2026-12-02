@@ -57,7 +57,7 @@ theme menu.
 
 What you press is drawn as the app draws its buttons: 8 px of rounding, the label in Inter Medium,
 the primary action in the signal under near-black words and the one beside it in a tonal grey.
-Hairline rules divide sections; a card is for a figure or a placeholder only. The big mark keeps
+Hairline rules divide sections; a card is for a figure only. The big mark keeps
 the logo's stepped corner.
 
 Contrast, measured: text on the page 15.4 : 1, the words on the signal 14.6 : 1, secondary text
@@ -97,8 +97,7 @@ Each section opens with its headline and a paragraph whose first sentence, in in
 point, then its own figure, drawn by the page: Program's rows and its 12 weeks in two blocks,
 Train's next weight worked out from how the last session went, Measure's trend of one lift, and
 Adapt's steps. The figures show made-up training, say so where the data is an example, and read
-whole without JavaScript. Where a section wants a screen the site has no screenshot of, a marked
-placeholder says which to take.
+whole without JavaScript. No section holds a placeholder: each shows a screen taken from the app.
 
 Their claims and numbers are the app's, from its `SPEC.md`: what a program holds, the progression
 rule and its steps, sets per muscle against targets, Android 8.0 or newer, and that Claude is
@@ -181,6 +180,8 @@ screen (x, y, width and height in the clip's pixels) as it is in the first frame
 clock, which only counts on; `:a:b` lets it go between the clip's seconds a and b, while the rest
 timer takes its place. The script prints the seam beside a step from one frame to the next: a seam
 well below the step will show.
+
+Understand's clip (`trend`, `0 7.4`) goes from Progress into a lift, reads three sessions on its chart and comes back. Its history is made up and imported from a Strong file, so the dates need no clock change, and its `shot-trend-dark.png` is the lift's page with the latest session read.
 
 A section with a clip puts only that on the live phone: Technique's clip shows its muscles, so the
 live phone doesn't change to `muscles`, which the stills show.
