@@ -49,7 +49,7 @@ export const POSES = {
 
 /** The body's colours by the page's theme: a charcoal phone on the dark page, a moonstone one on the light. */
 const FINISHES = {
-  dark: { frame: 0x5c5f48, glass: 0x25271d, line: 0x575a45 },
+  dark: { frame: 0xc9c0a8, glass: 0x757865, line: 0xa69d84 },
   light: { frame: 0xa3abbd, glass: 0x6c7589, line: 0xc4cad8 },
 };
 
@@ -348,8 +348,8 @@ export function createPhone(canvas, { pixelRatio = 1 } = {}) {
 
   // The body's own materials, coloured by setFinish.
   const body = {
-    frame: new MeshStandardMaterial({ roughness: 0.27, metalness: 1 }),
-    glass: new MeshStandardMaterial({ roughness: 0.45, metalness: 0.25 }),
+    frame: new MeshStandardMaterial({ roughness: 0.2, metalness: 1 }),
+    glass: new MeshStandardMaterial({ roughness: 0.8, metalness: 0.05 }),
     line: new MeshStandardMaterial({ roughness: 0.6, metalness: 0.2 }),
   };
   const setFinish = (name) => {
