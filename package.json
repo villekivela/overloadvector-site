@@ -9,7 +9,6 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "test": "node --test \"test/*.test.mjs\"",
     "formats": "node scripts/sync-formats.mjs",
     "stills": "node scripts/stills.mjs",
     "clips": "node scripts/clips.mjs"

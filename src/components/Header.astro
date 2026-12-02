@@ -1,24 +1,27 @@
 ---
-// Every page's header: the mark and the name, the docs and the FAQ, then the search and the theme
-// menu. The home page has nothing to search for, so it has no search.
+// Every page's header: the mark and the name, the product, the docs and the FAQ, then the search
+// and the beta. The home page has nothing to search for, so it has no search. The site is dark
+// only, so there is no theme menu.
 import Search from "virtual:starlight/components/Search";
-import ThemeSelect from "virtual:starlight/components/ThemeSelect";
 import Mark from "./Mark.astro";
 
-const { id } = Astro.locals.starlightRoute.entry;
+const id: string = Astro.locals.starlightRoute.entry?.id ?? "";
 const home = id === "index" || id === "";
+const INVITE_API: string | undefined = import.meta.env.PUBLIC_INVITE_API;
 // A link is marked as the page itself, or as the part of the site the page is in.
 const here = (href: string, part: boolean) => (Astro.url.pathname === href ? "page" : part ? "true" : undefined);
 ---
 
 <div class="site-head">
-  <a href="/" class="site-title"><Mark />Overload Vector</a>
+  <a href="/" class="site-title"><Mark /><span>Overload Vector</span></a>
   <nav class="site-links" aria-label="Site">
+    <a class="product" href="/#system">Product</a>
     <a href="/docs/getting-started/" aria-current={here("/docs/getting-started/", id.startsWith("docs/"))}>Docs</a>
     <a href="/faq/" aria-current={here("/faq/", false)}>FAQ</a>
   </nav>
   {!home && <div class="site-search print:hidden"><Search /></div>}
-  <div class="site-theme print:hidden"><ThemeSelect /></div>
+  {/* On the home page it opens the invite pop-up where there is one, else it leads to the closing band. */}
+  <a class="ov-go site-beta" href={home ? "#start" : "/#start"} data-invite={home && INVITE_API ? true : undefined}>Get the beta</a>
 </div>
 
 <style>
@@ -68,14 +71,31 @@ const here = (href: string, part: boolean) => (Astro.url.pathname === href ? "pa
     color: var(--ov-ink);
     box-shadow: inset 0 -3px var(--ov-signal);
   }
-  .site-search,
-  .site-theme {
+  .site-title span {
+    display: none;
+  }
+  @media (min-width: 26rem) {
+    .site-title span {
+      display: inline;
+    }
+  }
+  @media (max-width: 39.99rem) {
+    .site-links .product {
+      display: none;
+    }
+  }
+  .site-beta {
+    align-self: center;
+    padding: 0.55em 1.1em;
+    white-space: nowrap;
+  }
+  .site-search {
     display: flex;
     align-items: center;
   }
   /* A narrow page with a sidebar has these in its menu, whose button stands at the header's end. */
   @media (max-width: 49.99rem) {
-    :global([data-has-sidebar]) :is(.site-links, .site-theme) {
+    :global([data-has-sidebar]) .site-links {
       display: none;
     }
   }
