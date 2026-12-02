@@ -402,7 +402,7 @@ const STEPS = [
       <dl class="p-rows">
         {ADAPT.map(([key, value]) => (
           <Fragment>
-            <dt>{key}</dt>
+            <dt class="ov-label">{key}</dt>
             <dd>{value}</dd>
           </Fragment>
         ))}
@@ -1056,9 +1056,6 @@ const STEPS = [
   }
 
   /* 05 Adapt. */
-  .p-step .p-rows dt {
-    color: var(--ov-ink);
-  }
   .p-step .p-shot {
     width: min(100%, 22rem);
   }
@@ -1122,15 +1119,6 @@ const STEPS = [
     .p-loop ol {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       column-gap: var(--ov-gut);
-    }
-    .p-rows {
-      grid-template-columns: minmax(8.5rem, auto) minmax(0, 1fr);
-      column-gap: 1.5rem;
-    }
-    .p-rows dt,
-    .p-rows dd {
-      padding-block: 0.85rem;
-      border-bottom: 1px solid var(--ov-line);
     }
     .p-next-in {
       grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
@@ -1283,16 +1271,6 @@ const STEPS = [
     .p-adapt .p-step,
     .p-adapt .p-step:first-of-type {
       grid-column: span 4;
-    }
-    .p-adapt .p-step .p-rows {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .p-adapt .p-step .p-rows dt {
-      padding-bottom: 0;
-      border-bottom: 0;
-    }
-    .p-adapt .p-step .p-rows dd {
-      padding-top: 0.2rem;
     }
     .p-adapt .p-step .p-shot {
       width: 100%;
