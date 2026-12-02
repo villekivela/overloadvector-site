@@ -315,29 +315,29 @@ const STEPS = [
         </div>
       </div>
     </figure>
+  </section>
 
-    <div class="p-move" data-screen="mannequin">
-      <div class="p-move-clip">
-        <video class="dark" muted loop playsinline preload="none" poster={clip("clip-mannequin-dark.png")} aria-label="A figure doing a barbell bench press, turned around, its working muscles lit">
-          <source src={clip("clip-mannequin-dark.webm")} type="video/webm" />
-          <source src={clip("clip-mannequin-dark.mp4")} type="video/mp4" />
-        </video>
-        <video class="light" muted loop playsinline preload="none" poster={clip("clip-mannequin-light.png")} aria-label="A figure doing a barbell bench press, turned around, its working muscles lit">
-          <source src={clip("clip-mannequin-light.webm")} type="video/webm" />
-          <source src={clip("clip-mannequin-light.mp4")} type="video/mp4" />
-        </video>
-      </div>
-      <div class="p-move-text">
-        <p class="ov-label">Every exercise, in 3D</p>
-        <h3>See the lift before you load it.</h3>
-        <p>Turn the lift around and pause it mid-rep, shown on the machine your gym has. Step through the rep, phase by phase.</p>
-        <ul class="p-muscles" aria-label="The muscles a barbell bench press works">
-          {MUSCLES.map(([muscle, main]) => <li class:list={{ main }}>{muscle}</li>)}
-        </ul>
-        <a class="p-more" href="/docs/logging/#moving-between-exercises">How exercises are shown</a>
-      </div>
-      <Shot name="muscles" alt="An exercise's details with the muscles layer on: a figure doing a barbell bench press, its working muscles lit up" width={300} class="p-move-shot" />
+  {/* ---------- 03b The lift ---------- */}
+  <section class="p-sec p-lift p-grid" id="lift" data-screen="mannequin">
+    <div class="p-move-clip">
+      <video class="dark" muted loop playsinline preload="none" poster={clip("clip-mannequin-dark.png")} aria-label="A figure doing a barbell bench press, turned around, its working muscles lit">
+        <source src={clip("clip-mannequin-dark.webm")} type="video/webm" />
+        <source src={clip("clip-mannequin-dark.mp4")} type="video/mp4" />
+      </video>
+      <video class="light" muted loop playsinline preload="none" poster={clip("clip-mannequin-light.png")} aria-label="A figure doing a barbell bench press, turned around, its working muscles lit">
+        <source src={clip("clip-mannequin-light.webm")} type="video/webm" />
+        <source src={clip("clip-mannequin-light.mp4")} type="video/mp4" />
+      </video>
     </div>
+    <div class="p-move-text">
+      <h2>See the lift before you load it.</h2>
+      <p>Turn the lift around and pause it mid-rep, shown on the machine your gym has. Step through the rep, phase by phase.</p>
+      <ul class="p-muscles" aria-label="The muscles a barbell bench press works">
+        {MUSCLES.map(([muscle, main]) => <li class:list={{ main }}>{muscle}</li>)}
+      </ul>
+      <a class="p-more" href="/docs/logging/#moving-between-exercises">How exercises are shown</a>
+    </div>
+    <Shot name="muscles" alt="An exercise's details with the muscles layer on: a figure doing a barbell bench press, its working muscles lit up" width={300} class="p-move-shot" />
   </section>
 
   {/* ---------- 04 Understand ---------- */}
@@ -497,7 +497,7 @@ const STEPS = [
 
   // The lift's clip plays while it is in view, unless the visitor asked for less motion.
   const still = matchMedia("(prefers-reduced-motion: reduce)");
-  const videos = [...document.querySelectorAll<HTMLVideoElement>(".p-move video")];
+  const videos = [...document.querySelectorAll<HTMLVideoElement>(".p-lift video")];
   const clipBox = document.querySelector(".p-move-clip")!;
   new IntersectionObserver(
     ([entry]) => {
@@ -974,14 +974,7 @@ const STEPS = [
     margin-top: 0.75rem;
     font-weight: 500;
   }
-  /* The lift, moving: the page's one band on a raised surface. */
-  .p-move {
-    display: grid;
-    gap: 2rem var(--ov-gut);
-    margin-inline: calc(-1 * var(--ov-m));
-    padding: 3rem var(--ov-m);
-    background: var(--ov-raised);
-  }
+  /* The lift, moving: its clip, then its words. */
   .p-move-clip {
     overflow: hidden;
     aspect-ratio: 640 / 800;
@@ -1153,7 +1146,7 @@ const STEPS = [
     .p-next-in {
       grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     }
-    .p-move {
+    .p-lift {
       grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
       align-items: center;
     }
@@ -1269,10 +1262,6 @@ const STEPS = [
       grid-row: 2;
       align-self: end;
     }
-    .p-move {
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-      padding-block: 4.5rem;
-    }
     .p-move-clip {
       grid-column: 1 / 5;
     }
@@ -1283,11 +1272,7 @@ const STEPS = [
       display: block;
       grid-column: 10 / 13;
       align-self: end;
-      margin-bottom: -9rem;
       opacity: 0.9;
-    }
-    .p-move {
-      overflow: hidden;
     }
     /* 04: the screen left, the words and the chart right. */
     .p-measure .p-shot-col {
@@ -1411,8 +1396,7 @@ const STEPS = [
     .p-sec {
       box-shadow: none;
     }
-    .p-sec,
-    .p-move {
+    .p-sec {
       align-content: center;
       min-height: 92vh;
       scroll-margin-top: 10vh;
@@ -1435,14 +1419,6 @@ const STEPS = [
       grid-column: 6 / 9;
       grid-row: auto;
       align-self: start;
-    }
-    .p-move {
-      display: flex;
-      align-items: center;
-      margin-inline: 0;
-      padding: 0;
-      background: none;
-      overflow: visible;
     }
     .p-measure .p-text {
       grid-row: auto;
