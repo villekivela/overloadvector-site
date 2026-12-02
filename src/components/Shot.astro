@@ -1,0 +1,28 @@
+---
+// One of the app's real screenshots (src/assets/shots), in both themes, bare:
+// a hairline rim and the surface's rounding, no device frame. `crop` shows a part of it: the
+// part's width over its height, and how far down the screen it starts (0 the top, 100 the bottom).
+import { Image } from "astro:assets";
+
+interface Props {
+  name: string;
+  alt: string;
+  width?: number;
+  crop?: { ratio: string; at: number };
+  class?: string;
+}
+const { name, alt, width = 420, crop, class: cls } = Astro.props;
+const shots = import.meta.glob<{ default: ImageMetadata }>("../assets/shots/shot-*.png", { eager: true });
+const shot = (theme: string) => {
+  const found = Object.entries(shots).find(([path]) => path.endsWith(`/shot-${name}-${theme}.png`));
+  if (!found) throw new Error(`no shot-${name}-${theme}.png`);
+  return found[1].default;
+};
+const style = crop ? `aspect-ratio:${crop.ratio};--at:${crop.at}%` : undefined;
+---
+
+<span class:list={["p-shot", cls, { "p-crop": crop }]} style={style}>
+  <Image src={shot("light")} alt={alt} width={width} densities={[1, 2]} loading="lazy" />
+  <Image src={shot("dark")} alt={alt} width={width} densities={[1, 2]} loading="lazy" />
+  <slot />
+</span>

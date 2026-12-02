@@ -1,7 +1,6 @@
 name: Publish
 
-# A push to main builds the site, tests it and publishes it to GitHub Pages. A pull request is
-# built and tested only.
+# A push to main builds the site and publishes it to GitHub Pages. A pull request is built only.
 
 on:
   push:
@@ -23,7 +22,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - run: npm test
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main'
         with:

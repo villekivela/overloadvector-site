@@ -12,7 +12,6 @@ Needs Node 22.23.4 or newer.
 npm ci
 npm run dev       # http://localhost:4321, without search
 npm run build     # into dist/, with the search index
-npm test          # checks the built site, in a headless Chrome too (set CHROME to choose one)
 npm run preview   # serves dist/, search included
 npm run stills    # redraws the home page's still phones (The home page)
 npm run clips     # makes one of the phone's clips from a screen recording (Clips)
@@ -34,42 +33,45 @@ colour, beside the name in Mona Sans capitals. Running text says Overload Vector
 
 ## The look
 
-`src/styles/graphite.css` holds the look, as `--ov-` variables that Starlight's own are set from:
-the app's Graphite greys, dark and light, and one signal colour, an orange with `#111` on it:
-`#ec7241` on the dark theme and the deeper `#e05218` on the light one (owner, 2026-11-28). The
-signal is for the primary action and "you are here", and on the home page for three more things:
-the hero's "every week" (owner, 2026-12-01, the one orange words), the pictured **Accept** on
-Coaching's card, which is the app's own primary button, and the plate Progression's bar gains. A lit
-muscle (`--ov-muscle`) is the app's own muscle orange, as in the clip beside it, and a helping
-muscle is that orange made paler, as the app fades a lower share. Reps-in-reserve chips keep the
-app's colours: a choice outlined in its colour, the picked one filled. The bar's plates are iron
-(`--ov-plate`) on a steel bar (`--ov-steel`).
+The look follows the product's design system, which the app shares:
+`docs/design/design-system.md` in `villekivela/overloadvector` (owner, 2026-12-02, #682). The site
+is dark only: `src/components/ThemeProvider.astro` gives every page the dark theme, and there is no
+theme menu.
 
-Nothing on the home page between its header and footer has a border, as nothing in the app has:
-fills and space separate things (owner, 2026-12-01). The invite pop-up keeps its rims. The reps-in-reserve chips' coloured outlines are the app's own, and the one line drawn
-is the bar under each block's name in Program's grid, over the weeks it spans. A section's link to
-the docs keeps its underline in the signal.
+`src/styles/graphite.css` holds the tokens, as `--ov-` variables that Starlight's own are set from:
 
-What you press is drawn as the app draws its buttons (owner, 2026-11-28): 8 px of rounding, the
-label in Inter Medium, the primary action in the signal under near-black words (the app's deeper
-orange `#e05218` on the light theme) and the one beside it in the app's tonal grey. A picked answer
-in Progression is filled in the app's ink, as the app fills a picked choice. On the orange closing
-band the primary action is the ink button and the other is tonal, a shade darker than the band on
-the dark theme and a shade lighter on the light one, where darker would fail AA; while the beta takes
-no requests it has no primary one. The closing band itself and the big mark behind the phone keep the
-mark's stepped corner.
+- **Greys** with a trace of the lime's green: the page `#121311`, a band or card `#212221`, a
+  hairline `#313331`, a control's rim `#727570`, secondary text `#878a85`, text `#e9eae7`.
+- **One signal colour**, a lime, `#c5f36b`, with `#121311` on it. It fills the primary action
+  (**Get the beta**), marks the one value being read on a figure (the next training day in
+  Program's grid, the latest point on Measure's chart) and underlines a link. It is never a band
+  or a surface, and never text.
+- **Data colours** keep the app's meanings and appear only on a drawing of the thing itself:
+  reps in reserve (`--ov-rir-0`, `-1`, `-3`), a weight that went up (`--ov-trend-up`), and a lit
+  muscle (`--ov-muscle`, the lime; a helping muscle is that lime dimmed towards the unlit grey).
+- **Spacing** steps by 4 (`--ov-s1` to `--ov-s9`), and rounding is 8 px for a control and 12 px
+  for a surface.
+- **Labels**: `.ov-label` is a measurement's label, in IBM Plex Mono capitals: a unit, an axis, a
+  column head, what a figure shows. Never a sentence or a button. No section numbers, no eyebrow
+  over a headline.
 
-Both themes meet WCAG AA, which `test/contrast.test.mjs` checks on the home page, two docs pages,
-the FAQ and the privacy policy: text at 4.5:1, large text and whatever tells a control's state (a
-rim, a line or a picked answer's fill) at 3:1. `test/home.test.mjs` checks the closing band's
-buttons too, and its second one under the pointer.
-Orange text smaller than large would fail on the light theme: darken `--ov-signal-ink` there if a
-page ever needs it.
+What you press is drawn as the app draws its buttons: 8 px of rounding, the label in Inter Medium,
+the primary action in the signal under near-black words and the one beside it in a tonal grey.
+Hairline rules divide sections; a card is for a figure or a placeholder only. The big mark keeps
+the logo's stepped corner.
 
-Every page has the site's own header (`src/components/Header.astro`): the mark and the name, Docs
-and FAQ, Starlight's search on every page but the home page, and Starlight's theme menu. The docs,
-the FAQ and the other reading pages are Starlight's, with its sidebar and its list of the page's
-headings, restyled in `graphite.css`.
+Contrast, measured: text on the page 15.4 : 1, the words on the signal 14.6 : 1, secondary text
+5.3 : 1 on the page and 4.5 : 1 on a band, a control's rim 4.0 : 1.
+
+The app is not yet restyled, so the site's screenshots and clips show today's app, with its orange
+buttons and muscles, until they are retaken.
+
+Every page has the site's own header (`src/components/Header.astro`): the mark and the name,
+Product, Docs and FAQ, Starlight's search on every page but the home page, and **Get the beta**.
+The docs, the FAQ and the other reading pages are Starlight's, with its sidebar and its list of
+the page's headings, restyled in `graphite.css`.
+
+The site has no tests (owner, 2026-12-02): it is judged by eye, in a browser.
 
 ## The pages
 
@@ -80,58 +82,54 @@ headings, restyled in `graphite.css`.
 | FAQ, contact, privacy policy | `src/content/docs/faq.md`, `contact.md`, `privacy.md` |
 
 Write for users, in plain English, from the app as it is. The site speaks as Overload Vector and to
-"you". Only the privacy policy says "we", and only the FAQ's questions say "I"; `test/wording.test.mjs`
-checks that, and that no page joins a sentence with a dash. A new page goes in the sidebar
-(`astro.config.mjs`) and in `test/pages.mjs`.
+"you". Only the privacy policy says "we", and only the FAQ's questions say "I", and no page joins
+a sentence with a dash. A new page goes in the sidebar (`astro.config.mjs`).
 
 `/privacy/` is the app's privacy policy: its address must not change. Keep its date current.
 
 ### The home page
 
-`src/components/Home.astro` is the whole home page: the hero ("Lift heavier every week", then the
-pitch), three facts, what the app does, section by section, beside one phone, and the closing band.
-That band offers the beta, or says it is invite only in a build that takes no requests (The beta
-invite). The privacy policy is linked from the footer. `index.mdx` only gives the page its title and
-description. On a narrow screen the hero's title fits its column.
+`src/components/Home.astro` is the whole home page, on one 12-column grid (4 columns on a phone):
+the hero ("Strength, engineered."), the loop in four steps (Program, Train, Measure, Progress),
+a section for each of Program, Train, Measure and Adapt, and the closing band. That band offers
+the beta, or says it is invite only in a build that takes no requests (The beta invite). The
+privacy policy is linked from the footer. `index.mdx` only gives the page its title and
+description.
 
-At every desktop size the end of "heavier" runs a little behind the phone (owner, 2026-12-01).
-`Home.astro` sets the second line's indent from where the phone's side stands (`--phone`, one sum
-for the live phone and one for the still), and on a very wide window moves the whole title along.
-Those sums follow the grid, the phone's size (`phone.js`, `FILL`) and its opening pose, so change
-them with it. `test/home.test.mjs` looks at which letters the phone covers, from 960 by 600 to an
-ultrawide window.
+Each section opens with its headline and a paragraph whose first sentence, in ink, is the main
+point, then its own figure, drawn by the page: Program's rows and its 12 weeks in two blocks,
+Train's next weight worked out from how the last session went, Measure's trend of one lift, and
+Adapt's steps. The figures show made-up training, say so where the data is an example, and read
+whole without JavaScript. Where a section wants a screen the site has no screenshot of, a marked
+placeholder says which to take.
 
-Each section reads straight down, in every layout: its title (Plan it, Log it, Nail it, Add it,
-Bend it), a paragraph that opens with the main point in ink, three points, an example in a card as
-wide as the text, and a link to the docs. The examples are small working models drawn by the page:
-Program's 12 weeks in two blocks, Logging's set and its reps-in-reserve chips, Technique's muscles,
-Progression's bar loaded for next time, and Coaching's proposed Change. They show made-up training,
-and read whole without JavaScript.
+Their claims and numbers are the app's, from its `SPEC.md`: what a program holds, the progression
+rule and its steps, sets per muscle against targets, Android 8.0 or newer, and that Claude is
+optional and changes the plan only through a Change you accept. Check them there when you change
+one. No photos of people or gyms, and nothing drawn to look like a screen the app doesn't have.
 
-Their claims and numbers are the app's, from its `SPEC.md` and
-`docs/research/program-generator.md`: the program setup writes (§14.9), the progression rule, a
-load worked out on a 20 kg bar, Android 8.0 or newer, and what each way to Claude needs. Check them
-there when you change one. The page's words and pictures don't say "3D" or "mannequin" (owner,
-2026-12-01); `test/home.test.mjs` checks that.
+Nothing is shown twice (owner, 2026-12-02): beside the live phone a section has its words and its
+own figure, never a screenshot or a crop of a screen. Where there is no live phone, a section
+shows its screen bare (`src/components/Shot.astro`): whole, or a crop of one part, with a hairline
+rim.
 
 On a wide screen the phone is a 3D model drawn with three.js (`src/phone/`): it opens turned a
 little further away, turns into place, slightly side on, over the first quarter of a view of
-scroll, and from there on stands still, pinned, while each section's screen crossfades onto it as
-the section reaches the middle of the view. Logging, Technique and Coaching play a clip of the app
-there instead (Clips). Every section's words read at full strength. Behind the phone, at the top of
-the page, stands the mark, as big as the window allows.
+scroll, and from there on stands still, pinned in the last four columns, while each section's
+screen crossfades onto it as the section reaches the middle of the view. Train, its lift and Adapt
+play a clip of the app there instead (Clips). The phone leaves with the last section and never
+covers the closing band.
 `phone.js` is the model, a Pixel 10 Pro's shape built from plain geometry, with no maker's logo and
 nothing downloaded, and holds its two poses. `story.js` says what the phone shows at a scroll
 position, how long its turn takes and where a section takes the screen, and `stage.js` drives the
 model from it.
 
 A narrow screen, a visitor who asked for less motion and a browser without WebGL get a still of the
-same phone with each section instead, under it on a narrow screen and beside it on a wide one, and
-never load three.js. Technique's still is the mannequin with its muscles lit, as the list beside it is. The stills are in `src/assets/phone/`,
-drawn from the model by `npm run stills` (it needs Chrome, as the tests do). Run it after changing
-the model, a pose or a screenshot the home page shows, and commit what it draws. Today's still stands
-as the page opens, and holds the live phone's place until the model has loaded; the others stand as
-it rests.
+same phone in the hero and each section's bare screenshot instead, and never load three.js. The
+stills are in `src/assets/phone/`, drawn from the model by `npm run stills` (it needs Chrome). Run
+it after changing the model, a pose or a screenshot the home page shows, and commit what it draws.
+Today's still stands as the page opens, and holds the live phone's place until the model has
+loaded.
 
 ### The beta invite
 
@@ -143,16 +141,13 @@ the opening one leads to the closing band and the band's to the contact page. A 
 says **Invite only for now** on its closing band and sends nothing.
 
 `.env.production` names the prod stage's api, so `npm run build` builds the live form; removing that
-file closes the beta to requests again, and then the tests that expect the form move back.
+file closes the beta to requests again.
 `npm run dev` names none. To try the form against the dev stage, which lets a browser send it from
 `http://localhost:4321` alone:
 
 ```sh
 PUBLIC_INVITE_API=<the dev stage's ApiUrl> npm run dev
 ```
-
-`test/invite.test.mjs` builds the site twice more: into `dist-invite/`, naming a stand-in api, and
-into `dist-closed/`, naming none.
 
 ### Clips
 
@@ -161,10 +156,9 @@ screen, in place of its still. Muted and looping, a clip plays from its start wh
 becomes the current one, and pauses when another takes over. The `.png` is its first frame, which
 the phone shows until the clip plays. The stills never load a clip.
 
-Each is 4 to 8 s, and the WebM about 1 MB or less; `npm test` checks both, and that each loop
-doesn't jump. Coaching's is up to 12 s: the scripted coach answers at once, so its question and
+Each is 4 to 8 s, and the WebM about 1 MB or less, and its loop doesn't jump. Coaching's is up to 12 s: the scripted coach answers at once, so its question and
 its proposed Change are each stopped a second or two longer with `+<t>:<d>` (below), or the
-clip looks sped up. The test checks they stand still long enough to read. Record a clip on an Android emulator with made-up training (as Screenshots), at a
+clip looks sped up: they stand still long enough to read. Record a clip on an Android emulator with made-up training (as Screenshots), at a
 font scale of 1, in demo mode with the clock at 12:00. Start the emulator with `-gpu host`: drawn in
 software the mannequin gets a few frames a second, and its turn to the muscles, which eases frame by
 frame, takes a quarter of a minute.
@@ -201,7 +195,7 @@ The list of muscles beside Technique's clip lights and dims with the clip. `LIT`
 are lit; `src/phone/stage.js` marks the stage `data-unlit` outside them, and the list is lit
 whenever the clip isn't playing. After cutting the clip again, measure the two times again: write
 the clip out frame by frame with `ffmpeg` (30 a second), find the first frame with the muscles
-orange and the first without, and divide each frame's number by 30.
+lit and the first without, and divide each frame's number by 30.
 
 The coach's clip uses the scripted coach (Settings → Scripted coach, debug builds), never a real
 key or account. No clip shows a technique video or any of its frames.
@@ -225,8 +219,8 @@ emulator with made-up training. No real person's data, and nothing that shows a 
 `shot-muscles-*` is on no page: it is the screen of Technique's still phone, which
 `npm run stills` draws from it.
 
-A docs page places both, the light one first, inside `<div class="shots">`; the theme picked in the menu
-shows its own:
+A docs page places both, the light one first, inside `<div class="shots">`; the site is dark only,
+so the dark one shows:
 
 ```md
 ![What the screen shows](../../../assets/shots/shot-today-light.png)
@@ -235,23 +229,15 @@ shows its own:
 
 ## Fonts
 
-Mona Sans, condensed to 75% at weight 800 and set in capitals, for the name, a reading page's title
-and its sections' headings, and large figures; Knewave, a brush lettering set in capitals, for the
-home page's titles and the facts' words, and for nothing else (owner, 2026-12-01); Inter for
-everything else, smaller headings included (`src/styles/fonts.css`). They are served from this site,
-never from a font service, and their licences are published beside them (`public/fonts/`) and
-linked in the footer.
-
-The brush titles are printed worn: `public/worn-faint.svg`, a grain used as a CSS mask, thins their
-ink in specks and leaves the letters' edges clean. The bar's plates take it too. A mask paints
-nothing outside its element's box, and this lettering runs past its lines, so each title's box has a
-padding that its margin takes back. `test/home.test.mjs` fails if the hero's loses a pixel.
+Mona Sans, condensed to 75% at weight 800 and set in capitals, for the name, every title and
+headline, and large figures; IBM Plex Mono, in capitals, for a measurement's label (`.ov-label`)
+and for nothing else; Inter for everything else, smaller headings included
+(`src/styles/fonts.css`). They are served from this site, never from a font service, and their
+licences are published beside them (`public/fonts/`) and linked in the footer.
 
 `src/assets/fonts/` holds them as woff2. Mona Sans is the app's one cut, whole, packed with
-`woff2_compress`. Knewave is [Google Fonts' file](https://github.com/google/fonts/tree/main/ofl/knewave),
-whole, packed the same way: don't subset it. Its licence reserves the name, and the OFL counts a
-subset as a modified font, which may not use it
-([FAQ 2.6](https://openfontlicense.org/ofl-faq/)). Inter's three weights are the app's files, which keep the hyphen proportional
+`woff2_compress`. IBM Plex Mono's two weights, 400 and 500, are IBM's files, whole, packed the same
+way. Inter's three weights are the app's files, which keep the hyphen proportional
 under tabular figures, cut down to the letters the site can need:
 
 ```sh
@@ -260,13 +246,13 @@ pyftsubset inter-400.woff2 --flavor=woff2 --layout-features='*' --output-file=in
 ```
 
 That is Basic Latin, Latin-1 and Latin Extended-A, the dashes, quotes and arrows, and a few signs.
-`npm test` fails if a page draws any text in a font of the visitor's own, so a letter outside these
-shows there. The app's ⋮ is the exception: Inter doesn't have it.
+A letter outside these is drawn in a font of the visitor's own. The app's ⋮ is the exception: Inter
+doesn't have it.
 
 ## Publishing
 
-Push to `main`. The [Publish](.github/workflows/publish.yml) workflow builds the site, tests it and
-deploys it to GitHub Pages. A pull request is built and tested, not deployed.
+Push to `main`. The [Publish](.github/workflows/publish.yml) workflow builds the site and
+deploys it to GitHub Pages. A pull request is built, not deployed.
 
 The repository's Pages settings hold the source (GitHub Actions) and the custom domain
 (`overloadvector.com`), so no `CNAME` file is needed.

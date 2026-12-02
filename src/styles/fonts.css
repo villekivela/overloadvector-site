@@ -1,6 +1,6 @@
 /* The site's faces, served from this site so a visitor asks nobody else for them: Mona Sans,
    condensed to 75% at weight 800, for the name, the reading pages' headings and every large figure,
-   Knewave for the home page's brush titles, and Inter for the rest. */
+   IBM Plex Mono for a measurement's label, and Inter for the rest. */
 @font-face {
   font-family: "Inter";
   font-weight: 400;
@@ -31,17 +31,24 @@
   src: url("../assets/fonts/mona-sans-condensed-800.woff2") format("woff2");
 }
 
-/* The home page's titles, in capitals only. The whole font as its designer made it. */
+/* A measurement's label: a unit, an axis, a column head, what a figure shows. */
 @font-face {
-  font-family: "Knewave";
+  font-family: "IBM Plex Mono";
   font-weight: 400;
   font-display: swap;
-  src: url("../assets/fonts/knewave-400.woff2") format("woff2");
+  src: url("../assets/fonts/plex-mono-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-weight: 500;
+  font-display: swap;
+  src: url("../assets/fonts/plex-mono-500.woff2") format("woff2");
 }
 
 :root {
   --sl-font: "Inter";
   --ov-font-title: "Mona Sans", var(--sl-font-system);
-  --ov-font-brush: "Knewave", var(--ov-font-title);
+  --ov-font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
   font-variant-numeric: tabular-nums;
 }

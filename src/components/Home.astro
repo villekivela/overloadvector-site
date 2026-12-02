@@ -1,237 +1,153 @@
 ---
-// The home page: the pitch, then what the app does, section by section, beside one phone. On a wide
-// screen the phone is a live 3D model (src/phone/) that turns a little into place as the scroll
-// begins, then stands still, pinned, while its screen changes or plays a section's clip. A narrow
-// screen, a visitor who asked for less motion and a browser without WebGL get a still of the same
-// phone with each section, and never load three.js or a clip.
+// The home page (README, The home page): six sections on the training loop, Program, Train,
+// Measure, Progress, on one 12-column grid. On a wide screen a live 3D phone is pinned beside the
+// sections and shows each one's screen; elsewhere each section shows its screen bare. Every app
+// picture is one the site already has; where a section wants a screen the site lacks, a marked
+// placeholder says which to take.
 import { getImage, Image } from "astro:assets";
-import BigMark from "./BigMark.astro";
 import Invite from "./Invite.astro";
 import Mark from "./Mark.astro";
+import Shot from "./Shot.astro";
 
 const INSTALL = "/docs/getting-started/";
-// A build that names the app's api takes invite requests (README, The beta invite).
 const INVITE_API: string | undefined = import.meta.env.PUBLIC_INVITE_API;
 
-// Each thing the app does for the reader: a title of two words in the brush lettering, said as an
-// order; what the reader gets, which opens the section's text; the rest of that text; three
-// particulars; and a small working model of it (below, by `kicker`). `screens` are what the phone
-// shows as the section passes, each with its words in `alts`.
-const FEATURES = [
-  {
-    screens: ["new-program"],
-    kicker: "Program",
-    shout: "Plan it",
-    title: "Get a program built for your week and your gym",
-    text: "Pick your training days and your gym's equipment. The app writes a periodized program on the phone, ready to start the same day.",
-    points: [
-      "Blocks, weeks and days, with weekly set targets per muscle",
-      "An eased first week and a planned deload",
-      "Or import a program file of your own",
-    ],
-    more: { text: "How programs work", href: "/docs/programs/" },
-    alts: ["A new program for review, with its weekly sets per muscle shown on the body, front and back"],
-  },
-  {
-    screens: ["logging"],
-    kicker: "Logging",
-    shout: "Log it",
-    title: "Log every set in a few taps",
-    text: "Weight, reps, reps in reserve. The app fills in the weight it suggests, so a set done as planned takes its reps and one tap.",
-    points: [
-      "Warm-up sets and the plates for each side, worked out for you",
-      "A rest timer that buzzes when rest is over",
-      "Drop sets, myo-reps and other intensity techniques",
-    ],
-    more: { text: "How logging works", href: "/docs/logging/" },
-    alts: ["Logging a set: weight, reps and reps in reserve, with the rest timer running"],
-  },
-  {
-    screens: ["mannequin", "muscles"],
-    kicker: "Technique",
-    shout: "Nail it",
-    title: "See every rep from any angle",
-    text: "Turn the lift around and pause it mid-rep, shown on the machine your gym has. Watch it once before you load the bar.",
-    points: [
-      "Step through the rep, phase by phase",
-      "See which muscles each exercise works",
-      "Technique videos, a tap away",
-    ],
-    more: { text: "How exercises are shown", href: "/docs/logging/#moving-between-exercises" },
-    alts: [
-      "An exercise's details: a figure doing a barbell bench press, and the muscles it works",
-      "An exercise's details with the muscles layer on: a figure doing a barbell bench press, its working muscles lit up",
-    ],
-  },
-  {
-    screens: ["progress"],
-    kicker: "Progression",
-    shout: "Add it",
-    title: "Know what to lift next",
-    text: "Every exercise gets its next weight, worked out from the reps and reps in reserve you logged last time.",
-    points: [
-      "Only weights your gym can load",
-      "Every suggestion says why",
-      "Weekly sets per muscle, tracked against your targets",
-    ],
-    more: { text: "How progression works", href: "/docs/progression/" },
-    alts: ["The week's sets per muscle against their targets"],
-  },
-  {
-    screens: ["check-in"],
-    kicker: "Coaching",
-    shout: "Bend it",
-    title: "Replan when the week changes",
-    text: "Sore wrist, short evening, hotel gym? Tell Claude, and it drafts the change: an exercise swapped, a day cut short, a lighter week.",
-    points: [
-      "For pain, too little time and missing equipment",
-      "Nothing changes until you accept it",
-      "Ask in the Claude app with your Claude account, or in Overload Vector with an Anthropic API key",
-    ],
-    more: { text: "How coaching works", href: "/docs/coaching/" },
-    alts: ["The coach asking what's going on: pain, short on time, another gym and more"],
-  },
-];
-// What a visitor asks first, under the hero: the fact in a word or two of the brush lettering,
-// and the rest of it beneath (the FAQ and the privacy policy say each in full).
-// Each fact's icon is the path of a 24-unit drawing: Android's robot, a price tag, a shield.
-const FACTS = [
-  // The Android robot's head, as Google draws it, filled in; the footer credits it.
-  { word: "Android", rest: "8.0 or newer", icon: "M17.6,9.48l1.84-3.18c0.16-0.31,0.04-0.69-0.26-0.85c-0.29-0.15-0.65-0.06-0.83,0.22l-1.88,3.24c-2.86-1.21-6.08-1.21-8.94,0L5.65,5.67c-0.19-0.29-0.58-0.38-0.87-0.2C4.5,5.65,4.41,6.01,4.56,6.3L6.4,9.48C3.3,11.25,1.28,14.44,1,18h22C22.72,14.44,20.7,11.25,17.6,9.48z M7,15.25c-0.69,0-1.25-0.56-1.25-1.25c0-0.69,0.56-1.25,1.25-1.25S8.25,13.31,8.25,14C8.25,14.69,7.69,15.25,7,15.25z M17,15.25c-0.69,0-1.25-0.56-1.25-1.25c0-0.69,0.56-1.25,1.25-1.25s1.25,0.56,1.25,1.25C18.25,14.69,17.69,15.25,17,15.25z", solid: true },
-  { word: "Free", rest: "in the beta, with everything included", icon: "M3.5 3.5h8l9 9-8 8-9-9v-8ZM8 8h.01" },
-  { word: "No ads", rest: "and no trackers", icon: "M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6l8-3ZM8.5 12l2.5 2.5 4.5-5" },
-];
-const TODAY = {
-  screen: "today",
-  alt: "Today in Overload Vector: the week's calendar and the next day to train, with the muscles it works",
-};
+const clips = import.meta.glob<string>("../assets/clips/clip-mannequin-*.{webm,mp4,png}", { eager: true, query: "?url", import: "default" });
+const clip = (name: string) => Object.entries(clips).find(([path]) => path.endsWith(`/${name}`))![1];
 
+// The phone (owner, 2026-12-02: the phone stays on the site). On a wide screen it is the live 3D
+// model of src/phone/, pinned beside the sections while each puts its screen on it or plays its
+// clip; a narrow screen, a visitor who asked for less motion and a browser without WebGL get the
+// still of it in the hero and the bare screenshots with each section.
+const TODAY_ALT = "Today in Overload Vector: the week's calendar and the next day to train, with the muscles it works";
+const PHONE = [
+  { screen: "today", alt: TODAY_ALT },
+  { screen: "new-program", alt: "A new program for review, with its weekly sets per muscle shown on the body, front and back" },
+  { screen: "logging", alt: "Logging a set: weight, reps and reps in reserve, with the rest timer running" },
+  { screen: "mannequin", alt: "An exercise's details: a figure doing a barbell bench press, and the muscles it works" },
+  { screen: "progress", alt: "The week's sets per muscle against their targets" },
+  { screen: "check-in", alt: "The coach asking what's going on: pain, short on time, another gym and more" },
+];
 const files = (pattern: Record<string, { default: ImageMetadata }>) => (name: string) => {
   const found = Object.entries(pattern).find(([path]) => path.endsWith(`/${name}.png`));
   if (!found) throw new Error(`no image ${name}.png`);
   return found[1].default;
 };
 const still = files(import.meta.glob("../assets/phone/phone-*.png", { eager: true }));
-const shot = files(import.meta.glob("../assets/shots/shot-*.png", { eager: true }));
-// A screen with a clip (src/assets/clips/, made by npm run clips) plays it on the live phone, and
-// shows the clip's first frame until it plays.
+const shotFile = files(import.meta.glob("../assets/shots/shot-*.png", { eager: true }));
 const poster = files(import.meta.glob("../assets/clips/clip-*.png", { eager: true }));
 const videos = import.meta.glob<string>("../assets/clips/clip-*.{webm,mp4}", { eager: true, query: "?url", import: "default" });
 const video = (name: string) => Object.entries(videos).find(([path]) => path.endsWith(`/${name}`))?.[1];
-
-type Clip = { webm: string; mp4: string };
-// What the live phone puts on its screen: each screenshot's address, per theme, and a clip's.
-type Span = [from: number, to: number];
-const screens: Record<string, { light: string; dark: string; alt: string; clip?: { light: Clip; dark: Clip }; lit?: { light: Span; dark: Span } }> = {};
-// Technique's clip turns the muscles layer on and off: the seconds of each theme's clip between
-// which its muscles are lit. The list beside the phone lights and dims with it. Measure these
-// again whenever the clip is cut again (README, "Clips").
-const LIT: Record<string, { light: Span; dark: Span }> = { mannequin: { dark: [1.5, 5.53], light: [1.5, 5.53] } };
-// A section whose screen has a clip puts only that on the live phone: the clip shows the rest
-// (Technique's plays the mannequin with its muscles on, and off). The pictures keep them all.
 const played = (screen: string) => Boolean(video(`clip-${screen}-light.webm`));
-const live = (screens: string[]) => {
-  const clipped = screens.find(played);
-  return clipped ? [clipped] : screens;
-};
-const shown = [TODAY, ...FEATURES.flatMap(({ screens, alts }) => live(screens).map((screen, at) => ({ screen, alt: alts[at] })))];
-for (const { screen, alt } of shown) {
-  const picture = (theme: string) => (played(screen) ? poster(`clip-${screen}-${theme}`) : shot(`shot-${screen}-${theme}`));
-  const [light, dark] = await Promise.all(
-    ["light", "dark"].map((theme) => getImage({ src: picture(theme), format: "webp", quality: 90 })),
-  );
+type Span = [number, number];
+type Clip = { webm: string; mp4: string };
+// The seconds of the mannequin's clip between which its muscles are lit (Home.astro, LIT).
+const LIT: Record<string, { light: Span; dark: Span }> = { mannequin: { dark: [1.5, 5.53], light: [1.5, 5.53] } };
+const screens: Record<string, { light: string; dark: string; alt: string; clip?: { light: Clip; dark: Clip }; lit?: { light: Span; dark: Span } }> = {};
+for (const { screen, alt } of PHONE) {
+  const picture = (theme: string) => (played(screen) ? poster(`clip-${screen}-${theme}`) : shotFile(`shot-${screen}-${theme}`));
+  const [light, dark] = await Promise.all(["light", "dark"].map((theme) => getImage({ src: picture(theme), format: "webp", quality: 90 })));
   screens[screen] = { light: light.src, dark: dark.src, alt };
   if (!played(screen)) continue;
-  const clip = (theme: string) => {
-    const [webm, mp4] = ["webm", "mp4"].map((kind) => video(`clip-${screen}-${theme}.${kind}`));
-    if (!webm || !mp4) throw new Error(`clip-${screen}-${theme} needs a .webm and an .mp4`);
-    return { webm, mp4 };
-  };
-  screens[screen].clip = { light: clip("light"), dark: clip("dark") };
+  const clipOf = (theme: string) => ({ webm: video(`clip-${screen}-${theme}.webm`)!, mp4: video(`clip-${screen}-${theme}.mp4`)! });
+  screens[screen].clip = { light: clipOf("light"), dark: clipOf("dark") };
   if (LIT[screen]) screens[screen].lit = LIT[screen];
 }
 
-// Program: the program setup writes with the default training style (the app's ProgramFile and
-// docs/research/program-generator.md §14.9): 12 weeks in two blocks, a column a week and a row a
-// training day. Week 1 is eased and week 7, which opens Intensify, is the deload. Four weeks are
-// done, and in week 5 the first day is done and the second is next.
+// The loop the page is told along, and the section each step opens.
+const LOOP = [
+  { word: "Program", href: "#program", text: "A periodized plan for your days, your time and your gym." },
+  { word: "Train", href: "#train", text: "Each set logged: weight, reps and reps in reserve." },
+  { word: "Measure", href: "#measure", text: "Weekly sets per muscle, and an estimate for every lift." },
+  { word: "Progress", href: "#train-next", text: "The next weight follows from the last session." },
+];
+const FACTS = ["Android 8.0 or newer", "Free in the beta", "No ads, no trackers"];
+
+// 02: what a program is made of (docs/programs, docs/getting-started's Setup).
+const PROGRAM = [
+  ["Periodization", "Blocks of weeks, each with its own rep ranges and effort. The first week is eased, and a deload is planned."],
+  ["Weekly volume", "A set target a week for every muscle, raised for the one or two you pick as focus."],
+  ["Frequency", "The weekdays you train, up to six, and 45 to 90 minutes a session."],
+  ["Equipment", "Only exercises your gym can do. With several gyms, each day fits the gym it is trained in."],
+];
+// The default program: 12 weeks in two blocks, three days a week; week 1 eased, week 7 the deload.
 const WEEKS = Array.from({ length: 12 }, (_, week) => week + 1);
 const DAYS = ["A", "B", "C"];
 const NOW = { week: 5, day: 1 };
-const BLOCKS = [
-  { name: "Build", weeks: 6 },
-  { name: "Intensify", weeks: 6 },
-];
 const DELOAD = 7;
-// The block a week is in, counted from 1: each is drawn a shade harder than the one before.
-const blockOf = (week: number) => {
-  let end = 0;
-  return BLOCKS.findIndex((block) => week <= (end += block.weeks)) + 1;
-};
 const dayState = (week: number, day: number) =>
   week < NOW.week || (week === NOW.week && day < NOW.day) ? "done" : week === NOW.week && day === NOW.day ? "now" : undefined;
 
-// Logging: how hard a set was, in the app's reps-in-reserve colours.
-const RIR = [
-  { label: "0", tone: "r0", say: "0 in reserve. That was the last rep possible." },
-  { label: "1", tone: "r1", say: "1 in reserve. One more rep was possible." },
-  { label: "2", tone: "r1", say: "2 in reserve. Two more reps were possible.", pressed: true },
-  { label: "3", tone: "r3", say: "3 in reserve. Three more reps were possible." },
-  { label: "4+", tone: "r3", say: "4 or more in reserve. An easy set." },
-];
-
-// Technique: the muscles a barbell bench press works, as the app's exercise details name them:
-// the main ones, then the "also" ones, which the list lights paler.
-const MUSCLES = [
-  ["Chest", 1],
-  ["Front delts", 1],
-  ["Triceps", 1],
-  ["Forearms", 0.5],
-  ["Side delts", 0.5],
-] as const;
-// How far a muscle's dot runs from the orange towards white, as the app fades a lit muscle by its
-// share (its MuscleColours.pale and three steps): none for a main muscle, more for a helping one.
-const pale = (share: number) => 0.45 * (1 - (share >= 0.75 ? 1 : share >= 0.4 ? 0.55 : 0.2));
-
-// Progression: how the last session went against 6 to 8 reps with 2 in reserve, and the weight
-// that follows from it (SPEC, Progression: every set at the top of the range with the reserve
-// moves up a step, a miss of two or more reps moves down one). The app counts reps and reps in
-// reserve together, so each answer names both.
-const OUTCOMES = [
-  { text: "Every set: 8, with 2 in reserve", kg: 62.5, why: "Up one step." },
-  { text: "6 or 7, with 2 in reserve", kg: 60, why: "The same weight, and one more rep." },
-  { text: "4 or fewer, with 2 in reserve", kg: 57.5, why: "One step down, about 5% lighter." },
-];
-// The weight the last session was done at, the bar's own weight, and the plates the gym has,
-// heaviest first. A weight is the bar plus a pair of each plate on it, one a side.
+// 03: last session's sets against 6 to 8 reps with 2 in reserve, and the weight that follows
+// (SPEC, Automatic progressive overload).
 const LAST = 60;
-const BAR = 20;
-const PLATES = [20, 10, 5, 2.5, 1.25];
-function side(kg: number) {
-  const plates: number[] = [];
-  let left = (kg - BAR) / 2;
-  for (const plate of PLATES) {
-    while (left >= plate - 1e-9) {
-      plates.push(plate);
-      left -= plate;
+const OUTCOMES = [
+  { text: "Every set: 8 reps, 2 in reserve", kg: 62.5, why: "Top of the range on every set. Up one step." },
+  { text: "6 or 7 reps, 2 in reserve", kg: 60, why: "In the range, short of its top. The same weight, one more rep." },
+  { text: "4 or fewer reps, 2 in reserve", kg: 57.5, why: "Two or more reps short. One step down, about 5% lighter." },
+];
+const MUSCLES = [
+  ["Chest", true],
+  ["Front delts", true],
+  ["Triceps", true],
+  ["Forearms", false],
+  ["Side delts", false],
+] as const;
+
+// 04: a lift's estimate after each session. Example figures, drawn as the app draws every line:
+// one smooth curve through each point that never overshoots one (monotone, Fritsch-Carlson).
+const TREND = [71, 72, 72, 74, 73.5, 75, 76.5, 78];
+const CHART = { w: 640, h: 300, left: 44, right: 64, top: 28, bottom: 34, min: 68, max: 80 };
+const px = (at: number) => CHART.left + (at * (CHART.w - CHART.left - CHART.right)) / (TREND.length - 1);
+const py = (kg: number) => CHART.top + ((CHART.max - kg) * (CHART.h - CHART.top - CHART.bottom)) / (CHART.max - CHART.min);
+function curve(ys: number[]) {
+  const n = ys.length;
+  const xs = ys.map((_, at) => px(at));
+  const pts = ys.map(py);
+  const d = pts.slice(1).map((y, i) => (y - pts[i]) / (xs[i + 1] - xs[i]));
+  const m = pts.map((_, i) => (i === 0 ? d[0] : i === n - 1 ? d[n - 2] : d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2));
+  for (let i = 0; i < n - 1; i++) {
+    if (d[i] === 0) {
+      m[i] = m[i + 1] = 0;
+      continue;
+    }
+    const a = m[i] / d[i], b = m[i + 1] / d[i], s = a * a + b * b;
+    if (s > 9) {
+      const t = 3 / Math.sqrt(s);
+      m[i] = t * a * d[i];
+      m[i + 1] = t * b * d[i];
     }
   }
-  return plates;
+  let path = `M${xs[0]},${pts[0]}`;
+  for (let i = 0; i < n - 1; i++) {
+    const h = (xs[i + 1] - xs[i]) / 3;
+    path += ` C${xs[i] + h},${pts[i] + m[i] * h} ${xs[i + 1] - h},${pts[i + 1] - m[i + 1] * h} ${xs[i + 1]},${pts[i + 1]}`;
+  }
+  return path;
 }
-// The load in words, as the app names it: the bar, then the plates on each side.
-const inWords = (kg: number) => `A ${BAR} kg bar with ${side(kg).join(" + ")} kg on each side`;
-// A side's plates for a weight, heaviest first, each with whether it wasn't on the bar last time.
-function loaded(kg: number): [number, boolean][] {
-  const before = side(LAST);
-  return side(kg).map((size) => {
-    const at = before.indexOf(size);
-    if (at >= 0) before.splice(at, 1);
-    return [size, at < 0];
-  });
-}
+const MEASURE = [
+  ["Sets per muscle", "The week's sets against each muscle's target, on the body and in rows."],
+  ["Estimate", "One strength estimate per lift, from reps and reps in reserve, after every session."],
+  ["Moving", "The lifts whose estimate moved most in the last four weeks, up or down."],
+  ["Sessions", "Every past session, set by set."],
+];
+
+// 05: what a check-in starts from (docs/coaching).
+const ADAPT = [
+  ["Something hurts", "Work around it this week."],
+  ["Short on time", "Fit today in the time you have."],
+  ["Different gym or none", "Swap what this gym hasn't got."],
+  ["Tired or slept badly", "Ease today or this week."],
+];
+// 06: what happens after asking (docs/getting-started, the invite pop-up).
+const STEPS = [
+  "Send the Gmail address you use on Google Play.",
+  "The invitation link comes by email. Open it on the phone and accept.",
+  "Install Overload Vector from the Play Store. Google Play keeps it up to date.",
+];
 ---
 
-{/* Before the first paint, so the page never jumps from one layout to the other. */}
+{/* Before the first paint, so the page never jumps from one layout to the other (Home.astro). */}
 <script is:inline>
   (() => {
     const wide = matchMedia("(min-width: 60rem) and (prefers-reduced-motion: no-preference)");
@@ -243,8 +159,6 @@ function loaded(kg: number): [number, boolean][] {
       }
     };
     let able;
-    // Sets the page to "live", the 3D phone, or "still", the pictures of it, and says whether it
-    // is live. `broken` is passed when the 3D phone failed: the page then keeps to the stills.
     window.setHomePhone = (broken) => {
       if (broken) able = false;
       else if (wide.matches) able ??= draws();
@@ -257,166 +171,303 @@ function loaded(kg: number): [number, boolean][] {
   })();
 </script>
 
-<div class="home">
-  <div class="home-top grid">
-    {/* Behind the live phone, and behind the opening still where the stills stand beside the text. */}
-    <BigMark />
-    <div class="home-copy">
-      <section class="hero">
-        <h1 id="_top" data-page-title class="brush"><span>Lift</span> <span>heavier</span> <span class="small">every week</span></h1>
-        <p class="lead">
-          <b>Strength training for Android.</b> Run a periodized program, log every set and get the next weight from
-          your last session. Can't train as planned? Claude can propose what to change.
-        </p>
-        <div class="actions">
-          {/* Without the pop-up, or without its script, it leads to the band the page ends with. */}
-          <a class="ov-go" href="#start" data-invite={INVITE_API ? true : undefined}>Get the beta</a>
-          <a class="ov-alt" href={INSTALL}>Read the docs</a>
-        </div>
-        <div class="phone-still">
-          {/* Behind the opening still on a narrow screen. */}
-          <BigMark />
-          <Image src={still("phone-today-light")} alt={TODAY.alt} width={360} densities={[1, 2]} loading="lazy" />
-          <Image src={still("phone-today-dark")} alt={TODAY.alt} width={360} densities={[1, 2]} loading="lazy" />
-        </div>
-      </section>
-      <ul class="facts">
-        {FACTS.map(({ word, rest, icon, solid }) => (
-          <li>
-            <svg class:list={{ solid }} viewBox="0 0 24 24" aria-hidden="true"><path d={icon} /></svg>
-            <b class="brush">{word}</b>
-            <span>{rest}</span>
-          </li>
-        ))}
+<div class="p-home home">
+  <div class="p-pinned">
+  <div class="home-stage" data-screens={JSON.stringify(screens)}>
+    <Image class="stage-opening" src={still("phone-today-light")} alt="" width={360} densities={[1, 2]} loading="lazy" />
+    <Image class="stage-opening" src={still("phone-today-dark")} alt="" width={360} densities={[1, 2]} loading="lazy" />
+    <canvas role="img" aria-label={TODAY_ALT}></canvas>
+  </div>
+  {/* ---------- 01 Hero ---------- */}
+  <section class="p-hero p-grid">
+    <div class="p-hero-copy">
+      <h1 id="_top" data-page-title class="p-mona">Strength,<br />engineered.</h1>
+      <p class="p-lead">
+        <b>A training system built around progressive overload.</b> Plan your training. Log every set. Understand your
+        progress. Know what to lift next.
+      </p>
+      <div class="p-actions">
+        <a class="ov-go" href="#start" data-invite={INVITE_API ? true : undefined}>Get the beta</a>
+        <a class="ov-alt" href="#system">Explore the system</a>
+      </div>
+      <ul class="p-facts ov-label">
+        {FACTS.map((fact) => <li>{fact}</li>)}
       </ul>
-      {FEATURES.map(({ screens, kicker, shout, title, text, points, more, alts }) => (
-        <section class="home-feature" id={kicker.toLowerCase()} data-screen={live(screens).join(" ")}>
-          <h2 class="brush">{shout}</h2>
-          <p class="lead"><b>{title}.</b> {text}</p>
-          <ul class="points">
-            {points.map((point) => <li>{point}</li>)}
-          </ul>
-          <div class="inst">
-            {kicker === "Program" && (
-              <Fragment>
-                <div class="block" role="img" aria-label="A 12-week program of three training days a week in two blocks: Build, weeks 1 to 6, and Intensify, weeks 7 to 12. Week 7 is a deload. Four weeks are done and week 5's second day is next">
-                  <span></span>
-                  {BLOCKS.map(({ name, weeks }) => <b class="phase" style={`grid-column: span ${weeks}`}>{name}</b>)}
-                  <span></span>
-                  {WEEKS.map((week) => <span>{week}</span>)}
-                  {DAYS.map((day, row) => (
-                    <Fragment>
-                      <span class="day">Day {day}</span>
-                      {WEEKS.map((week) => (
-                        <i class:list={[dayState(week, row), { deload: week === DELOAD }]} data-block={blockOf(week)}></i>
-                      ))}
-                    </Fragment>
-                  ))}
-                </div>
-                <p class="note"><b>Full Body, 3 days.</b> 12 weeks, 60 minutes a day. Week 1 is eased, and week 7 is a deload at half the sets.</p>
-              </Fragment>
-            )}
-            {kicker === "Logging" && (
-              <Fragment>
-                <div class="set">
-                  <span class="fig">50<small>kg</small></span>
-                  <span class="x">×</span>
-                  <span class="fig">8<small>reps</small></span>
-                </div>
-                <div class="rir" role="group" aria-label="Reps in reserve">
-                  {RIR.map(({ label, tone, say, pressed }) => (
-                    <button type="button" class={tone} aria-pressed={pressed ? "true" : "false"} data-say={say}>{label}</button>
-                  ))}
-                  <span class="note" id="rir-say" aria-live="polite">{RIR.find(({ pressed }) => pressed)?.say}</span>
-                </div>
-              </Fragment>
-            )}
-            {kicker === "Technique" && (
-              <Fragment>
-                <ul class="muscles" aria-label="The muscles a barbell bench press works">
-                  {MUSCLES.map(([muscle, share]) => <li class={share === 1 ? "main" : undefined} style={`--pale:${pale(share)}`}>{muscle}</li>)}
-                </ul>
-              </Fragment>
-            )}
-            {kicker === "Progression" && (
-              <Fragment>
-                <p class="ask">Last time: {LAST} kg, aiming for 6 to 8 reps with 2 in reserve. How did it go?</p>
-                <div class="outcomes" role="group" aria-label="How the last session went">
-                  {OUTCOMES.map(({ text, kg, why }, at) => (
-                    <button type="button" data-kg={kg} data-why={why} data-load-words={inWords(kg)} data-load={JSON.stringify(loaded(kg))} data-up={kg > LAST ? "" : undefined} aria-pressed={at === 0 ? "true" : "false"}>{text}</button>
-                  ))}
-                </div>
-                <div aria-live="polite">
-                  <div class="bar" class:list={{ up: OUTCOMES[0].kg > LAST }}>
-                    <span class="plates left" aria-hidden="true">
-                      {loaded(OUTCOMES[0].kg).reverse().map(([size, fresh]) => <i data-kg={size} class:list={{ fresh }}></i>)}
-                    </span>
-                    <span class="shaft"></span>
-                    <div class="fig"><span id="next-kg">{OUTCOMES[0].kg}</span><small>kg</small></div>
-                    <span class="shaft"></span>
-                    <span class="plates right" aria-hidden="true">
-                      {loaded(OUTCOMES[0].kg).map(([size, fresh]) => <i data-kg={size} class:list={{ fresh }}></i>)}
-                    </span>
-                  </div>
-                  <p class="why">
-                    <span id="next-why">{OUTCOMES[0].why}</span>{" "}
-                    <span class="aside"><span id="next-load">{inWords(OUTCOMES[0].kg)}</span>, from your gym's plates.</span>
-                  </p>
-                </div>
-              </Fragment>
-            )}
-            {kicker === "Coaching" && (
-              <div class="change">
-                <p class="said"><b>Short on time.</b> 50 minutes today.</p>
-                <h3>Today only: the day ends one exercise early.</h3>
-                <dl>
-                  <dt>Left out</dt>
-                  <dd>Cable lateral raise, 3 sets</dd>
-                  <dt>The day</dt>
-                  <dd><s>About 60 minutes</s> About 50 minutes</dd>
-                </dl>
-                <p class="verdict"><span>Ask for changes</span><span>Accept</span></p>
-              </div>
-            )}
-          </div>
-          <a class="more" href={more.href}>{more.text}</a>
-          <div class="phone-still">
-            {/* Technique's is its second screen, the mannequin with its muscles lit, as the list is. */}
-            <Image src={still(`phone-${screens.at(-1)}-light`)} alt={alts.at(-1)!} width={360} densities={[1, 2]} loading="lazy" />
-            <Image src={still(`phone-${screens.at(-1)}-dark`)} alt={alts.at(-1)!} width={360} densities={[1, 2]} loading="lazy" />
-          </div>
-        </section>
+    </div>
+    <div class="p-hero-visual">
+      <Image src={still("phone-today-light")} alt={TODAY_ALT} width={360} densities={[1, 2]} />
+      <Image src={still("phone-today-dark")} alt={TODAY_ALT} width={360} densities={[1, 2]} />
+    </div>
+  </section>
+
+  {/* ---------- The loop ---------- */}
+  <section class="p-loop p-grid" id="system" aria-label="How the system works">
+    <ol>
+      {LOOP.map(({ word, href, text }, at) => (
+        <li>
+          <a href={href}>
+            <b>{word}</b>
+            <span class="p-loop-text">{text}</span>
+          </a>
+        </li>
       ))}
+    </ol>
+    <p class="ov-label p-loop-back">Then the plan is trained again, a step heavier.</p>
+  </section>
+
+  {/* ---------- 02 Program ---------- */}
+  <section class="p-sec p-program p-grid" id="program" data-screen="new-program">
+    <div class="p-text">
+      <h2>Build a training plan that makes sense.</h2>
+      <p class="p-lead">
+        <b>Pick your training days and what your gym has.</b> The app writes a periodized program on the phone, ready to
+        start the same day. Or import a program file of your own.
+      </p>
+      <dl class="p-rows">
+        {PROGRAM.map(([key, value]) => (
+          <Fragment>
+            <dt class="ov-label">{key}</dt>
+            <dd>{value}</dd>
+          </Fragment>
+        ))}
+      </dl>
+      <a class="p-more" href="/docs/programs/">How programs work</a>
     </div>
-    <div class="home-stage" data-screens={JSON.stringify(screens)}>
-      <Image class="stage-opening" src={still("phone-today-light")} alt="" width={360} densities={[1, 2]} loading="lazy" />
-      <Image class="stage-opening" src={still("phone-today-dark")} alt="" width={360} densities={[1, 2]} loading="lazy" />
-      <canvas role="img" aria-label={TODAY.alt}></canvas>
+    <div class="p-pair">
+      <Shot name="new-program" alt="A new program for review, with its weekly sets per muscle shown on the body, front and back">
+        <i class="p-pin" style="--x:92%;--y:17.5%">1</i>
+        <i class="p-pin" style="--x:92%;--y:55%">2</i>
+        <i class="p-pin" style="--x:92%;--y:80%">3</i>
+      </Shot>
+      <Shot name="program" alt="The program's Build block: its six weeks, the three days, and Day C's exercises with their sets" />
+      <ol class="p-anno">
+        <li>12 weeks, 3 days a week</li>
+        <li>Sets per muscle, on the body</li>
+        <li>Chest is a focus: 14 sets a week</li>
+      </ol>
     </div>
+    <figure class="p-fig p-block-fig">
+      <figcaption class="ov-label">Full Body, 3 days. 12 weeks in two blocks</figcaption>
+      <div class="p-block" role="img" aria-label="A 12-week program of three training days a week in two blocks: Build, weeks 1 to 6, and Intensify, weeks 7 to 12. Week 7 is a deload. Four weeks are done and week 5's second day is next">
+        <span></span>
+        <b class="ov-label" style="grid-column: span 6">Build</b>
+        <b class="ov-label" style="grid-column: span 6">Intensify</b>
+        {DAYS.map((day, row) => (
+          <Fragment>
+            <span class="ov-label">Day {day}</span>
+            {WEEKS.map((week) => <i class:list={[dayState(week, row), { deload: week === DELOAD, late: week > 6 }]}></i>)}
+          </Fragment>
+        ))}
+        <span></span>
+        {WEEKS.map((week) => <span class="ov-label wk">{String(week).padStart(2, "0")}</span>)}
+      </div>
+      <p class="p-fig-note">
+        <span><i class="key done"></i>Done</span>
+        <span><i class="key now"></i>Next: week 5, Day B</span>
+        <span><i class="key deload"></i>Week 7: a deload at half the sets</span>
+      </p>
+    </figure>
+  </section>
+
+  {/* ---------- 03 Track ---------- */}
+  <section class="p-sec p-train p-grid" id="train" data-screen="logging">
+    <div class="p-text">
+      <h2>Every set moves you forward.</h2>
+      <p class="p-lead">
+        <b>Know what to lift next.</b> Your next working weight is worked out from your last session, the target reps and
+        reps in reserve. No guesswork between sessions.
+      </p>
+      <ol class="p-anno p-anno-wide">
+        <li>Set 1: 50 kg for 10 reps, 2 in reserve</li>
+        <li>That was above the 6 to 8 range, and the app says so</li>
+        <li>Set 2 is filled in a step heavier: 55 kg</li>
+      </ol>
+      <a class="p-more" href="/docs/logging/">How logging works</a>
+    </div>
+    <div class="p-close">
+      <Shot name="verdict" alt="A session's set table: set 1 done at 50 kg for 10 reps, a note that it was above the range, and set 2 filled in at 55 kg" width={640} crop={{ ratio: "1 / 1", at: 0 }}>
+        <i class="p-pin" style="--x:2.5%;--y:60%">1</i>
+        <i class="p-pin" style="--x:72%;--y:41%">2</i>
+        <i class="p-pin" style="--x:2.5%;--y:75%">3</i>
+      </Shot>
+    </div>
+    <div class="p-pad">
+      <Shot name="logging" alt="The set pad: the plates for each side, reps in reserve from 0 to 4+, and the number keys" width={420} crop={{ ratio: "10 / 9", at: 100 }} />
+      <p class="p-cap"><span class="ov-label">The set pad</span> The plates for each side, reps in reserve, and keys big enough for a chalked thumb.</p>
+    </div>
+
+    <figure class="p-fig p-next" id="train-next">
+      <figcaption class="ov-label">From the last session to the next weight</figcaption>
+      <div class="p-next-in">
+        <div>
+          <p class="p-ask"><span class="ov-label">Last session</span> {LAST} kg, aiming for 6 to 8 reps with 2 in reserve. How did it go?</p>
+          <div class="p-outcomes" role="group" aria-label="How the last session went">
+            {OUTCOMES.map(({ text, kg, why }, at) => (
+              <button type="button" data-kg={kg} data-why={why} data-up={kg > LAST ? "" : undefined} aria-pressed={at === 0 ? "true" : "false"}><i></i>{text}</button>
+            ))}
+          </div>
+        </div>
+        <div class="p-readout" aria-live="polite">
+          <span class="ov-label">Next session</span>
+          <p class="p-figure"><span id="p-next-kg">{OUTCOMES[0].kg}</span><small>kg</small></p>
+          <p id="p-next-why">{OUTCOMES[0].why}</p>
+          <p class="p-aside">Only weights your gym can load, and every suggestion says why.</p>
+        </div>
+      </div>
+    </figure>
+
+    <div class="p-move" data-screen="mannequin">
+      <div class="p-move-clip">
+        <video class="dark" muted loop playsinline preload="none" poster={clip("clip-mannequin-dark.png")} aria-label="A figure doing a barbell bench press, turned around, its working muscles lit">
+          <source src={clip("clip-mannequin-dark.webm")} type="video/webm" />
+          <source src={clip("clip-mannequin-dark.mp4")} type="video/mp4" />
+        </video>
+        <video class="light" muted loop playsinline preload="none" poster={clip("clip-mannequin-light.png")} aria-label="A figure doing a barbell bench press, turned around, its working muscles lit">
+          <source src={clip("clip-mannequin-light.webm")} type="video/webm" />
+          <source src={clip("clip-mannequin-light.mp4")} type="video/mp4" />
+        </video>
+      </div>
+      <div class="p-move-text">
+        <p class="ov-label">Every exercise, in 3D</p>
+        <h3>See the lift before you load it.</h3>
+        <p>Turn the lift around and pause it mid-rep, shown on the machine your gym has. Step through the rep, phase by phase.</p>
+        <ul class="p-muscles" aria-label="The muscles a barbell bench press works">
+          {MUSCLES.map(([muscle, main]) => <li class:list={{ main }}>{muscle}</li>)}
+        </ul>
+        <a class="p-more" href="/docs/logging/#moving-between-exercises">How exercises are shown</a>
+      </div>
+      <Shot name="muscles" alt="An exercise's details with the muscles layer on: a figure doing a barbell bench press, its working muscles lit up" width={300} class="p-move-shot" />
+    </div>
+  </section>
+
+  {/* ---------- 04 Understand ---------- */}
+  <section class="p-sec p-measure p-grid" id="measure" data-screen="progress">
+    <div class="p-shot-col">
+      <Shot name="progress" alt="Progress: the week's sets per muscle against their targets, on the body and in rows">
+        <i class="p-pin" style="--x:92%;--y:21.5%">1</i>
+        <i class="p-pin" style="--x:8%;--y:42%">2</i>
+        <i class="p-pin" style="--x:92%;--y:69%">3</i>
+      </Shot>
+      <ol class="p-anno">
+        <li>Muscles on target this week</li>
+        <li>The week's sets, on the body</li>
+        <li>Each muscle against its target</li>
+      </ol>
+    </div>
+    <div class="p-text">
+      <h2>Understand your progress.</h2>
+      <p class="p-lead">
+        <b>See what the training adds up to.</b> Whether each muscle got its sets this week, and whether each lift is
+        getting stronger.
+      </p>
+      <figure class="p-fig p-chart">
+        <figcaption class="ov-label">Estimate after each session, barbell bench press. Example figures</figcaption>
+        <svg viewBox={`0 0 ${CHART.w} ${CHART.h}`} role="img" aria-label="A lift's estimate over eight sessions, from 71 to 78 kg">
+          {[70, 75, 80].map((kg) => (
+            <g>
+              <line class="grid" x1={CHART.left} x2={CHART.w - CHART.right} y1={py(kg)} y2={py(kg)} />
+              <text class="tick" x={CHART.left - 10} y={py(kg) + 4} text-anchor="end">{kg}</text>
+            </g>
+          ))}
+          {TREND.map((_, at) => <line class="grid" x1={px(at)} x2={px(at)} y1={CHART.h - CHART.bottom} y2={CHART.h - CHART.bottom + 5} />)}
+          <text class="tick" x={px(0)} y={CHART.h - 8}>Session 1</text>
+          <text class="tick" x={px(TREND.length - 1)} y={CHART.h - 8} text-anchor="end">8</text>
+          <text class="tick" x={CHART.left - 10} y={14} text-anchor="end">kg</text>
+          <path class="line" d={curve(TREND)} />
+          {TREND.slice(0, -1).map((kg, at) => <circle class="dot" cx={px(at)} cy={py(kg)} r="3" />)}
+          <circle class="last" cx={px(TREND.length - 1)} cy={py(TREND.at(-1)!)} r="6" />
+          <text class="value" x={px(TREND.length - 1) + 12} y={py(TREND.at(-1)!) + 5}>{TREND.at(-1)} kg</text>
+        </svg>
+      </figure>
+      <dl class="p-rows">
+        {MEASURE.map(([key, value]) => (
+          <Fragment>
+            <dt class="ov-label">{key}</dt>
+            <dd>{value}</dd>
+          </Fragment>
+        ))}
+      </dl>
+      <a class="p-more" href="/docs/progression/">How progression works</a>
+    </div>
+    <div class="p-todo">
+      <p class="ov-label">Screen to take</p>
+      <p>A lift's trend: Progress, then a lift. The estimate's chart with a session read on it.</p>
+    </div>
+  </section>
+
+  {/* ---------- 05 Adapt ---------- */}
+  <section class="p-sec p-adapt p-grid" id="adapt" data-screen="check-in">
+    <div class="p-head">
+      <h2>Training doesn't always go to plan.</h2>
+      <p class="p-lead">
+        <b>Sore wrist, short evening, hotel gym?</b> Say what's going on, and Claude drafts the change: an exercise swapped,
+        a day cut short, a lighter week. The plan keeps its direction.
+      </p>
+    </div>
+    <div class="p-step">
+      <p class="ov-label">Say what's going on</p>
+      <dl class="p-rows">
+        {ADAPT.map(([key, value]) => (
+          <Fragment>
+            <dt>{key}</dt>
+            <dd>{value}</dd>
+          </Fragment>
+        ))}
+      </dl>
+      <p class="p-aside">
+        Claude is optional: logging, programs and progression work without it. Ask in the Claude app with your Claude
+        account, or in Overload Vector with an Anthropic API key.
+      </p>
+      <a class="p-more" href="/docs/coaching/">How coaching works</a>
+    </div>
+    <div class="p-step">
+      <p class="ov-label">Claude asks, then proposes</p>
+      <Shot name="check-in" alt="The coach asking what's going on: pain, short on time, another gym and more" width={360} />
+    </div>
+    <div class="p-step">
+      <p class="ov-label">Nothing changes until you accept</p>
+      <Shot name="change" alt="A Change to the program for review: for a week, an easier alternative and one more rep in reserve, with Accept" width={360} />
+    </div>
+  </section>
+
   </div>
 
-  <div class="home-cta grid" id="start">
+  {/* ---------- 06 The beta ---------- */}
+  <section class="p-cta p-grid" id="start">
     <Mark />
-    <h2 class="brush">Load the bar</h2>
-    <div class="actions">
-      {INVITE_API ? (
-        /* It opens the pop-up; without the pop-up's script it leads to the contact page. */
-        <a class="ov-go" href="/contact/" data-invite>Get the beta</a>
-      ) : (
-        <p class="closed">Invite only for now</p>
-      )}
-      <a class="ov-alt" href={INSTALL}>Install guide</a>
+    <div class="p-cta-head">
+      <h2>Make every session count.</h2>
+      <p class="p-lead">
+        <b>A plan to follow, a weight to beat, and a record of both.</b> Overload Vector is in beta on Google Play, by
+        invitation, and free.
+      </p>
+      <div class="p-actions">
+        {INVITE_API ? (
+          <a class="ov-go" href="/contact/" data-invite>Get the beta</a>
+        ) : (
+          <p class="p-closed">Invite only for now</p>
+        )}
+        <a class="ov-alt" href={INSTALL}>Install guide</a>
+      </div>
     </div>
-  </div>
+    <div class="p-cta-steps">
+      <p class="ov-label">What happens next</p>
+      <ol>
+        {STEPS.map((step) => <li>{step}</li>)}
+      </ol>
+      <p class="p-aside">
+        Needs Android 8.0 or newer. Your address and name are kept until the invitation is sent, or for 90 days.{" "}
+        <a href="/privacy/#beta-invite-requests">Privacy policy</a>
+      </p>
+    </div>
+  </section>
 </div>
 {INVITE_API && <Invite api={INVITE_API} />}
 
 <script>
-  // three.js and the phone come in their own file, asked for only when the live phone runs and
-  // only once the page has been drawn.
+  // three.js and the phone come in their own file, asked for only when the live phone runs.
   let started = false;
   function start() {
-    // Set anew each time the window changes, also once the phone runs.
     const live = window.setHomePhone();
     if (started || !live) return;
     started = true;
@@ -433,931 +484,888 @@ function loaded(kg: number): [number, boolean][] {
 </script>
 
 <script>
-  // The sections' small working models. Each is whole without this: the page says what a first
-  // choice gives, and this lets the reader make another.
-  const all = <T extends Element>(selector: string) => [...document.querySelectorAll<T>(selector)];
-  const press = (pressed: Element, among: Element[]) => among.forEach((one) => one.setAttribute("aria-pressed", String(one === pressed)));
-
-  // Logging: pick how hard the set was.
-  const chips = all<HTMLButtonElement>(".rir button");
-  for (const chip of chips) {
-    chip.addEventListener("click", () => {
-      press(chip, chips);
-      document.querySelector("#rir-say")!.textContent = chip.dataset.say!;
+  // The next weight: pick how the last session went, and read the next weight.
+  const outcomes = [...document.querySelectorAll<HTMLButtonElement>(".p-outcomes button")];
+  for (const outcome of outcomes) {
+    outcome.addEventListener("click", () => {
+      outcomes.forEach((one) => one.setAttribute("aria-pressed", String(one === outcome)));
+      document.querySelector("#p-next-kg")!.textContent = outcome.dataset.kg!;
+      document.querySelector("#p-next-why")!.textContent = outcome.dataset.why!;
+      document.querySelector(".p-readout")!.classList.toggle("up", "up" in outcome.dataset);
     });
   }
 
-  // Progression: the bar loaded for next time, and why.
-  const outcomes = all<HTMLButtonElement>(".outcomes button");
-  function next(outcome: HTMLButtonElement) {
-    press(outcome, outcomes);
-    const kg = Number(outcome.dataset.kg);
-    const load = JSON.parse(outcome.dataset.load!) as [number, boolean][];
-    document.querySelector(".bar")!.classList.toggle("up", "up" in outcome.dataset);
-    for (const end of all<HTMLElement>(".bar .plates")) {
-      end.replaceChildren(
-        ...(end.classList.contains("left") ? [...load].reverse() : load).map(([size, fresh]) => {
-          const plate = document.createElement("i");
-          plate.dataset.kg = String(size);
-          plate.classList.toggle("fresh", fresh);
-          return plate;
-        }),
-      );
-    }
-    document.querySelector("#next-kg")!.textContent = String(kg);
-    document.querySelector("#next-why")!.textContent = outcome.dataset.why!;
-    document.querySelector("#next-load")!.textContent = outcome.dataset.loadWords!;
-  }
-  for (const outcome of outcomes) outcome.addEventListener("click", () => next(outcome));
+  // The lift's clip plays while it is in view, unless the visitor asked for less motion.
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const videos = [...document.querySelectorAll<HTMLVideoElement>(".p-move video")];
+  const clipBox = document.querySelector(".p-move-clip")!;
+  new IntersectionObserver(
+    ([entry]) => {
+      for (const video of videos) {
+        if (entry.isIntersecting && !still.matches && video.offsetParent) video.play().catch(() => {});
+        else video.pause();
+      }
+    },
+    { threshold: 0.4 },
+  ).observe(clipBox);
 </script>
-<style>
+
+<style is:global>
   /* The home page is as wide as the window: Starlight's column and its padding step aside. */
-  :global(:root[data-home]) {
+  :root:has(.p-home) {
     --sl-content-width: 100%;
     --sl-content-pad-x: 0rem;
   }
-  :global(:root[data-home] .content-panel) {
+  :root:has(.p-home) .content-panel {
     padding-block: 0;
   }
-  :global(:root[data-home] .sl-container > *) {
+  :root:has(.p-home) .sl-container > * {
     margin-top: 0;
   }
-  .home {
+  .p-home {
     --head: var(--sl-nav-height);
     overflow-x: clip;
-    font-size: clamp(1rem, calc(1.15 * var(--ov-u)), 1.375rem);
+    font-size: 1.0625rem;
     line-height: 1.55;
     color: var(--ov-ink);
   }
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    column-gap: var(--ov-gut);
-    padding-inline: var(--ov-m);
-  }
-  .home-copy,
-  .home-cta > * {
-    grid-column: 1 / -1;
-  }
-  /* Titles are brush lettering in capitals (fonts.css), set at a slant and in worn print: a mask
-     thins the ink in specks (public/worn-faint.svg). A mask stops at its box and the lettering
-     runs past it, so each title's box grows by a padding that its margin takes back. */
-  .brush {
-    font-family: var(--ov-font-brush);
-    font-weight: 400;
-    letter-spacing: -0.01em;
-    text-transform: uppercase;
-    text-wrap: balance;
-    color: inherit;
-    -webkit-mask: url("/worn-faint.svg") 0 0 / 512px 512px repeat;
-    mask: url("/worn-faint.svg") 0 0 / 512px 512px repeat;
-  }
-  .fig {
-    font-family: var(--ov-font-title);
-    font-stretch: 75%;
-    font-weight: 800;
-    font-variant-numeric: normal;
-    color: inherit;
-  }
-  .lead {
-    font-size: 1.2em;
-    line-height: 1.45;
-    color: var(--ov-muted);
-    text-wrap: pretty;
-  }
-  .lead b,
-  .note b {
-    font-weight: 500;
-    color: var(--ov-ink);
-  }
-  .note {
-    font-size: 0.85em;
-    color: var(--ov-muted);
-  }
-  ul {
+  .p-home :is(h1, h2, h3, p, ul, ol, dl, dd, figure) {
     margin: 0;
     padding: 0;
+  }
+  .p-home :is(ul, ol) {
     list-style: none;
   }
-  button {
+  .p-home :focus-visible {
+    outline: 2px solid var(--ov-ink);
+    outline-offset: 3px;
+  }
+  .p-home button {
     font: inherit;
     color: inherit;
     background: none;
     border: 0;
     cursor: pointer;
   }
-  .home :global(:focus-visible) {
-    outline: 2px solid var(--ov-ink);
-    outline-offset: 3px;
+  /* One grid on every band: 4 columns on a phone, 12 on a desk. */
+  .p-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: var(--ov-gut);
+    padding-inline: var(--ov-m);
   }
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem 0.5em;
-  }
-
-  /* ---------- The hero: the title, and the phone standing in front of the mark. ---------- */
-  .home-top {
-    position: relative;
-  }
-  .hero {
-    padding-block: 1.75rem 0;
-  }
-  .hero h1 {
-    /* Room below the last line for what dips under it, which the mask would cut off; the margin
-       takes it back, and the slant keeps turning about the middle of the lines. */
-    --under: 0.2em;
-    padding: 0 35% var(--under) 0.1em;
-    margin: 0.12em -35% calc(-1 * var(--under)) -0.14em;
-    font-size: 22.5vw;
-    line-height: 0.86;
-    transform: rotate(-6deg);
-    transform-origin: 0.1em calc(50% - var(--under) / 2);
-  }
-  /* A part of the title a line, each whole and each set in from the one above. The last is smaller, in the
-     signal colour. On a narrow screen the second ends inside the page's margin; on a desk it is
-     set further in and runs on behind the phone. */
-  .hero h1 span {
-    display: block;
-    white-space: nowrap;
-  }
-  .hero h1 span:nth-child(2) {
-    margin-left: 0.1em;
-  }
-  .hero h1 .small {
-    margin: 0.42em 0 0 0.7em;
-    font-size: 0.42em;
-    color: var(--ov-signal-ink);
-  }
-  .hero .lead,
-  .hero .actions {
-    margin-top: 1.5rem;
-  }
-  .hero .lead {
-    max-width: 27em;
-  }
-  /* The big mark: the one in the hero's still on a narrow screen, the page's own on a wide one. */
-  .home-top > :global(.mark-big) {
-    display: none;
-  }
-  .hero .phone-still {
-    position: relative;
-  }
-  .hero .phone-still :global(.mark-big) {
-    z-index: -1;
-    right: -22vw;
-    bottom: 2%;
-    width: auto;
-    height: 96%;
-  }
-  .home-copy {
-    position: relative;
-    z-index: 1;
+  .p-grid > * {
+    grid-column: 1 / -1;
     min-width: 0;
   }
-  /* Three facts, each read down: its sign in ink, the fact in the brush lettering, the rest of it
-     muted beneath. */
-  .facts {
-    display: grid;
-    gap: 1.5rem var(--ov-gut);
-    margin-top: 3rem;
-  }
-  .facts li {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: 0.9em;
-    align-items: center;
-  }
-  .facts svg {
-    grid-row: 1 / span 2;
-    width: 2.4em;
-    height: 2.4em;
-    fill: none;
-    stroke: var(--ov-ink);
-    stroke-width: 1.5;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-  .facts svg.solid {
-    fill: var(--ov-ink);
-    fill-rule: evenodd;
-    stroke: none;
-  }
-  .facts b {
-    justify-self: start;
-    padding: 0.14em 0.3em 0.14em 0.1em;
-    margin: -0.14em -0.3em -0.14em -0.1em;
-    font-size: clamp(1.9rem, calc(2.5 * var(--ov-u) + 0.6rem), 3rem);
-    line-height: 0.95;
-    white-space: nowrap;
-    transform: rotate(-4deg);
-    transform-origin: 0.1em 50%;
-  }
-  .facts span {
-    margin-top: 0.3em;
-    font-size: 0.92em;
-    line-height: 1.4;
-    color: var(--ov-muted);
+  .p-home :is(h1.p-mona, h2, h3, .p-figure, .p-loop b) {
+    font-family: var(--ov-font-title);
+    font-stretch: 75%;
+    font-weight: 800;
+    font-variant-numeric: normal;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
     text-wrap: balance;
+    color: var(--ov-ink);
   }
-
-  /* ---------- The phone. ---------- */
-  .phone-still {
-    display: flex;
-    justify-content: center;
-    margin-top: 2.5rem;
+  .p-home h2 {
+    font-size: clamp(2.5rem, 1.2rem + 4.6vw, 5.25rem);
+    line-height: 0.9;
   }
-  .phone-still :global(img) {
-    width: min(84%, 22rem);
-    height: auto;
+  .p-home h3 {
+    font-size: clamp(1.9rem, 1.2rem + 2vw, 3rem);
+    line-height: 0.95;
   }
-  /* Each still is there in both themes, a moonstone phone for the light one and a charcoal
-     phone for the dark: show the one Starlight's menu picked. */
-  :global(:root[data-theme="dark"]) :is(.phone-still, .home-stage) :global(img[src*="-light."]),
-  :global(:root[data-theme="light"]) :is(.phone-still, .home-stage) :global(img[src*="-dark."]) {
-    display: none;
-  }
-  /* The phone hangs in front of the page, lit from the upper left, and throws a shadow on it. */
-  .phone-still :global(img),
-  .home-stage :global(.stage-opening),
-  canvas {
-    filter: drop-shadow(calc(1.2 * var(--ov-u)) calc(1.8 * var(--ov-u)) calc(1.6 * var(--ov-u)) var(--ov-shadow));
-  }
-  .home-stage {
-    display: none;
-  }
-
-  /* ---------- What the app does: five sections beside one phone. ----------
-     Each reads straight down in every layout: the title, the claim with its support, the
-     particulars, then the example in a card of its own, and the way to more. */
-  .home-feature {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 5.5rem 0 0;
-  }
-  .home-feature h2 {
-    padding: 0.12em 0.3em 0.12em 0.12em;
-    margin: -0.12em -0.3em 0.23em -0.15em;
-    font-size: clamp(3.6rem, 8vw, 7.5rem);
-    line-height: 0.88;
-    transform: rotate(-6deg);
-    transform-origin: 0.12em 50%;
-  }
-  .home-feature .lead {
-    max-width: 36rem;
-  }
-  .points {
-    max-width: 36rem;
-    margin-top: 1.1rem;
-  }
-  .points li {
-    position: relative;
-    padding: 0.3em 0 0.3em 1.6em;
+  .p-lead {
+    max-width: 34em;
+    font-size: 1.15em;
     line-height: 1.45;
     color: var(--ov-muted);
     text-wrap: pretty;
   }
-  .points li::before {
-    content: "";
-    position: absolute;
-    top: 0.95em;
-    left: 0.15em;
-    width: 0.7em;
-    height: 2px;
-    background: var(--ov-muted);
+  .p-lead b {
+    font-weight: 500;
+    color: var(--ov-ink);
   }
-  /* The example, as wide as the text. Progression's bar sizes from this width. */
-  .inst {
-    container-type: inline-size;
-    width: 100%;
-    margin-top: 2.2rem;
+  .p-aside,
+  .p-cap {
+    font-size: 0.9em;
+    color: var(--ov-muted);
+    text-wrap: pretty;
   }
-  /* Its card: a fill, no rim. Coaching's example is a card already. */
-  .inst:not(:has(> .change)) {
-    padding: 1.2rem 1.1rem 1.1rem;
-    border-radius: 12px;
-    background: var(--ov-raised);
+  .p-aside a {
+    color: var(--ov-ink);
   }
-  .more {
+  .p-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .p-more {
     display: inline-block;
-    margin-top: 1.8em;
     font-weight: 500;
     color: var(--ov-ink);
     text-decoration: underline 2px var(--ov-signal-ink);
     text-underline-offset: 5px;
   }
-  .more:hover {
+  .p-more:hover {
     text-decoration-color: var(--ov-ink);
   }
-  .home-feature .phone-still {
+  .ov-label svg {
+    width: auto;
+    height: 1.1em;
+    margin-right: 0.5em;
+    vertical-align: -0.15em;
+    color: var(--ov-ink);
+  }
+
+  /* ---------- An app screenshot: bare, with a hairline rim. ---------- */
+  .p-shot {
+    position: relative;
+    display: block;
+    border-radius: var(--ov-radius-surface);
+    outline: 1px solid var(--ov-line);
+    outline-offset: -1px;
+    box-shadow: 0 1.5rem 3rem -1.5rem var(--ov-shadow);
+  }
+  .p-shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: inherit;
+  }
+  .p-crop {
+    overflow: hidden;
+  }
+  .p-crop img {
+    height: 100%;
+    object-fit: cover;
+    object-position: 0 var(--at);
+  }
+  /* The site is dark only: of each picture's two themes, the dark one shows. */
+  .p-home :is(img[src*="-light."], video.light) {
+    display: none;
+  }
+  /* A numbered mark on a picture, and the list that says what each marks. */
+  .p-pin {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    display: grid;
+    place-items: center;
+    width: 1.7em;
+    height: 1.7em;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: var(--ov-ink);
+    font: 500 0.75rem / 1 var(--ov-font-mono);
+    font-style: normal;
+    color: var(--ov-bg);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ov-bg) 70%, transparent);
+  }
+  .p-anno {
+    counter-reset: pin;
+    display: grid;
+    gap: 0.5rem;
+    font-size: 0.9em;
+    color: var(--ov-muted);
+  }
+  .p-anno li {
+    counter-increment: pin;
+    display: grid;
+    grid-template-columns: 1.7em minmax(0, 1fr);
+    gap: 0.7em;
+    align-items: baseline;
+  }
+  .p-anno li::before {
+    content: counter(pin);
+    font: 500 0.75rem / 1.7 var(--ov-font-mono);
+    text-align: center;
+    color: var(--ov-ink);
+    box-shadow: inset 0 0 0 1px var(--ov-rim);
+    border-radius: 50%;
+  }
+  /* Ruled rows: a label and what it means. */
+  .p-rows {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    border-top: 1px solid var(--ov-line);
+  }
+  .p-rows dt {
+    padding-top: 0.85rem;
+    font-weight: 500;
+  }
+  .p-rows dd {
+    padding: 0.2rem 0 0.85rem;
+    border-bottom: 1px solid var(--ov-line);
+    color: var(--ov-muted);
+  }
+  /* A figure: a ruled caption in the monospace face, then the drawing. */
+  .p-fig figcaption {
+    padding-block: 0.7rem;
+    border-top: 1px solid var(--ov-line);
+  }
+
+  /* ---------- 01 The hero. ---------- */
+  .p-hero {
+    position: relative;
+    row-gap: 2.5rem;
+    padding-block: 2rem 3rem;
+  }
+  .p-hero-copy,
+  .p-hero-visual {
+    position: relative;
+    z-index: 1;
+  }
+  .p-eyebrow {
+    margin-bottom: 1.25rem;
+  }
+  .p-home h1.p-mona {
+    font-size: clamp(3.25rem, 16.5vw, 7.5rem);
+    line-height: 0.9;
+    letter-spacing: 0;
+  }
+  .p-hero .p-lead,
+  .p-hero .p-actions {
+    margin-top: 1.5rem;
+  }
+  .p-hero .p-lead {
+    max-width: 27em;
+  }
+  .p-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.5rem;
+    margin-top: 2rem !important;
+    padding-top: 0.9rem !important;
+    border-top: 1px solid var(--ov-line);
+  }
+  .p-hero-visual {
+    display: flex;
+    justify-content: center;
+  }
+  .p-hero-visual img {
+    width: min(84%, 22rem);
+    height: auto;
+  }
+  /* The phone hangs in front of the page, lit from the upper left, and throws a shadow on it. */
+  .p-hero-visual img,
+  .home-stage .stage-opening,
+  .home-stage canvas {
+    filter: drop-shadow(calc(1.2 * var(--ov-u)) calc(1.8 * var(--ov-u)) calc(1.6 * var(--ov-u)) var(--ov-shadow));
+  }
+  .home-stage {
+    display: none;
+  }
+  /* ---------- The loop: four steps, ruled. ---------- */
+  .p-loop {
+    padding-block: 0 1rem;
+    scroll-margin-top: var(--head);
+  }
+  .p-loop ol {
+    display: grid;
+    border-top: 1px solid var(--ov-ink);
+  }
+  .p-loop li {
+    border-bottom: 1px solid var(--ov-line);
+  }
+  .p-loop a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.1rem 0;
+    align-items: baseline;
+    padding-block: 1rem;
+    color: inherit;
+    text-decoration: none;
+  }
+  .p-loop b {
+    font-size: clamp(1.9rem, 1.2rem + 2vw, 3rem);
+    line-height: 1;
+  }
+  .p-loop-text {
+    grid-column: 1;
+    font-size: 0.95em;
+    color: var(--ov-muted);
+  }
+  .p-loop a:hover b {
+    text-decoration: underline 3px var(--ov-signal-ink);
+    text-underline-offset: 0.12em;
+  }
+  .p-loop-back {
+    margin-top: 0.9rem !important;
+  }
+
+  /* ---------- A section: its number under a rule, then its own composition. ---------- */
+  .p-sec {
+    row-gap: 2.5rem;
+    margin-top: 4.5rem;
+    padding-block: 2.5rem 0;
+    box-shadow: inset 0 1px var(--ov-line);
+    scroll-margin-top: var(--head);
+  }
+  .p-id {
+    padding-top: 0.9rem !important;
+    border-top: 1px solid var(--ov-ink);
+    color: var(--ov-ink);
+  }
+  .p-text,
+  .p-head,
+  .p-step,
+  .p-move-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.5rem;
+  }
+  .p-text > *,
+  .p-step > * {
+    max-width: 100%;
+  }
+  .p-text .p-rows,
+  .p-step .p-rows,
+  .p-text .p-fig {
     align-self: stretch;
   }
 
-  /* Program: the program drawn as it is, a column a week, a row a training day, its blocks named
-     over their weeks. A day to come is a shade harder in each block, and a deload's days are
-     half as tall, as it has half the sets. */
-  .block {
+  /* 02 Program: two screens side by side, the second set lower. */
+  .p-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem var(--ov-gut);
+    align-items: start;
+  }
+  .p-pair .p-shot:nth-child(2) {
+    margin-top: 18%;
+  }
+  .p-pair .p-anno {
+    grid-column: 1 / -1;
+  }
+  /* The program drawn as it is: a column a week, a row a training day. */
+  .p-block {
     display: grid;
     grid-template-columns: auto repeat(12, minmax(0, 1fr));
-    gap: 4px;
+    gap: 3px;
     align-items: center;
   }
-  .block span {
-    font-size: 0.8em;
+  .p-block b {
+    padding-block: 0.3rem 0.5rem;
     font-weight: 500;
-    line-height: 1;
-    text-align: center;
-    color: var(--ov-muted);
+    box-shadow: inset 0 -1px var(--ov-rim);
   }
-  .block span.day {
-    padding-right: 0.9em;
-    text-align: left;
+  .p-block span {
+    padding-right: 0.8em;
     white-space: nowrap;
-    color: var(--ov-ink);
   }
-  .block .phase {
-    padding-bottom: 0.45em;
-    box-shadow: inset 0 -3px var(--ov-line);
-    font-size: 0.72em;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    line-height: 1.2;
-    text-transform: uppercase;
-    color: var(--ov-muted);
+  .p-block .wk {
+    padding: 0.4rem 0 0;
+    text-align: center;
+    letter-spacing: 0;
   }
-  .block i {
-    --h: clamp(1.375rem, calc(2 * var(--ov-u)), 2.75rem);
+  .p-block i {
+    --h: clamp(1.5rem, 3.4vw, 3.25rem);
     height: var(--h);
-    border-radius: 3px;
-    background: color-mix(in srgb, var(--ov-muted) var(--hard, 12%), var(--ov-line));
+    background: var(--ov-line);
   }
-  .block i[data-block="2"] {
-    --hard: 30%;
+  .p-block i.late {
+    background: color-mix(in srgb, var(--ov-muted) 28%, var(--ov-line));
   }
-  .block i.deload {
+  .p-block i.deload {
     height: calc(var(--h) / 2);
   }
-  .block i.done {
+  .p-block i.done,
+  .p-fig-note .key.done {
     background: var(--ov-muted);
   }
-  .block i.now {
+  .p-block i.now,
+  .p-fig-note .key.now {
     background: var(--ov-signal);
   }
-  .inst .note {
-    margin-top: 1em;
+  .p-fig-note {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.75rem;
+    margin-top: 1rem !important;
+    font-size: 0.85em;
+    color: var(--ov-muted);
+  }
+  .p-fig-note .key {
+    display: inline-block;
+    width: 0.8em;
+    height: 0.8em;
+    margin-right: 0.55em;
+    background: var(--ov-line);
+  }
+  .p-fig-note .key.deload {
+    height: 0.4em;
+    background: color-mix(in srgb, var(--ov-muted) 28%, var(--ov-line));
   }
 
-  /* Logging: one set as the app takes it. */
-  .set {
-    display: flex;
-    align-items: flex-end;
-    gap: 0.2em calc(2.2 * var(--ov-u));
+  /* 03 Train: a close-up of the set table, the pad beside it, then the next weight. */
+  .p-cap {
+    margin-top: 0.9rem !important;
   }
-  .fig {
-    font-size: clamp(4.5rem, calc(9 * var(--ov-u)), 13.75rem);
+  .p-cap .ov-label {
+    display: block;
+    margin-bottom: 0.2rem;
+    color: var(--ov-ink);
+  }
+  .p-next-in {
+    display: grid;
+    gap: 2rem var(--ov-gut);
+    padding-top: 0.75rem;
+  }
+  .p-ask {
+    max-width: 30em;
+  }
+  .p-ask .ov-label {
+    display: block;
+    margin-bottom: 0.3rem;
+  }
+  .p-outcomes {
+    display: grid;
+    margin-top: 1.25rem;
+    border-top: 1px solid var(--ov-line);
+  }
+  .p-home .p-outcomes button {
+    display: flex;
+    align-items: center;
+    gap: 0.9em;
+    min-height: 3.25rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--ov-line);
+    text-align: left;
+    color: var(--ov-muted);
+  }
+  .p-outcomes button:hover,
+  .p-outcomes button[aria-pressed="true"] {
+    color: var(--ov-ink);
+  }
+  /* The check column: a ring, filled with the ink's tick when picked. */
+  .p-outcomes i {
+    flex: none;
+    width: 1.35em;
+    height: 1.35em;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1.5px var(--ov-rim);
+  }
+  .p-outcomes button[aria-pressed="true"] i {
+    background: var(--ov-ink)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='3'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center / 70% no-repeat;
+    box-shadow: none;
+  }
+  .p-readout {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .p-figure {
+    font-size: clamp(5.5rem, 3rem + 11vw, 11rem);
     line-height: 0.8;
     white-space: nowrap;
   }
-  .fig small {
-    margin-left: 0.3em;
-    font: 600 0.18em / 1 var(--sl-font), var(--sl-font-system);
+  .p-figure small {
+    margin-left: 0.25em;
+    font: 500 0.14em / 1 var(--ov-font-mono);
+    letter-spacing: 0.08em;
     color: var(--ov-muted);
   }
-  .set .x {
-    font-family: var(--ov-font-title);
-    font-stretch: 75%;
-    font-weight: 800;
-    font-size: clamp(2.5rem, calc(5 * var(--ov-u)), 7.5rem);
-    line-height: 0.9;
-    color: var(--ov-muted);
+  #p-next-why {
+    max-width: 22em;
+    margin-top: 0.75rem;
+    font-weight: 500;
   }
-  /* Reps in reserve, in the app's colours (its rirOutlineColor, rirNumberColor and rirFillColor):
-     --c a choice's rim, --t its number, --f the picked one's fill and --on the number on that. */
-  .rir {
+  /* The lift, moving: the page's one band on a raised surface. */
+  .p-move {
+    display: grid;
+    gap: 2rem var(--ov-gut);
+    margin-inline: calc(-1 * var(--ov-m));
+    padding: 3rem var(--ov-m);
+    background: var(--ov-raised);
+  }
+  .p-move-clip {
+    overflow: hidden;
+    aspect-ratio: 640 / 800;
+    border-radius: var(--ov-radius-surface);
+    outline: 1px solid var(--ov-line);
+    outline-offset: -1px;
+  }
+  .p-move-clip video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 0 0;
+  }
+  .p-move-shot {
+    display: none;
+  }
+  .p-muscles {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 0.6em;
-    margin-top: 1.4em;
+    gap: 0.5em 1.5em;
   }
-  .rir .r0 {
-    --c: #d9645b;
-    --t: #f2c8c5;
-  }
-  .rir .r1 {
-    --c: #e0a84e;
-    --t: #f4e1c2;
-  }
-  .rir .r3 {
-    --c: #6bafa9;
-    --t: #d1e6e4;
-  }
-  .rir button {
-    --f: var(--c);
-    --on: #111;
-    min-width: 2.4em;
-    height: 2.4em;
-    padding: 0 0.6em;
-    border: 2px solid var(--c);
-    border-radius: 8px;
-    font-size: 1.25em;
-    font-weight: 600;
-    color: var(--t);
-  }
-  /* On light the rim is a darker shade, and the number and the fill a deeper one under white. */
-  :global(:root[data-theme="light"]) .rir {
-    .r0 {
-      --c: #d5544a;
-      --t: #a52f26;
-    }
-    .r1 {
-      --c: #aa741e;
-      --t: #7d5516;
-    }
-    .r3 {
-      --c: #4a8983;
-      --t: #366460;
-    }
-    button {
-      --f: var(--t);
-      --on: #fff;
-    }
-  }
-  .rir button[aria-pressed="true"] {
-    border-color: var(--f);
-    background: var(--f);
-    color: var(--on);
-  }
-
-  /* Technique: the muscles a lift works, lit as the mannequin lights them. */
-  .muscles {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5em 1.6em;
-  }
-  .muscles li {
+  .p-muscles li {
     display: flex;
     align-items: center;
     gap: 0.55em;
     font-weight: 500;
   }
-  .muscles li::before {
+  .p-muscles li::before {
     content: "";
-    width: 0.8em;
-    height: 0.8em;
+    width: 0.75em;
+    height: 0.75em;
     border-radius: 50%;
-    background: color-mix(in srgb, #fff calc(var(--pale) * 100%), var(--ov-muscle));
-    transition:
-      background 0.3s,
-      box-shadow 0.3s;
+    background: color-mix(in srgb, var(--ov-muscle) 30%, var(--ov-line));
   }
-  .muscles li.main::before {
-    box-shadow: 0 0 0.7em var(--ov-muscle);
-  }
-  /* The live phone's clip turns the muscles layer on and off, and the list goes with it. Beside a
-     still it stays lit, whatever the clip last showed. */
-  :global(:root[data-home="live"]) .home:has(.home-stage[data-unlit]) .muscles li::before {
-    background: var(--ov-line);
-    box-shadow: none;
+  .p-muscles li.main::before {
+    background: var(--ov-muscle);
   }
 
-  /* Progression: say how the last session went, and see the bar loaded for the next one. */
-  .ask {
-    margin-bottom: 0.8em;
-    font-weight: 500;
-  }
-  .outcomes {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6em;
-  }
-  .outcomes button {
-    padding: 0.8em 0.9em;
-    border-radius: 8px;
-    background: var(--ov-line);
-    font-size: 0.9em;
-    font-weight: 500;
-    color: var(--ov-ink);
-  }
-  .outcomes button:hover {
-    background: color-mix(in srgb, var(--ov-muted) 25%, var(--ov-line));
-  }
-  .outcomes button[aria-pressed="true"] {
-    background: var(--ov-primary);
-    color: var(--ov-on-primary);
-  }
-  /* The bar as you load it next time, across the card: this gym's plates on each end, the weight
-     in the middle of the shaft. Fills only, iron and steel in each theme's own (graphite.css), with the titles' worn print;
-     a plate that wasn't on the bar last time slides on, in the signal colour when it adds weight. --p is a
-     hundredth of the card's width. */
-  .bar {
-    --p: min(1cqi, 9px);
-    display: flex;
-    align-items: center;
-    height: calc(32 * var(--p));
-    margin-top: clamp(1.25rem, calc(1.6 * var(--ov-u)), 2.25rem);
-  }
-  .bar .shaft {
-    flex: 1;
-    height: calc(1.5 * var(--p));
-    background: var(--ov-steel);
-  }
-  .bar .fig {
-    margin: 0 calc(2.2 * var(--p)) 0 calc(2.6 * var(--p));
-    font-size: calc(21 * var(--p));
-  }
-  .bar .fig small {
-    margin-left: 0.12em;
-    font-size: max(0.15em, 0.7rem);
-  }
-  /* An end of the bar: a sleeve as long as the most plates an outcome loads, so the bar and its
-     collars stand still and only the plates change. The plates sit against the collar and stack
-     outward. */
-  .bar .plates {
-    position: relative;
-    display: flex;
-    flex: none;
-    align-items: center;
-    gap: calc(0.5 * var(--p));
-    width: calc(15 * var(--p));
-  }
-  .bar .left {
-    justify-content: flex-end;
-  }
-  .bar .plates::before,
-  .bar .plates::after {
-    content: "";
-    background: var(--ov-steel);
-  }
-  /* The collar, at the shaft's end. */
-  .bar .left::after,
-  .bar .right::before {
-    flex: none;
-    width: calc(1.3 * var(--p));
-    height: calc(5.5 * var(--p));
-    border-radius: 2px;
-  }
-  /* The sleeve, behind the plates. */
-  .bar .left::before,
-  .bar .right::after {
-    position: absolute;
-    inset: 50% 0 auto;
-    height: calc(2.4 * var(--p));
-    translate: 0 -50%;
-  }
-  .bar .left::before {
-    border-radius: 3px 0 0 3px;
-  }
-  .bar .right::after {
-    border-radius: 0 3px 3px 0;
-  }
-  .bar .plates :global(i) {
-    position: relative;
-    z-index: 1;
-    flex: none;
-    width: calc(1.5 * var(--p));
-    height: calc(11 * var(--p));
-    border-radius: calc(0.6 * var(--p));
-    background: var(--ov-plate);
-    -webkit-mask: url("/worn-faint.svg") 0 0 / 512px 512px;
-    mask: url("/worn-faint.svg") 0 0 / 512px 512px;
-  }
-  .bar .plates :global(i[data-kg="2.5"]) {
-    width: calc(1.9 * var(--p));
-    height: calc(14.5 * var(--p));
-    mask-position: -90px -40px;
-  }
-  .bar .plates :global(i[data-kg="5"]) {
-    width: calc(2.4 * var(--p));
-    height: calc(19 * var(--p));
-    mask-position: -180px -130px;
-  }
-  .bar .plates :global(i[data-kg="10"]) {
-    width: calc(3 * var(--p));
-    height: calc(25 * var(--p));
-    mask-position: -270px -60px;
-  }
-  .bar .plates :global(i[data-kg="20"]) {
-    width: calc(3.8 * var(--p));
-    height: calc(32 * var(--p));
-    mask-position: -360px -200px;
-  }
-  .bar.up .plates :global(i.fresh) {
-    background: var(--ov-signal);
-  }
-  .bar .plates :global(i.fresh) {
-    animation: plate-on 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
-  }
-  .bar .left :global(i.fresh) {
-    --from: calc(-5 * var(--p));
-  }
-  @keyframes plate-on {
-    from {
-      opacity: 0;
-      transform: translateX(var(--from, calc(5 * var(--p))));
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .bar .plates :global(i.fresh) {
-      animation: none;
-    }
-  }
-  .why {
-    max-width: 34em;
-    margin-top: clamp(1.25rem, calc(1.6 * var(--ov-u)), 2.25rem);
-    font-size: 1.1em;
-    font-weight: 600;
-    text-wrap: pretty;
-  }
-  .why .aside {
+  /* 04 Measure: the chart. Its line is ink; the signal marks the one point being read. */
+  .p-chart svg {
     display: block;
-    margin-top: 0.25em;
-    font-size: 0.9em;
-    font-weight: 400;
-    color: var(--ov-muted);
+    width: 100%;
+    height: auto;
+    overflow: visible;
   }
-
-  /* Coaching: a Change as Claude proposes it. Only Accept is the signal colour, drawn as the app
-     draws its primary button. */
-  .change {
-    border-radius: 12px;
-    background: var(--ov-raised);
+  .p-chart .grid {
+    stroke: var(--ov-line);
+    stroke-width: 1;
   }
-  .change > * {
-    margin: 0;
-    padding: 1em 1.3em;
+  .p-chart .tick {
+    font: 500 11px var(--ov-font-mono);
+    fill: var(--ov-muted);
   }
-  .change .said {
-    padding-bottom: 0.2em;
-    color: var(--ov-muted);
+  .p-chart .line {
+    fill: none;
+    stroke: var(--ov-ink);
+    stroke-width: 2;
   }
-  .change .said b {
-    font-weight: 500;
-    color: var(--ov-ink);
+  .p-chart .dot {
+    fill: var(--ov-bg);
+    stroke: var(--ov-ink);
+    stroke-width: 1.5;
   }
-  .change h3 {
-    padding-bottom: 0.2em;
-    font: 600 1.1em / 1.35 var(--sl-font), var(--sl-font-system);
-    color: var(--ov-ink);
+  .p-chart .last {
+    fill: var(--ov-signal);
+    stroke: var(--ov-bg);
+    stroke-width: 3;
   }
-  .change dl {
+  .p-chart .value {
+    font: 500 13px var(--ov-font-mono);
+    fill: var(--ov-ink);
+  }
+  .p-shot-col {
+    align-self: start;
     display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 0.35em 1.2em;
-    padding-top: 0.6em;
-    font-size: 0.92em;
+    gap: 1.5rem;
+    max-width: 24rem;
   }
-  .change dd {
-    margin: 0;
-  }
-  .change dt,
-  .change s {
+  /* A picture the site doesn't have yet. */
+  .p-todo {
+    padding: 1.25rem;
+    border: 1px dashed var(--ov-rim);
+    border-radius: var(--ov-radius-surface);
+    font-size: 0.9em;
     color: var(--ov-muted);
   }
-  .change .verdict {
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    gap: 1.6em;
-    font-size: 0.92em;
-    font-weight: 500;
-  }
-  .change .verdict span:last-child {
-    /* Accept as the app draws it: its accent in each theme, the signal's orange. */
-    padding: 0.6em 1.3em;
-    border-radius: 8px;
-    background: var(--ov-lit);
-    color: var(--ov-on-signal);
+  .p-todo .ov-label {
+    margin-bottom: 0.4rem !important;
+    color: var(--ov-ink);
   }
 
-  /* ---------- What the page ends with: the beta's band. ---------- */
-  .home-cta {
-    --s: clamp(1.75rem, calc(4.2 * var(--ov-u)), 6.875rem);
+  /* 05 Adapt. */
+  .p-step .p-rows dt {
+    color: var(--ov-ink);
+  }
+  .p-step .p-shot {
+    width: min(100%, 22rem);
+  }
+
+  /* ---------- 06 The beta. ---------- */
+  .p-cta {
     position: relative;
     overflow: hidden;
-    align-items: end;
-    row-gap: 2rem;
-    margin-top: clamp(4rem, 10vh, 8.75rem);
-    padding-block: clamp(3.5rem, 10vh, 8.75rem);
-    background: var(--ov-signal);
-    color: var(--ov-on-signal);
+    row-gap: 2.5rem;
+    margin-top: 5rem;
+    padding-block: 4rem 5.5rem;
+    background: var(--ov-raised);
+    scroll-margin-top: var(--head);
   }
-  .home-cta h2 {
-    padding: 0.12em 0.2em;
-    margin: -0.12em -0.2em;
-    font-size: clamp(4rem, 9vw, 9rem);
-    line-height: 0.9;
-    transform: rotate(-5deg);
-  }
-  .home-cta .actions {
-    position: relative;
-    align-items: center;
-  }
-  /* Where there is nothing to press for an invite, these are words on the band, not a button. */
-  .home-cta .closed {
-    margin: 0;
-    padding-inline-end: 0.5rem;
-    font-weight: 600;
-  }
-  /* On the orange band the primary action is the app's ink button, dark in both themes as the
-     light theme's ink is, and the other a tonal one: the band a shade darker, and on the light
-     theme's deeper orange a shade lighter, where darker would fail AA under the near-black words. */
-  .home-cta .ov-go {
-    background: #1c1c1f;
-    color: #fff;
-  }
-  .home-cta .ov-alt {
-    background: rgb(0 0 0 / 0.13);
-    color: var(--ov-on-signal);
-  }
-  .home-cta .ov-alt:hover {
-    background: rgb(0 0 0 / 0.17);
-    filter: none;
-  }
-  :global(:root[data-theme="light"]) .home-cta .ov-alt {
-    background: rgb(255 255 255 / 0.22);
-  }
-  :global(:root[data-theme="light"]) .home-cta .ov-alt:hover {
-    background: rgb(255 255 255 / 0.32);
-  }
-  .home-cta :global(:focus-visible) {
-    outline-color: var(--ov-on-signal);
-  }
-  .home-cta :global(svg) {
+  .p-cta > svg {
     position: absolute;
     top: 50%;
-    right: calc(-4 * var(--ov-u));
+    right: -6rem;
     width: auto;
-    height: 150%;
-    color: rgb(0 0 0 / 0.1);
+    height: 130%;
     translate: 0 -50%;
+    color: var(--ov-line);
+    opacity: 0.5;
+  }
+  .p-cta-head,
+  .p-cta-steps {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.5rem;
+  }
+  .p-cta .p-id {
+    align-self: stretch;
+  }
+  .p-closed {
+    align-self: center;
+    font-weight: 600;
+  }
+  .p-cta-steps ol {
+    counter-reset: step;
+    align-self: stretch;
+    border-top: 1px solid var(--ov-rim);
+  }
+  .p-cta-steps li {
+    counter-increment: step;
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    padding-block: 0.85rem;
+    border-bottom: 1px solid var(--ov-line);
+  }
+  .p-cta-steps li::before {
+    content: "0" counter(step);
+    font: 500 0.75rem / 2.2 var(--ov-font-mono);
+    letter-spacing: 0.08em;
+    color: var(--ov-muted);
   }
 
-  /* ---------- With room for it: twelve columns, the words in eight and the phone in four. ---------- */
-  @media (min-width: 60rem) {
-    .grid {
-      grid-template-columns: repeat(12, minmax(0, 1fr));
+  /* ---------- With room for it: twelve columns. ---------- */
+  @media (min-width: 40rem) {
+    .p-loop ol {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--ov-gut);
     }
-    /* The words take seven columns and the phone four, with one free between them. */
-    .home-copy,
-    .home-cta h2 {
-      grid-column: 1 / 8;
+    .p-rows {
+      grid-template-columns: minmax(8.5rem, auto) minmax(0, 1fr);
+      column-gap: 1.5rem;
     }
-    .home-cta .actions {
-      grid-column: 7 / 13;
-      justify-content: flex-end;
-      margin-right: calc(2.4 * var(--s));
+    .p-rows dt,
+    .p-rows dd {
+      padding-block: 0.85rem;
+      border-bottom: 1px solid var(--ov-line);
     }
-    .hero {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      min-height: calc(100vh - var(--head));
-      padding-block: calc(2.4 * var(--ov-u));
+    .p-next-in {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     }
-    /* On a desk the second line is set in as far as it takes for its end to run a little behind
-       the phone, wherever the phone stands (--phone, below). Past an indent of one letter size, as
-       on an ultrawide window, the whole title moves along by the rest, so its lines keep together.
-       The slant would lift what moves along, by a tenth of the way (the tangent of 6 degrees), so
-       the lines come down by that much, and the margin takes it back. The last line stays set in a
-       little further than the second. */
-    .hero h1 {
-      --size: calc(17.4 * var(--ov-u));
-      /* Without --phone, as without the script, the second line stands at its least indent. The
-         word's end lies 3.4 letter sizes past its indent, reaching a little over the phone. */
-      --indent: max(0px, var(--phone) - 3.4 * var(--size));
-      --along: max(0px, var(--indent, 0px) - var(--size));
-      margin-bottom: calc(0.05em - var(--under) - 0.105 * var(--along));
-      font-size: var(--size);
+    .p-move {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      align-items: center;
     }
-    .hero h1 span {
-      margin-left: var(--along);
+    .p-adapt .p-step {
+      grid-column: span 2;
     }
-    .hero h1 span:first-child {
-      margin-top: calc(0.105 * var(--along));
-    }
-    .hero h1 span:nth-child(2) {
-      margin-left: var(--indent, calc(0.35 * var(--size)));
-    }
-    .hero h1 .small {
-      margin: 0.12em 0 0 calc(var(--indent, calc(0.35 * var(--size))) + 0.11 * var(--size));
-    }
-    .hero .lead {
-      max-width: min(27em, 72%);
-      margin-top: calc(2.6 * var(--ov-u));
-    }
-    .hero .actions {
-      margin-top: calc(2.2 * var(--ov-u));
-    }
-    .hero .phone-still :global(.mark-big) {
-      display: none;
-    }
-    .home-top > :global(.mark-big) {
-      display: block;
-      z-index: 0;
-      top: calc((100vh - var(--head)) / 2);
-      right: calc(var(--ov-m) - 9 * var(--ov-u));
-      width: auto;
-      height: calc(62 * var(--ov-u));
-      translate: 0 -47%;
-    }
-    .facts {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      margin-top: 0;
-    }
-    .home-feature {
-      padding: clamp(4.5rem, 12vh, 10rem) 0 2.5rem;
-    }
-    .inst:not(:has(> .change)) {
-      padding: 1.4rem 1.5rem 1.2rem;
-    }
-    .outcomes button {
-      padding: 0.85em 1.3em;
-      font-size: 1em;
-    }
-    /* Without the live phone, each section's still stands in the phone's columns beside it. */
-    :global(:root[data-home="still"]) {
-      .hero h1 {
-        /* The picture's phone starts a little way into its column, which is half as wide as the
-           text's and a gutter beyond it. 100% is a line's width, the text column's. */
-        --phone: calc(1.09 * 100% + var(--ov-gut));
-      }
-      .home-copy {
-        grid-column: 1 / -1;
-      }
-      .hero,
-      .home-feature {
-        display: grid;
-        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-        column-gap: var(--ov-gut);
-        align-content: center;
-      }
-      :is(.hero, .home-feature) > :not(.phone-still) {
-        grid-column: 1;
-      }
-      .phone-still {
-        grid-column: 2;
-        grid-row: 1 / span 8;
-        align-self: center;
-        position: relative;
-        z-index: 1;
-        margin-top: 0;
-      }
-      .phone-still :global(img) {
-        width: 100%;
-      }
+    .p-adapt .p-step:first-of-type {
+      grid-column: 1 / -1;
     }
   }
-  /* The live phone: the texts scroll past on one side, the phone stays on the other. */
-  :global(:root[data-home="live"]) {
-    .hero h1 {
-      /* The phone stands in the middle of the last four of twelve columns, and the text takes the
-         first seven: 10/7 of the text's width and 13/14 of a gutter from its left is the middle.
-         Half the phone's width is 0.19 of the view's height, or in a narrow window, where its
-         width sizes it, 0.38 of its four columns. */
-      --phone: calc(
-        1.4286 * 100% + 0.9286 * var(--ov-gut) -
-          min(0.19 * (100vh - var(--head)), 0.2171 * 100% - 0.1634 * var(--ov-gut))
+  @media (min-width: 60rem) {
+    .p-home {
+      font-size: clamp(1.0625rem, calc(1.05 * var(--ov-u)), 1.25rem);
+    }
+    .p-grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+    .p-sec {
+      row-gap: 4rem;
+      margin-top: clamp(4rem, 10vh, 7rem);
+      padding-top: clamp(2.5rem, 6vh, 4rem);
+    }
+    .p-id {
+      margin-bottom: -1.5rem !important;
+    }
+
+    /* The hero: the words in seven columns, the pictures in the last five, a faint column grid behind. */
+    .p-hero {
+      align-items: center;
+      min-height: calc(100vh - var(--head));
+      padding-block: 2.5rem;
+    }
+    .p-hero::before {
+      content: "";
+      position: absolute;
+      inset: 0 var(--ov-m);
+      background: repeating-linear-gradient(
+        to right,
+        var(--ov-line) 0 1px,
+        transparent 1px calc((100% + var(--ov-gut)) / 12)
       );
+      opacity: 0.45;
+      -webkit-mask: linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent);
+      mask: linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent);
     }
-    .home-feature {
-      min-height: 92vh;
-      /* A link to a section lands it in the middle of the view, on the first of its screens. */
-      scroll-margin-top: 19vh;
+    .p-hero-copy {
+      grid-column: 1 / 9;
+      grid-row: 1;
     }
-    /* Room below the last section, so the phone is still pinned while it is read. */
-    .home-copy {
-      padding-bottom: 10vh;
+    .p-hero-visual {
+      grid-row: 1;
     }
-    .phone-still {
-      display: none;
+    .p-home h1.p-mona {
+      font-size: calc(9.6 * var(--ov-u));
+    }
+    .p-hero .p-lead {
+      margin-top: calc(2.4 * var(--ov-u));
+    }
+    .p-hero-visual {
+      grid-column: 9 / 13;
+    }
+    .p-hero-visual img {
+      width: 100%;
+    }
+    .p-loop ol {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .p-loop li {
+      border-bottom: 0;
+    }
+    .p-loop a {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.5rem;
+      padding-block: 1.1rem 0;
+    }
+    .p-loop-text {
+      grid-column: 1;
+      max-width: 17em;
+    }
+    /* An arrow from each step to the next. */
+    .p-loop li:not(:last-child) b::after {
+      content: "→";
+      float: right;
+      margin-right: 0.4em;
+      font-family: var(--ov-font-mono);
+      font-size: 0.5em;
+      font-weight: 400;
+      line-height: 2;
+      color: var(--ov-muted);
+    }
+    .p-loop-back {
+      text-align: right;
+    }
+
+    /* 02: the words left, the two screens right, the program's figure across. */
+    .p-program .p-text {
+      grid-column: 1 / 7;
+    }
+    .p-program .p-pair {
+      grid-column: 8 / 13;
+    }
+    /* 03: the words left, the close-up large, the pad small under the words. */
+    .p-train .p-text {
+      grid-column: 1 / 6;
+      grid-row: 1;
+    }
+    .p-train .p-close {
+      grid-column: 7 / 13;
+      grid-row: 1 / span 2;
+    }
+    .p-train .p-pad {
+      grid-column: 1 / 5;
+      grid-row: 2;
+      align-self: end;
+    }
+    .p-move {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      padding-block: 4.5rem;
+    }
+    .p-move-clip {
+      grid-column: 1 / 5;
+    }
+    .p-move-text {
+      grid-column: 6 / 10;
+    }
+    .p-move-shot {
+      display: block;
+      grid-column: 10 / 13;
+      align-self: end;
+      margin-bottom: -9rem;
+      opacity: 0.9;
+    }
+    .p-move {
+      overflow: hidden;
+    }
+    /* 04: the screen left, the words and the chart right. */
+    .p-measure .p-shot-col {
+      grid-column: 1 / 5;
+      grid-row: 1 / span 2;
+    }
+    .p-measure .p-text {
+      grid-column: 6 / 13;
+      grid-row: 1;
+    }
+    .p-measure .p-todo {
+      grid-column: 6 / 10;
+      grid-row: 2;
+    }
+    /* 05: the headline across, then three steps. */
+    .p-adapt .p-head {
+      grid-column: 1 / 10;
+    }
+    .p-adapt .p-step,
+    .p-adapt .p-step:first-of-type {
+      grid-column: span 4;
+    }
+    .p-adapt .p-step .p-rows {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .p-adapt .p-step .p-rows dt {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+    .p-adapt .p-step .p-rows dd {
+      padding-top: 0.2rem;
+    }
+    .p-adapt .p-step .p-shot {
+      width: 100%;
+      max-width: 21rem;
+    }
+    /* 06 */
+    .p-cta {
+      margin-top: clamp(5rem, 14vh, 9rem);
+      padding-block: 5.5rem 7rem;
+    }
+    .p-cta-head {
+      grid-column: 1 / 7;
+    }
+    .p-cta-steps {
+      grid-column: 8 / 12;
+      align-self: end;
+    }
+  }
+
+  /* ---------- The live phone: pinned in the last four columns, the page in the first eight. ---------- */
+  :root[data-home="live"] {
+    .p-pinned {
+      position: relative;
+    }
+    .p-pinned {
+      --view: calc(100vh - var(--head));
+      --over: calc(var(--view) * 0.08);
     }
     .home-stage {
       display: block;
-      grid-column: 9 / 13;
-      /* The model takes 0.74 of its canvas's height (phone.js, FILL). For the phone to stand
-         nearly as tall as the view under the header, the canvas is taller than that view, and
-         as much of it lies above as below. */
-      --view: calc(100vh - var(--head));
-      --over: calc(var(--view) * 0.08);
-      /* Pinned where it already stands, so it doesn't ride up with the first of the scroll. */
       position: sticky;
-      z-index: 1;
+      z-index: 2;
       top: calc(var(--head) - var(--over));
-      align-self: start;
+      /* Four of the twelve columns, at the page's right margin. It keeps its height in the flow, so
+         it stops with the last pinned section and never rides over the band below; the page's
+         content is pulled up beside it instead. */
+      width: calc((100% - 2 * var(--ov-m) - 11 * var(--ov-gut)) / 3 + 3 * var(--ov-gut));
       height: calc(var(--view) + 2 * var(--over));
-      margin-top: calc(-1 * var(--over));
+      margin: calc(-1 * var(--over)) var(--ov-m) 0 auto;
       pointer-events: none;
     }
-    /* The phone as the page opens, drawn ahead of time, holds the place until the model has
-       loaded. */
-    .home-stage :global(.stage-opening) {
+    .home-stage + * {
+      margin-top: calc(-1 * (var(--view) + var(--over))) !important;
+    }
+    .home-stage .stage-opening {
       position: absolute;
       z-index: 1;
-      /* The model fills 0.74 of the stage's height (phone.js, FILL), and 0.9 of this picture's
-         (stills.html, SHARE). In a stage taller than wide the model is sized by its width, and
-         the picture with it: 1.132 of the stage's. */
       top: 8.9%;
       left: 50%;
       width: 113.2%;
@@ -1366,7 +1374,7 @@ function loaded(kg: number): [number, boolean][] {
       object-fit: contain;
       translate: -50% 0;
     }
-    canvas {
+    .home-stage canvas {
       position: absolute;
       z-index: 1;
       inset: 0;
@@ -1378,11 +1386,73 @@ function loaded(kg: number): [number, boolean][] {
     .home-stage[data-ready] canvas {
       opacity: 1;
     }
-    /* It goes only once the canvas is most of the way in: fading both together would dim the
-       phone between them. */
-    .home-stage[data-ready] :global(.stage-opening) {
+    .home-stage[data-ready] .stage-opening {
       opacity: 0;
       transition: opacity 0.2s 0.2s;
+    }
+    /* The phone shows each section's screen, so the page keeps only the close-ups and figures. */
+    /* Nothing the phone shows is shown again beside it (owner, 2026-12-02). */
+    .p-hero-visual,
+    .p-pair,
+    .p-shot-col,
+    .p-close,
+    .p-pad,
+    .p-anno,
+    .p-move-clip,
+    .p-move-shot,
+    .p-adapt .p-step:nth-of-type(3),
+    .p-adapt .p-step:nth-of-type(4) {
+      display: none;
+    }
+    .p-pinned .p-grid > * {
+      grid-column: 1 / 9;
+    }
+    /* No rule runs behind the phone: the room between sections parts them. */
+    .p-sec {
+      box-shadow: none;
+    }
+    .p-sec,
+    .p-move {
+      align-content: center;
+      min-height: 92vh;
+      scroll-margin-top: 10vh;
+    }
+    .p-pinned {
+      padding-bottom: 10vh;
+    }
+    .p-loop li:not(:last-child) b::after {
+      display: none;
+    }
+    .p-train .p-text {
+      grid-column: 1 / 9;
+      grid-row: auto;
+    }
+    .p-train .p-close {
+      grid-column: 1 / 6;
+      grid-row: auto;
+    }
+    .p-train .p-pad {
+      grid-column: 6 / 9;
+      grid-row: auto;
+      align-self: start;
+    }
+    .p-move {
+      display: flex;
+      align-items: center;
+      margin-inline: 0;
+      padding: 0;
+      background: none;
+      overflow: visible;
+    }
+    .p-measure .p-text {
+      grid-row: auto;
+    }
+    .p-measure .p-todo {
+      grid-column: 1 / 5;
+      grid-row: auto;
+    }
+    .p-adapt .p-step:nth-of-type(2) {
+      grid-column: 1 / 7;
     }
   }
 </style>

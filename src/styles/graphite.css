@@ -1,35 +1,49 @@
-/* The site's look: the app's Graphite greys, one signal colour, and three faces (fonts.css).
+/* The site's look (the design system: docs/design/design-system.md in villekivela/overloadvector):
+   near-neutral greys with a trace of the lime's green, one signal colour, and three faces
+   (fonts.css). The site is dark only.
 
-   The signal is for the primary action and "you are here", and on the home page for the hero's last
-   line, the pictured Accept and the plate the bar gains. As a fill it is an orange with
-   near-black on it, lighter on the dark theme than on the light one. As text or a thin line it is
-   --ov-signal-ink. Today that is the hero's last line and a link's underline, which need 3:1
-   (WCAG AA) and get it from each theme's orange on its page; smaller orange text on the light
-   theme would need this darkened, and test/contrast.test.mjs would say so.
-   A lit muscle (--ov-muscle) is the orange of the app's muscles in the clip beside it, tuned for
-   each theme. */
+   The signal is for the primary action, the one value being read on a figure, and a link's
+   underline. As a fill it is the lime with near-black on it; as a thin line it is
+   --ov-signal-ink. A lit muscle (--ov-muscle) is the lime too, and is only ever on a body. */
 :root {
-  --ov-bg: #121214;
-  --ov-raised: #1b1b1e;
-  --ov-line: #2e2e33;
-  --ov-muted: #a3a3a8;
+  --ov-bg: #121311;
+  --ov-raised: #212221;
+  --ov-line: #313331;
+  --ov-muted: #878a85;
   /* The rim of a control that has no fill: 3:1 against the page. */
-  --ov-rim: #6e6e75;
-  --ov-ink: #ededef;
-  --ov-signal: #ec7241;
-  --ov-on-signal: #111;
-  --ov-signal-ink: #ec7241;
-  --ov-lit: #ec7241;
-  --ov-muscle: #f07c1d;
+  --ov-rim: #727570;
+  --ov-ink: #e9eae7;
+  --ov-signal: #c5f36b;
+  --ov-on-signal: #121311;
+  --ov-signal-ink: #c5f36b;
+  --ov-lit: #c5f36b;
+  --ov-muscle: #c5f36b;
   --ov-shadow: #000;
   /* The big mark's faces, lit from the upper left. */
-  --ov-mark-band: #34343a;
-  --ov-mark-top: #27272b;
-  --ov-mark-left: #18181b;
-  /* The home page's barbell: its plates' iron and the bar's steel. On the dark theme the iron is
-     a grey, so the weight on the bar stays the brightest thing. */
-  --ov-plate: #55555c;
-  --ov-steel: #3a3a40;
+  --ov-mark-band: #373936;
+  --ov-mark-top: #292a28;
+  --ov-mark-left: #1a1b19;
+
+  /* The data colours, which keep the app's meanings: reps in reserve, and a weight that went up. */
+  --ov-rir-0: #f1938c;
+  --ov-rir-1: #dca657;
+  --ov-rir-3: #3cc7ce;
+  --ov-trend-up: #65c89b;
+
+  /* Spacing: steps of 4, the app's dp and the site's px at a 16 px root. */
+  --ov-s1: 0.25rem;
+  --ov-s2: 0.5rem;
+  --ov-s3: 0.75rem;
+  --ov-s4: 1rem;
+  --ov-s5: 1.5rem;
+  --ov-s6: 2rem;
+  --ov-s7: 3rem;
+  --ov-s8: 4.5rem;
+  --ov-s9: 7rem;
+
+  /* Shapes: a control, a surface (a card, a screenshot's rim). */
+  --ov-radius-control: 8px;
+  --ov-radius-surface: 12px;
 
   /* The page's unit, which the home page's large type scales with, its margin and its gutter. */
   --ov-u: min(1vw, 1.6vh);
@@ -37,17 +51,17 @@
   --ov-gut: clamp(0.75rem, calc(1.67 * var(--ov-u)), 2.5rem);
 
   --sl-color-white: var(--ov-ink);
-  --sl-color-gray-1: #dcdce0;
+  --sl-color-gray-1: #dcddda;
   --sl-color-gray-2: var(--ov-muted);
-  --sl-color-gray-3: #8c8c93;
-  --sl-color-gray-4: #44444a;
+  --sl-color-gray-3: #8d8f8b;
+  --sl-color-gray-4: #474945;
   --sl-color-gray-5: var(--ov-line);
   --sl-color-gray-6: var(--ov-raised);
   --sl-color-black: var(--ov-bg);
 
   --sl-color-accent-low: var(--ov-line);
-  --sl-color-accent: #e9e9ec;
-  --sl-color-accent-high: #f2f2f4;
+  --sl-color-accent: #e9eae7;
+  --sl-color-accent-high: #f0f1ef;
   --sl-color-text-accent: var(--ov-ink);
   --sl-color-bg: var(--ov-bg);
   --sl-color-bg-nav: var(--ov-bg);
@@ -70,39 +84,6 @@
   }
 }
 
-:root[data-theme="light"] {
-  --ov-bg: #f5f5f7;
-  --ov-raised: #ececef;
-  --ov-line: #d6d6da;
-  --ov-muted: #5c5c62;
-  --ov-rim: #86868c;
-  --ov-ink: #19191b;
-  --ov-signal: #e05218;
-  --ov-signal-ink: #e05218;
-  --ov-lit: #e05218;
-  --ov-muscle: #e87719;
-  --ov-shadow: rgb(30 30 40 / 0.35);
-  --ov-mark-band: #d9d9de;
-  --ov-mark-top: #fff;
-  --ov-mark-left: #e4e4e8;
-  --ov-plate: var(--ov-ink);
-  --ov-steel: var(--ov-rim);
-
-  --sl-color-white: var(--ov-ink);
-  --sl-color-gray-1: #232326;
-  --sl-color-gray-2: #38383e;
-  --sl-color-gray-3: var(--ov-muted);
-  --sl-color-gray-4: #8a8a90;
-  --sl-color-gray-5: var(--ov-line);
-  --sl-color-gray-6: var(--ov-raised);
-  --sl-color-gray-7: var(--ov-bg);
-  --sl-color-black: var(--ov-bg);
-
-  --sl-color-accent-low: #e2e2e6;
-  --sl-color-accent: #1c1c1f;
-  --sl-color-accent-high: #1c1c1f;
-}
-
 ::selection {
   background: var(--ov-signal);
   color: var(--ov-on-signal);
@@ -112,16 +93,10 @@
    Inter Medium, Material's 40-high, 24-padded button scaled to the page's text. The primary
    action is the app's signal under near-black words, the one beside it the app's tonal grey. */
 :root {
-  --ov-tonal: #44444a;
-  --ov-on-tonal: #f2f2f4;
-  --ov-primary: #f2f2f4;
-  --ov-on-primary: #141416;
-}
-:root[data-theme="light"] {
-  --ov-tonal: #e2e2e6;
-  --ov-on-tonal: #19191b;
-  --ov-primary: #1c1c1f;
-  --ov-on-primary: #fff;
+  --ov-tonal: #3c3e3b;
+  --ov-on-tonal: #f0f1ef;
+  --ov-primary: #e9eae7;
+  --ov-on-primary: #121311;
 }
 .ov-go,
 .ov-alt {
@@ -376,10 +351,8 @@ mobile-starlight-toc a[aria-current="true"] {
   border-radius: 0.75rem;
 }
 
-/* Each screen is there in both themes. Starlight's menu sets data-theme, whatever the system's
-   setting: show the matching one. */
-:root[data-theme="dark"] .sl-markdown-content .shots img[src*="-light."],
-:root[data-theme="light"] .sl-markdown-content .shots img[src*="-dark."] {
+/* Each screen is there in both themes, and the site is dark only: the dark one shows. */
+.sl-markdown-content .shots img[src*="-light."] {
   display: none;
 }
 
@@ -389,4 +362,12 @@ mobile-starlight-toc a[aria-current="true"] {
   *::after {
     transition: none !important;
   }
+}
+
+/* A measurement's label: compact capitals in the monospace face. */
+.ov-label {
+  font: 500 0.75rem / 1.3 var(--ov-font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ov-muted);
 }
