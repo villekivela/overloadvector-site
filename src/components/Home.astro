@@ -94,8 +94,8 @@ const MUSCLES = [
 
 // 04: a lift's estimate after each session. Example figures, drawn as the app draws every line:
 // one smooth curve through each point that never overshoots one (monotone, Fritsch-Carlson).
-const TREND = [71, 72, 72, 74, 73.5, 75, 76.5, 78];
-const CHART = { w: 640, h: 300, left: 44, right: 64, top: 28, bottom: 34, min: 68, max: 80 };
+const TREND = [80, 83, 83, 85, 86, 88, 89, 92];
+const CHART = { w: 640, h: 300, left: 44, right: 64, top: 28, bottom: 34, min: 78, max: 94 };
 const px = (at: number) => CHART.left + (at * (CHART.w - CHART.left - CHART.right)) / (TREND.length - 1);
 const py = (kg: number) => CHART.top + ((CHART.max - kg) * (CHART.h - CHART.top - CHART.bottom)) / (CHART.max - CHART.min);
 function curve(ys: number[]) {
@@ -335,6 +335,16 @@ const STEPS = [
   {/* ---------- 04 Understand ---------- */}
   <section class="p-sec p-measure p-grid" id="measure" data-screen="trend">
     <div class="p-shot-col">
+      <Shot name="progress" alt="Progress: the week's sets per muscle against their targets, on the body and in rows">
+        <i class="p-pin" style="--x:92%;--y:21.5%">1</i>
+        <i class="p-pin" style="--x:8%;--y:42%">2</i>
+        <i class="p-pin" style="--x:92%;--y:69%">3</i>
+      </Shot>
+      <ol class="p-anno">
+        <li>Muscles on target this week</li>
+        <li>The week's sets, on the body</li>
+        <li>Each muscle against its target</li>
+      </ol>
       <Shot name="trend" alt="A lift's trend: the estimate's chart for the barbell bench press, with one session read on it and the sessions listed under it">
         <i class="p-pin" style="--x:92%;--y:17.5%">1</i>
         <i class="p-pin" style="--x:92%;--y:28.3%">2</i>
@@ -354,8 +364,8 @@ const STEPS = [
       </p>
       <figure class="p-fig p-chart">
         <figcaption class="ov-label">Estimate after each session, barbell bench press. Example figures</figcaption>
-        <svg viewBox={`0 0 ${CHART.w} ${CHART.h}`} role="img" aria-label="A lift's estimate over eight sessions, from 71 to 78 kg">
-          {[70, 75, 80].map((kg) => (
+        <svg viewBox={`0 0 ${CHART.w} ${CHART.h}`} role="img" aria-label="A lift's estimate over eight sessions, from 80 to 92 kg">
+          {[80, 85, 90].map((kg) => (
             <g>
               <line class="grid" x1={CHART.left} x2={CHART.w - CHART.right} y1={py(kg)} y2={py(kg)} />
               <text class="tick" x={CHART.left - 10} y={py(kg) + 4} text-anchor="end">{kg}</text>
