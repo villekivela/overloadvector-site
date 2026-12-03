@@ -154,16 +154,12 @@ the phone shows until the clip plays. The stills never load a clip.
 
 Each is 4 to 8 s, and the WebM about 1 MB or less, and its loop doesn't jump. Coaching's is up to 12 s: the scripted coach answers at once, so its question and
 its proposed Change are each stopped a second or two longer with `+<t>:<d>` (below), or the
-clip looks sped up: they stand still long enough to read. Record a clip on an Android emulator with made-up training (as Screenshots), at a
-font scale of 1, in demo mode with the clock at 12:00. Start the emulator with `-gpu host`: drawn in
-software the mannequin gets a few frames a second, and its turn to the muscles, which eases frame by
-frame, takes a quarter of a minute.
+clip looks sped up: they stand still long enough to read.
 
-```sh
-adb shell screenrecord --size 640x1428 --bit-rate 40000000 /sdcard/rec.mp4
-```
-
-Then cut it, with ffmpeg on your path:
+The recordings are never made by hand. The app repo's `tools/app-pictures/app_pictures.py` records
+them with the screenshots (its `docs/development.md`, The app's pictures, has the command and the
+rules: made-up training, the scripted coach, a held clock, demo mode at 12:00, `-gpu host`), and
+prints the command that cuts each one. Cut it here, with ffmpeg on your path:
 
 ```sh
 npm run clips -- rec.mp4 <screen> <dark> <from s> <to s> [<x:y:w:h[:a:b]>]
@@ -174,14 +170,14 @@ before it gets there, so the clip's last frame is next to its first. Logging typ
 logs it, takes it back and clears the reps; Technique turns the muscles layer on and off over two
 reps of 4 s, starting where the rep holds; and Coaching closes the check-in's proposal back to
 Coach. An argument `+<t>:<d>` stops the clip at its second t for d seconds more; put t where the
-screen stands still (Coaching's: `1.3 11.1 +6.0:1.3`, from a recording that taps a second and a half after it starts). Something that repeats, such as the mannequin's rep, is best cut
+screen stands still (Coaching's: `1.5 12.3 +9.3:1.2`). Each clip's seconds are its `cut` in the app repo's `tools/app-pictures/shots.json`, which the script prints as this command. Something that repeats, such as the mannequin's rep, is best cut
 a whole number of repeats long, starting where it holds. The last argument keeps a part of the
 screen (x, y, width and height in the clip's pixels) as it is in the first frame, for the session
 clock, which only counts on; `:a:b` lets it go between the clip's seconds a and b, while the rest
 timer takes its place. The script prints the seam beside a step from one frame to the next: a seam
 well below the step will show.
 
-Measure's clip (`trend`, `0 7.4`) goes from Progress into a lift, reads three sessions on its
+Measure's clip (`trend`, `1.5 8.9`) goes from Progress into a lift, reads three sessions on its
 chart and comes back. Its history is made up and imported from a Strong file, so the dates need
 no clock change, and its `shot-trend-dark.png` is the lift's page with the latest session read.
 
@@ -212,8 +208,11 @@ have changed: update `scripts/sync-formats.mjs` then.
 
 ### Screenshots
 
-`src/assets/shots/shot-<screen>-dark.png`, 640 px wide, from the app on an Android
-emulator with made-up training. No real person's data, and nothing that shows a debug build.
+`src/assets/shots/shot-<screen>-dark.png`, 640 px wide, of made-up training. They are never taken
+by hand: the app repo's `tools/app-pictures/app_pictures.py` takes them all, the same pixels every
+run, and its `docs/development.md` (The app's pictures) has the command, the rules (no real
+person's data, nothing that shows a debug build) and when to run it. Copy its
+`build/app-pictures/site/shots/*-dark.png` here.
 `shot-muscles-*` is on no page: it is the screen of Technique's still phone, which
 `npm run stills` draws from it.
 

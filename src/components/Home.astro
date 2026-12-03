@@ -41,7 +41,7 @@ const played = (screen: string) => Boolean(video(`clip-${screen}-dark.webm`));
 type Span = [number, number];
 type Clip = { webm: string; mp4: string };
 // The seconds of the mannequin's clip between which its muscles are lit (Home.astro, LIT).
-const LIT: Record<string, { dark: Span }> = { mannequin: { dark: [1.73, 5.93] } };
+const LIT: Record<string, { dark: Span }> = { mannequin: { dark: [1.77, 5.93] } };
 const screens: Record<string, { dark: string; alt: string; clip?: { dark: Clip }; lit?: { dark: Span } }> = {};
 for (const { screen, alt } of PHONE) {
   const picture = played(screen) ? poster(`clip-${screen}-dark`) : shotFile(`shot-${screen}-dark`);
