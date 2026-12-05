@@ -7,6 +7,10 @@ import { getImage, Image } from "astro:assets";
 import Invite from "./Invite.astro";
 import Mark from "./Mark.astro";
 import Shot from "./Shot.astro";
+// Fingerprints on the glass (README, Fingerprints): the mask the live phone lights, and where
+// Today's still has its screen, to lay the mask over it in perspective.
+import SMUDGES from "../assets/phone/smudges.webp?url";
+import ON_TODAY from "../assets/phone/screen-open.json";
 
 const INSTALL = "/docs/getting-started/";
 const INVITE_API: string | undefined = import.meta.env.PUBLIC_INVITE_API;
@@ -192,7 +196,20 @@ const STEPS = [
       </ul>
     </div>
     <div class="p-hero-visual">
-      <Image src={still("phone-today-dark")} alt={TODAY_ALT} width={360} densities={[1, 2]} />
+      <span class="p-glass">
+        <Image src={still("phone-today-dark")} alt={TODAY_ALT} width={360} densities={[1, 2]} />
+        <span class="p-smudges">
+          <img
+            src={SMUDGES}
+            alt=""
+            width="640"
+            height="1428"
+            loading="lazy"
+            decoding="async"
+            style={`transform: ${ON_TODAY.transform}; mask-image: ${ON_TODAY.mask}`}
+          />
+        </span>
+      </span>
     </div>
   </section>
 
@@ -738,12 +755,44 @@ const STEPS = [
     display: flex;
     justify-content: center;
   }
-  .p-hero-visual img {
+  .p-glass {
+    position: relative;
     width: min(84%, 22rem);
+    container-type: inline-size;
+  }
+  .p-glass > img {
+    display: block;
+    width: 100%;
     height: auto;
   }
+  /* The still's fingerprints: the screen-sized mask, set in perspective onto its screen in the
+     still's own 720 by 1200 pixels, then scaled with the still. They lighten the screen faintly,
+     and most where the window's pane is. */
+  .p-smudges {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 720px;
+    height: 1200px;
+    transform-origin: 0 0;
+    /* The still's width over 720 px: tan(atan2(a, b)) is a / b. */
+    transform: scale(tan(atan2(100cqw, 720px)));
+    pointer-events: none;
+  }
+  .p-smudges img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 640px;
+    max-width: none;
+    height: 1428px;
+    transform-origin: 0 0;
+    mix-blend-mode: screen;
+    /* The live phone's 1.8 times the mask, at the pane's 0.34 of it (the mask's gradient). */
+    opacity: 0.612;
+  }
   /* The phone hangs in front of the page, lit from the upper left, and throws a shadow on it. */
-  .p-hero-visual img,
+  .p-glass,
   .home-stage .stage-opening,
   .home-stage canvas {
     filter: drop-shadow(calc(1.2 * var(--ov-u)) calc(1.8 * var(--ov-u)) calc(1.6 * var(--ov-u)) var(--ov-shadow));
@@ -1178,7 +1227,7 @@ const STEPS = [
     .p-hero-visual {
       grid-column: 9 / 13;
     }
-    .p-hero-visual img {
+    .p-glass {
       width: 100%;
     }
     .p-loop ol {

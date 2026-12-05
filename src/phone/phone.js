@@ -6,6 +6,7 @@ import {
   BoxGeometry,
   CanvasTexture,
   CircleGeometry,
+  CustomBlending,
   DataTexture,
   DirectionalLight,
   ExtrudeGeometry,
@@ -15,6 +16,7 @@ import {
   MeshStandardMaterial,
   NeutralToneMapping,
   NoColorSpace,
+  OneFactor,
   PerspectiveCamera,
   PMREMGenerator,
   RingGeometry,
@@ -24,6 +26,8 @@ import {
   ShapeGeometry,
   SRGBColorSpace,
   TextureLoader,
+  Vector2,
+  Vector3,
   VideoTexture,
   WebGLRenderer,
 } from "three";
@@ -129,6 +133,44 @@ const SCREEN_FRAGMENT = `
     float window = pane(0.0, 0.13, across) * mix(0.055, 0.0, across / 0.13);
     gl_FragColor = vec4(shown + window, 1.0);
     #include <colorspace_fragment>
+  }
+`;
+
+// Fingerprints on the glass, in a clear sheet just over the screen. Grease barely shows until a
+// light reflects off it: the window's pane on the screen and a soft halo past its edges, a broad
+// glow round the key lamp's reflection, and a view at a slant. Over the rest of the screen it is
+// almost nothing, so the text stays clear. The mask's grey says how much grease lies there.
+const SMUDGE_VERTEX = `
+  varying vec2 vUv;
+  varying vec3 vNormal;
+  varying vec3 vView;
+  void main() {
+    vUv = uv;
+    vNormal = normalMatrix * normal;
+    vec4 at = modelViewMatrix * vec4(position, 1.0);
+    vView = -at.xyz;
+    gl_Position = projectionMatrix * at;
+  }
+`;
+const SMUDGE_FRAGMENT = `
+  uniform sampler2D mask;
+  uniform vec3 key;
+  varying vec2 vUv;
+  varying vec3 vNormal;
+  varying vec3 vView;
+  void main() {
+    vec3 n = normalize(vNormal);
+    vec3 v = normalize(vView);
+    // The window's pane, placed as the screen's own shader places it.
+    float across = vUv.x * 0.8 + vUv.y * 0.45 - (0.882 - 0.401 * n.x);
+    float pane = smoothstep(0.0, 0.004, across) * (1.0 - smoothstep(0.13, 0.134, across))
+      * mix(1.0, 0.3, clamp(across / 0.13, 0.0, 1.0));
+    float halo = smoothstep(-0.1, 0.0, across) * (1.0 - smoothstep(0.13, 0.24, across));
+    float lobe = pow(max(dot(reflect(-v, n), key), 0.0), 6.0);
+    float fresnel = pow(1.0 - max(dot(n, v), 0.0), 4.0);
+    float sheen = 0.025 + 0.55 * pane + 0.18 * halo + 0.25 * lobe + 0.5 * fresnel;
+    // Added to the screen's light, 1.8 times the mask's grey at its brightest.
+    gl_FragColor = vec4(vec3(0.85, 0.88, 0.9) * texture2D(mask, vUv).r * 1.8 * sheen, 0.0);
   }
 `;
 
@@ -292,22 +334,28 @@ function buildEdges({ frame, line }) {
   return edges;
 }
 
-function buildFront(screen) {
+/** The screen's shape, its picture spread over it from corner to corner. */
+function display() {
+  const geometry = panel(SCREEN_WIDTH, SCREEN_HEIGHT, CORNER - BEZEL);
+  const positions = geometry.getAttribute("position");
+  const uv = geometry.getAttribute("uv");
+  for (let i = 0; i < positions.count; i++) {
+    uv.setXY(i, positions.getX(i) / SCREEN_WIDTH + 0.5, positions.getY(i) / SCREEN_HEIGHT + 0.5);
+  }
+  return geometry;
+}
+
+function buildFront(screen, sheet) {
   const front = new Group();
   const glass = new MeshStandardMaterial({ color: 0x030304, roughness: 0.1, metalness: 0.4 });
   const cover = new Mesh(panel(WIDTH - 2, HEIGHT - 2, CORNER - 1), glass);
   cover.position.z = 0.02;
   front.add(cover);
 
-  const display = panel(SCREEN_WIDTH, SCREEN_HEIGHT, CORNER - BEZEL);
-  const positions = display.getAttribute("position");
-  const uv = display.getAttribute("uv");
-  for (let i = 0; i < positions.count; i++) {
-    uv.setXY(i, positions.getX(i) / SCREEN_WIDTH + 0.5, positions.getY(i) / SCREEN_HEIGHT + 0.5);
-  }
-  const lit = new Mesh(display, screen);
+  const lit = new Mesh(display(), screen);
   lit.position.z = 0.04;
   front.add(lit);
+  front.add(sheet);
 
   // The punch-hole camera, centred in the status bar.
   const hole = new Mesh(new CircleGeometry(1.75, 40), new MeshBasicMaterial({ color: 0x000000 }));
@@ -346,6 +394,22 @@ export function createPhone(canvas, { pixelRatio = 1 } = {}) {
     fragmentShader: SCREEN_FRAGMENT,
   });
 
+  const smudges = new ShaderMaterial({
+    uniforms: { mask: { value: blank }, key: { value: new Vector3() } },
+    vertexShader: SMUDGE_VERTEX,
+    fragmentShader: SMUDGE_FRAGMENT,
+    transparent: true,
+    depthWrite: false,
+    blending: CustomBlending,
+    blendSrc: OneFactor,
+    blendDst: OneFactor,
+  });
+  // The fingerprints' sheet, 0.1 mm over the screen, shown once its mask has loaded.
+  const sheet = new Mesh(display(), smudges);
+  sheet.position.z = 0.1;
+  sheet.renderOrder = 1;
+  sheet.visible = false;
+
   // The body's own materials, coloured by setFinish.
   const body = {
     frame: new MeshStandardMaterial({ roughness: 0.15, metalness: 1 }),
@@ -359,7 +423,7 @@ export function createPhone(canvas, { pixelRatio = 1 } = {}) {
   const phone = new Group();
   const shell = new Mesh(slab(WIDTH, HEIGHT, DEPTH, CORNER, 0.9), body.frame);
   shell.position.z = -DEPTH / 2;
-  phone.add(shell, buildFront(screen), buildBack(body), buildEdges(body));
+  phone.add(shell, buildFront(screen, sheet), buildBack(body), buildEdges(body));
   phone.rotation.order = "YXZ";
   scene.add(phone);
   // A lamp up and to the left, and one behind to catch the frame's edge.
@@ -368,6 +432,7 @@ export function createPhone(canvas, { pixelRatio = 1 } = {}) {
   const edge = new DirectionalLight(0xdfe6ff, 1.0);
   edge.position.set(160, 40, -60);
   scene.add(key, edge);
+  smudges.uniforms.key.value.copy(key.position).normalize();
 
   const camera = new PerspectiveCamera(FIELD_OF_VIEW, 1, 10, 4000);
   const loader = new TextureLoader();
@@ -404,6 +469,15 @@ export function createPhone(canvas, { pixelRatio = 1 } = {}) {
       texture.anisotropy = sharpest;
       return texture;
     },
+    /** Puts the fingerprints in the mask at `url` on the screen's glass. */
+    async loadSmudges(url) {
+      const mask = await loader.loadAsync(url);
+      // A mask, not a colour: its grey is read as it is.
+      mask.colorSpace = NoColorSpace;
+      mask.anisotropy = sharpest;
+      smudges.uniforms.mask.value = mask;
+      sheet.visible = true;
+    },
     /** A screen that shows what `video` is playing. */
     videoScreen(video) {
       const texture = new VideoTexture(video);
@@ -411,6 +485,22 @@ export function createPhone(canvas, { pixelRatio = 1 } = {}) {
       texture.colorSpace = NoColorSpace;
       texture.anisotropy = sharpest;
       return texture;
+    },
+    /**
+     * Where the screen lies in the picture: its corners in setSize's pixels, top left, top right,
+     * bottom right and bottom left as the picture's own are, and `turned`, the x of the way it
+     * faces, as the shaders read it to place the window's pane.
+     */
+    screenPlace() {
+      scene.updateMatrixWorld();
+      camera.updateMatrixWorld();
+      const { width, height } = renderer.getSize(new Vector2());
+      const corners = [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([x, y]) => {
+        const at = sheet.localToWorld(new Vector3((x * SCREEN_WIDTH) / 2, (y * SCREEN_HEIGHT) / 2, 0)).project(camera);
+        return [((at.x + 1) / 2) * width, ((1 - at.y) / 2) * height];
+      });
+      const facing = new Vector3(0, 0, 1).transformDirection(sheet.matrixWorld).transformDirection(camera.matrixWorldInverse);
+      return { corners, turned: facing.x };
     },
     render() {
       renderer.render(scene, camera);

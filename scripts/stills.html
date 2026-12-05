@@ -19,7 +19,10 @@
   const SHARE = 0.9;
   const drawn = document.querySelector("canvas");
   const phone = createPhone(drawn);
-  /** A PNG of a theme's phone in a pose, with the screenshot at `shot` on its screen. */
+  /**
+   * A PNG of a theme's phone in a pose, with the screenshot at `shot` on its screen, and where
+   * the screen lies in it (phone.screenPlace).
+   */
   window.still = async (pose, theme, width, height, shot) => {
     const [wide, high] = [width, height].map((side) => Math.round((side * SHARE) / FILL));
     phone.setSize(wide, high);
@@ -29,7 +32,9 @@
     phone.render();
     const still = Object.assign(document.createElement("canvas"), { width, height });
     // On whole pixels, so nothing is resampled.
-    still.getContext("2d").drawImage(drawn, Math.round((width - wide) / 2), Math.round((height - high) / 2));
-    return still.toDataURL("image/png");
+    const [left, top] = [Math.round((width - wide) / 2), Math.round((height - high) / 2)];
+    still.getContext("2d").drawImage(drawn, left, top);
+    const { corners, turned } = phone.screenPlace();
+    return { url: still.toDataURL("image/png"), corners: corners.map(([x, y]) => [left + x, top + y]), turned };
   };
 </script>

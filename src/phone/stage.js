@@ -4,6 +4,7 @@
 // fetched for the stills.
 import { createPhone, POSES } from "./phone.js";
 import { story } from "./story.js";
+import smudges from "../assets/phone/smudges.webp?url";
 
 const ease = (t) => t * t * (3 - 2 * t);
 const lerp = (from, to, t) => from + (to - from) * t;
@@ -20,6 +21,8 @@ export function startStage(stage) {
   const sections = [...document.querySelectorAll(".home [data-screen]")];
   const root = document.documentElement;
   const phone = createPhone(canvas, { pixelRatio: Math.min(window.devicePixelRatio, 2) });
+  // Fingerprints on the glass, once their mask has come; the phone is clean until then.
+  phone.loadSmudges(smudges).then(() => redraw(), () => {});
 
   // Screens by "screen:theme", once loaded.
   const loaded = new Map();
