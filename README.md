@@ -15,6 +15,7 @@ npm run build     # into dist/, with the search index
 npm run preview   # serves dist/, search included
 npm run stills    # redraws the home page's still phones (The home page)
 npm run clips     # makes one of the phone's clips from a screen recording (Clips)
+npm run smudges   # bakes the fingerprints on the phone's screen from their texture (Fingerprints)
 ```
 
 ## The logo
@@ -126,6 +127,26 @@ stills are in `src/assets/phone/`, drawn from the model by `npm run stills` (it 
 it after changing the model, a pose or a screenshot the home page shows, and commit what it draws.
 Today's still stands as the page opens, and holds the live phone's place until the model has
 loaded.
+
+### Fingerprints
+
+The phone's screen carries fingerprints, as a real one does. They come from ambientCG's
+[Fingerprints003](https://ambientcg.com/view?id=Fingerprints003) (CC0 1.0, credited in the footer),
+baked into `src/assets/phone/smudges.webp`: a grey mask the screen's size, 640 by 1428, one tile of
+the texture covering about 80 mm, heavier on the lower two thirds where a thumb works. Nothing is
+generated in the browser. To bake it again, download the texture's 2K JPG and give the script its
+roughness map:
+
+```sh
+npm run smudges -- Fingerprints003_2K-JPG_Roughness.jpg
+```
+
+The live phone draws the mask on a clear sheet 0.1 mm over the screen (`phone.js`), lit only where
+light reflects off it: in the window's pane, round the key lamp's reflection and at a slant. Over
+the rest of the screen it is almost nothing, so the text stays clear. Today's still, in the hero
+and holding the live phone's place, gets the same mask laid over it, faintly, and most in the pane
+(`src/components/TodayStill.astro`): `npm run stills` writes where the still's screen lies and
+where its pane falls into `src/assets/phone/screen-open.json`.
 
 ### The beta invite
 
