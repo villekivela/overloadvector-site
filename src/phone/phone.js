@@ -108,6 +108,21 @@ const SCREEN_VERTEX = `
 // into place. Everywhere else the screen's colours are untouched. A picture
 // comes in as linear colour, a clip's frame as it was encoded, sRGB, which is taken back to
 // linear here.
+// The window's pane on the glass, as both the screen and the fingerprints' sheet read it. It lies
+// aslant over the upper right corner, and reaches further in the more the phone faces the reader
+// (`turned`, the x of the way the screen faces): a tip of it as the page opens, a band once the
+// phone is in place. `across` is 0 at its edge and 0.13 at its far side. scripts/stills.mjs places
+// the still's pane by the same numbers.
+const WINDOW = `
+  float across(vec2 uv, float turned) {
+    return uv.x * 0.8 + uv.y * 0.45 - (0.882 - 0.401 * turned);
+  }
+  // 1 between two edges, each a hair wide.
+  float pane(float from, float to, float at) {
+    return smoothstep(from, from + 0.004, at) * (1.0 - smoothstep(to, to + 0.004, at));
+  }
+`;
+
 const SCREEN_FRAGMENT = `
   uniform sampler2D from;
   uniform sampler2D to;
@@ -116,21 +131,15 @@ const SCREEN_FRAGMENT = `
   uniform float blend;
   varying vec2 vUv;
   varying vec3 vNormal;
+  ${WINDOW}
   vec3 colour(sampler2D screen, bool video) {
     vec4 texel = texture2D(screen, vUv, -0.5);
     return video ? sRGBTransferEOTF(texel).rgb : texel.rgb;
   }
-  // 1 between two edges, each a hair wide.
-  float pane(float from, float to, float at) {
-    return smoothstep(from, from + 0.004, at) * (1.0 - smoothstep(to, to + 0.004, at));
-  }
   void main() {
     vec3 shown = mix(colour(from, fromVideo), colour(to, toVideo), blend);
-    // The pane lies aslant over the upper right corner, and reaches further in the more the
-    // phone faces the reader: a tip of it as the page opens, a band once the phone is in place.
-    float turned = normalize(vNormal).x;
-    float across = vUv.x * 0.8 + vUv.y * 0.45 - (0.882 - 0.401 * turned);
-    float window = pane(0.0, 0.13, across) * mix(0.055, 0.0, across / 0.13);
+    float at = across(vUv, normalize(vNormal).x);
+    float window = pane(0.0, 0.13, at) * mix(0.055, 0.0, at / 0.13);
     gl_FragColor = vec4(shown + window, 1.0);
     #include <colorspace_fragment>
   }
@@ -158,18 +167,18 @@ const SMUDGE_FRAGMENT = `
   varying vec2 vUv;
   varying vec3 vNormal;
   varying vec3 vView;
+  ${WINDOW}
   void main() {
     vec3 n = normalize(vNormal);
     vec3 v = normalize(vView);
-    // The window's pane, placed as the screen's own shader places it.
-    float across = vUv.x * 0.8 + vUv.y * 0.45 - (0.882 - 0.401 * n.x);
-    float pane = smoothstep(0.0, 0.004, across) * (1.0 - smoothstep(0.13, 0.134, across))
-      * mix(1.0, 0.3, clamp(across / 0.13, 0.0, 1.0));
-    float halo = smoothstep(-0.1, 0.0, across) * (1.0 - smoothstep(0.13, 0.24, across));
+    float at = across(vUv, n.x);
+    float inPane = pane(0.0, 0.13, at) * mix(1.0, 0.3, clamp(at / 0.13, 0.0, 1.0));
+    float halo = smoothstep(-0.1, 0.0, at) * (1.0 - smoothstep(0.13, 0.24, at));
     float lobe = pow(max(dot(reflect(-v, n), key), 0.0), 6.0);
     float fresnel = pow(1.0 - max(dot(n, v), 0.0), 4.0);
-    float sheen = 0.025 + 0.55 * pane + 0.18 * halo + 0.25 * lobe + 0.5 * fresnel;
-    // Added to the screen's light, 1.8 times the mask's grey at its brightest.
+    float sheen = 0.025 + 0.55 * inPane + 0.18 * halo + 0.25 * lobe + 0.5 * fresnel;
+    // Added to the screen's light, 1.8 times the mask's grey at its brightest (as the still's,
+    // scripts/stills.mjs).
     gl_FragColor = vec4(vec3(0.85, 0.88, 0.9) * texture2D(mask, vUv).r * 1.8 * sheen, 0.0);
   }
 `;

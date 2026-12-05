@@ -30,8 +30,8 @@ function perspective(corners) {
   const [a, b, c] = [x1 - x0 + g * x1, x3 - x0 + h * x3, x0];
   const [d, e, f] = [y1 - y0 + g * y1, y3 - y0 + h * y3, y0];
   // Then scaled from the unit square to the screen's size.
-  const [w, s] = [SCREEN_WIDTH, SCREEN_HEIGHT];
-  const column = [a / w, d / w, 0, g / w, b / s, e / s, 0, h / s, 0, 0, 1, 0, c, f, 0, 1];
+  const [wide, high] = [SCREEN_WIDTH, SCREEN_HEIGHT];
+  const column = [a / wide, d / wide, 0, g / wide, b / high, e / high, 0, h / high, 0, 0, 1, 0, c, f, 0, 1];
   return `matrix3d(${column.map((n) => Number(n.toPrecision(8))).join(",")})`;
 }
 
@@ -42,14 +42,15 @@ const smooth = (a, b, x) => {
 /**
  * How strongly the still's fingerprints show across the screen, as a CSS mask over the same box:
  * faintly everywhere and most in the window's pane, which lies where the live phone's shaders put
- * it (phone.js) for a screen `turned` so. 1 is the pane's middle; Home.astro's opacity scales it.
+ * it (phone.js, WINDOW) for a screen `turned` so. Like the live phone's, they are at most 1.8
+ * times the mask's grey.
  */
 function paneMask(turned) {
   // `across` runs from the screen's lower left corner to its upper right, as in the shaders.
   const start = -(0.882 - 0.401 * turned);
   const length = 0.8 + 0.45;
   const angle = (Math.atan2(0.8 / SCREEN_WIDTH, 0.45 / SCREEN_HEIGHT) * 180) / Math.PI;
-  const shown = (across) => (0.04 + 0.3 * smooth(-0.08, 0, across) * (1 - smooth(0.13, 0.2, across))) / 0.34;
+  const shown = (across) => 1.8 * (0.04 + 0.3 * smooth(-0.08, 0, across) * (1 - smooth(0.13, 0.2, across)));
   const stops = [-0.08, -0.04, 0, 0.13, 0.165, 0.2].map(
     (across) => `rgb(0 0 0 / ${shown(across).toFixed(3)}) ${(((across - start) / length) * 100).toFixed(2)}%`,
   );

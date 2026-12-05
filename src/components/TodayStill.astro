@@ -1,0 +1,68 @@
+---
+// Today's still of the phone (src/assets/phone), with the fingerprints on its glass (README,
+// Fingerprints): the mask the live phone lights, set in perspective onto the still's screen where
+// `npm run stills` says it lies, and scaled with the still. They lighten the screen faintly, and
+// most where the window's pane is. The page sizes and places it by `class`.
+import { Image } from "astro:assets";
+import still from "../assets/phone/phone-today-dark.png";
+import screen from "../assets/phone/screen-open.json";
+import smudges from "../assets/phone/smudges.webp?url";
+
+interface Props {
+  alt: string;
+  class?: string;
+  loading?: "eager" | "lazy";
+}
+const { alt, class: cls, loading } = Astro.props;
+---
+
+<span class:list={["glass", cls]}>
+  <Image src={still} alt={alt} width={360} densities={[1, 2]} loading={loading} />
+  <span class="smudges">
+    <img
+      src={smudges}
+      alt=""
+      width="640"
+      height="1428"
+      loading="lazy"
+      decoding="async"
+      style={`transform: ${screen.transform}; mask-image: ${screen.mask}`}
+    />
+  </span>
+</span>
+
+<style>
+  .glass {
+    display: block;
+    position: relative;
+    aspect-ratio: 720 / 1200;
+    container-type: inline-size;
+  }
+  .glass > img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  /* The still's own 720 by 1200 pixels, scaled to its width: tan(atan2(a, b)) is a / b. */
+  .smudges {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 720px;
+    height: 1200px;
+    transform-origin: 0 0;
+    transform: scale(tan(atan2(100cqw, 720px)));
+    pointer-events: none;
+  }
+  /* The mask is the screen's size, as the transform takes it. */
+  .smudges img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 640px;
+    max-width: none;
+    height: 1428px;
+    transform-origin: 0 0;
+    mix-blend-mode: screen;
+  }
+</style>

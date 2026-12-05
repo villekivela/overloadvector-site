@@ -7,10 +7,7 @@ import { getImage, Image } from "astro:assets";
 import Invite from "./Invite.astro";
 import Mark from "./Mark.astro";
 import Shot from "./Shot.astro";
-// Fingerprints on the glass (README, Fingerprints): the mask the live phone lights, and where
-// Today's still has its screen, to lay the mask over it in perspective.
-import SMUDGES from "../assets/phone/smudges.webp?url";
-import ON_TODAY from "../assets/phone/screen-open.json";
+import TodayStill from "./TodayStill.astro";
 
 const INSTALL = "/docs/getting-started/";
 const INVITE_API: string | undefined = import.meta.env.PUBLIC_INVITE_API;
@@ -36,7 +33,6 @@ const files = (pattern: Record<string, { default: ImageMetadata }>) => (name: st
   if (!found) throw new Error(`no image ${name}.png`);
   return found[1].default;
 };
-const still = files(import.meta.glob("../assets/phone/phone-*.png", { eager: true }));
 const shotFile = files(import.meta.glob("../assets/shots/shot-*.png", { eager: true }));
 const poster = files(import.meta.glob("../assets/clips/clip-*.png", { eager: true }));
 const videos = import.meta.glob<string>("../assets/clips/clip-*.{webm,mp4}", { eager: true, query: "?url", import: "default" });
@@ -176,7 +172,7 @@ const STEPS = [
 <div class="p-home home">
   <div class="p-pinned">
   <div class="home-stage" data-screens={JSON.stringify(screens)}>
-    <Image class="stage-opening" src={still("phone-today-dark")} alt="" width={360} densities={[1, 2]} loading="lazy" />
+    <TodayStill class="stage-opening" alt="" loading="lazy" />
     <canvas role="img" aria-label={TODAY_ALT}></canvas>
   </div>
   {/* ---------- 01 Hero ---------- */}
@@ -196,20 +192,7 @@ const STEPS = [
       </ul>
     </div>
     <div class="p-hero-visual">
-      <span class="p-glass">
-        <Image src={still("phone-today-dark")} alt={TODAY_ALT} width={360} densities={[1, 2]} />
-        <span class="p-smudges">
-          <img
-            src={SMUDGES}
-            alt=""
-            width="640"
-            height="1428"
-            loading="lazy"
-            decoding="async"
-            style={`transform: ${ON_TODAY.transform}; mask-image: ${ON_TODAY.mask}`}
-          />
-        </span>
-      </span>
+      <TodayStill class="p-today" alt={TODAY_ALT} />
     </div>
   </section>
 
@@ -755,44 +738,11 @@ const STEPS = [
     display: flex;
     justify-content: center;
   }
-  .p-glass {
-    position: relative;
+  .p-today {
     width: min(84%, 22rem);
-    container-type: inline-size;
-  }
-  .p-glass > img {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-  /* The still's fingerprints: the screen-sized mask, set in perspective onto its screen in the
-     still's own 720 by 1200 pixels, then scaled with the still. They lighten the screen faintly,
-     and most where the window's pane is. */
-  .p-smudges {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 720px;
-    height: 1200px;
-    transform-origin: 0 0;
-    /* The still's width over 720 px: tan(atan2(a, b)) is a / b. */
-    transform: scale(tan(atan2(100cqw, 720px)));
-    pointer-events: none;
-  }
-  .p-smudges img {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 640px;
-    max-width: none;
-    height: 1428px;
-    transform-origin: 0 0;
-    mix-blend-mode: screen;
-    /* The live phone's 1.8 times the mask, at the pane's 0.34 of it (the mask's gradient). */
-    opacity: 0.612;
   }
   /* The phone hangs in front of the page, lit from the upper left, and throws a shadow on it. */
-  .p-glass,
+  .p-today,
   .home-stage .stage-opening,
   .home-stage canvas {
     filter: drop-shadow(calc(1.2 * var(--ov-u)) calc(1.8 * var(--ov-u)) calc(1.6 * var(--ov-u)) var(--ov-shadow));
@@ -1227,7 +1177,7 @@ const STEPS = [
     .p-hero-visual {
       grid-column: 9 / 13;
     }
-    .p-glass {
+    .p-today {
       width: 100%;
     }
     .p-loop ol {
@@ -1353,16 +1303,16 @@ const STEPS = [
     .home-stage + * {
       margin-top: calc(-1 * (var(--view) + var(--over))) !important;
     }
+    /* Where the model draws the phone: centred, as wide as 113.2% of the stage or as tall as
+       82.2% of it, whichever is less. */
     .home-stage .stage-opening {
       position: absolute;
       z-index: 1;
-      top: 8.9%;
+      top: 50%;
       left: 50%;
-      width: 113.2%;
+      width: min(113.2%, 0.822 * 0.6 * (var(--view) + 2 * var(--over)));
       max-width: none;
-      height: 82.2%;
-      object-fit: contain;
-      translate: -50% 0;
+      translate: -50% -50%;
     }
     .home-stage canvas {
       position: absolute;
