@@ -24,11 +24,17 @@ An exercise with no history gets no suggestion until you've logged its first set
 | What happened last time | What the app suggests |
 | --- | --- |
 | Every set reached the top of the range at the target RIR | The next weight your equipment has |
+| Every set went 2 or more past the top, counting reps and RIR together | A bigger jump, aimed at the middle of the range |
 | In the range, short of the top | Same weight, one more rep |
 | One rep short of the bottom | Same weight |
 | Two or more reps short | One step down |
 | The next weight is too big a jump | Same weight, one more rep |
 | A deload week | Last time's weight, at an easier target |
+
+A bigger jump is at most 3% heavier than last time, or 5% in an exercise's first 3 sessions and
+while About me says you're still learning the lifts or coming back from a break. It is always at
+least the next weight, and a deload week never makes one. Its reason reads "Up to 80 kg, you were
+well past the range".
 
 With a fixed rep target, beating it by one rep moves the weight up. When a block changes the rep
 range, the weight comes from your estimate, marked "estimated, check it on the first set".
