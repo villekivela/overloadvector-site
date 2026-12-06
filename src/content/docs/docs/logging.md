@@ -1,6 +1,6 @@
 ---
 title: Logging a session
-description: Sets, reps in reserve, warm-ups, rest, techniques and swaps during a session.
+description: Sets, reps in reserve, warm-ups, rest, techniques, swaps and notes during a session.
 ---
 
 Every tap is saved at once. Leave the app, lock the phone or restart it, and the session is where
@@ -111,6 +111,22 @@ RIR change shared by every set, and an exercise you added and logged. Rep target
 the order stay in the session.
 
 **Remove** asks whether to remove the exercise for this session or the rest of the block.
+
+## Notes
+
+Write a note on an exercise or on the whole session, such as "elbow twinged on the last set".
+
+- **On an exercise**, tap the note symbol at the end of its name. The note shows under the name.
+  The next time you do that exercise, it shows there as **Last time: …** and in the **Last time**
+  sheet, until you write a new one.
+- **On the session**, tap **Session note** in the **⋮** at the top, beside **Finish session** once
+  every set is logged, or on the summary after you finish.
+
+Closing a note keeps what you typed. Clear it to take the note off. To change a note later, open the
+session in **Progress → Sessions**.
+
+Notes stay on your phone and aren't copied to your Overload Vector account.
+[**Export backup**](/docs/backups/) keeps them.
 
 ## Finish
 
