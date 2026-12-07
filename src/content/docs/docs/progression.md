@@ -42,6 +42,17 @@ range, the weight comes from your estimate, marked "estimated, check it on the f
 **Every suggestion is a weight you can load.** The app knows each machine's stack and your gym's
 plates and dumbbells.
 
+## Timed exercises
+
+An exercise you hold for a time, such as a plank or a farmer's hold, progresses by weight, never by
+seconds. When every set at last time's top weight held its full target time (45 seconds of a 30–45
+second target), the next session moves up one weight: "Up to 22.5 kg, you held the full time".
+Otherwise the weight stays: "Stay at 20 kg, hold the full 45 s".
+
+A hold without weight, such as a dead hang, gets no suggestion, and neither does a target time you
+haven't done before. The app fills in what you did last time. A deload week keeps last time's weight,
+also with a shorter hold.
+
 ## During a session
 
 The next set's weight follows the gap between your target and the RIR you logged, about 5% for each
