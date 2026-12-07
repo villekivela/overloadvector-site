@@ -47,6 +47,11 @@ plates and dumbbells.
 The next set's weight follows the gap between your target and the RIR you logged, about 5% for each
 point of RIR and at most 10%.
 
+A program can write later sets a little easier, to allow for fatigue: one less in reserve, or a
+range one rep lower (8–10, then 7–9). Such a set keeps the weight of the set before it, and each set
+is judged against its own target. The exercise moves up when every set reached the top of its own
+range. A set in a different rep range takes its weight from your estimate.
+
 ## Why it says what it says
 
 Under the exercise's name, a short line gives the reason: "Up to 62.5 kg, you topped the range" or
