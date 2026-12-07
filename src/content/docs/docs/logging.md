@@ -53,6 +53,12 @@ Rest starts when you log a set and runs at the top of the screen. Tap it to add 
 seconds, or to end it. When rest is over the phone vibrates, also with the screen off, and a
 notification shows the next set. Allow notifications to see it on the lock screen.
 
+When the next set already has its weight, the notification offers **Done**, which says what it logs,
+such as **Done · 100 kg × 8 @ 2**: the weight, the top of the rep range and the target RIR. Tap it
+on the lock screen, without unlocking, and the set is logged as if you had tapped ✓ in the app, and
+the next rest starts. To log anything else, such as fewer reps, open the app. A set logged by mistake
+is taken back with its check in the app. The notification stays until you log the next set.
+
 Android may hold the buzz back while the phone sleeps. To stop that, open the app's **Settings**,
 tap **Alarms & reminders** and allow exact alarms. The row shows only while they are off.
 
