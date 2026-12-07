@@ -116,7 +116,8 @@ the order stay in the session.
 
 Write a note on an exercise or on the whole session, such as "elbow twinged on the last set".
 
-- **On an exercise**, tap the note symbol at the end of its name. The note shows under the name.
+- **On an exercise**, tap the note symbol at the end of its name. The note shows whole under the
+  name.
   The next time you do that exercise, it shows there as **Last time: …** and in the **Last time**
   sheet, until you write a new one.
 - **On the session**, tap **Session note** in the **⋮** at the top, beside **Finish session** once
@@ -125,8 +126,10 @@ Write a note on an exercise or on the whole session, such as "elbow twinged on t
 Closing a note keeps what you typed. Clear it to take the note off. To change a note later, open the
 session in **Progress → Sessions**.
 
-Notes stay on your phone and aren't copied to your Overload Vector account.
-[**Export backup**](/docs/backups/) keeps them.
+Your notes go with your training when you [coach with Claude](/docs/coaching/): to Anthropic when
+you check in with your key, and to your Overload Vector account while Claude is connected. Claude
+reads them as your own words, so a note about pain is a reason to swap the exercise, and it's told
+up to 300 characters of each. [**Export backup**](/docs/backups/) keeps them.
 
 ## Finish
 
