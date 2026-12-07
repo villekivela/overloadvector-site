@@ -116,8 +116,8 @@ the order stay in the session.
 
 Write a note on an exercise or on the whole session, such as "elbow twinged on the last set".
 
-- **On an exercise**, tap the note symbol at the end of its name. The note shows whole under the
-  name.
+- **On an exercise**, tap the note symbol at the end of its name. The note shows under the name,
+  three lines at most; tap it for the whole note.
   The next time you do that exercise, it shows there as **Last time: …** and in the **Last time**
   sheet, until you write a new one.
 - **On the session**, tap **Session note** in the **⋮** at the top, beside **Finish session** once
