@@ -12,6 +12,13 @@ Tap **Start session** on Today. With more than one gym, pick the one you're at. 
 your usual gym for that day. If the gym lacks something the day needs, the sheet lists a swap for
 this session only.
 
+## The widget
+
+Add **Next session** from your launcher's widgets to see the next day on your home screen. It shows
+the day, its date and the program week, or **Today** when the day is planned for today. Tap it to
+open Today on that day. While a session runs, the widget shows the session, and a tap takes you back
+to it.
+
 ## The set table
 
 One exercise shows at a time. Each set is a row with **kg** or lb, **reps**, **RIR** and a check.
