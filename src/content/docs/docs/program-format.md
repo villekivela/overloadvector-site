@@ -109,7 +109,8 @@ aren't written. The program never prescribes a load. Weights come from progressi
 | Field | Default | Meaning |
 | --- | --- | --- |
 | `count` | `1` | How many sets have this prescription (1–10). |
-| `reps` | required | A fixed number (`8`) or a range (`"8-10"`). |
+| `reps` | required | A fixed number (`8`) or a range (`"8-10"`), 1–100. A timed exercise's line gives `seconds` instead. |
+| `seconds` | none | A timed exercise's target time in place of `reps` (below): a number (`30`) or a range (`"30-45"`), 1–600. |
 | `rir` | none | Target reps in reserve (0–10). `0` is to failure. |
 | `rest` | `120` | Seconds of rest after the set (0–600). |
 | `technique` | none | One intensity technique for each set of the line (below). |
@@ -124,6 +125,21 @@ To put a technique on the last set only, write the last set as its own line:
   { "reps": "10-12", "rir": 0, "rest": 90, "technique": { "kind": "myo_reps", "miniSetReps": 4 } }
 ]
 ```
+
+### Timed lines
+
+An exercise the library marks timed (a dead hang, a plank, a farmer's hold) is held for a time, not
+done for reps. Its lines give `seconds` in place of `reps`, and have no `rir`, `technique` or
+`backoff`. Each set logs the seconds held, and a weight when the exercise takes one:
+
+```json
+"sets": [ { "count": 2, "seconds": "30-45", "rest": 90 } ]
+```
+
+A line gives `reps` or `seconds`, never both. Checked against the library, a timed exercise's line
+without `seconds` is an error, and so is an exercise done for reps with a `seconds` line; an
+alternative of the other kind needs set lines of its own. A file read without the library, such as a
+program stored in the app, keeps each line as written.
 
 ### Techniques
 
@@ -141,10 +157,11 @@ To put a technique on the last set only, write the last set as its own line:
 block's weeks, and keys may not overlap.
 
 - **On a set line**, an override replaces fields for those weeks: `count` (0 removes the line),
-  `reps`, `rir`, `rest`, `technique` (`null` removes it). A line that a back-off points at can't be
+  `reps`, `rir`, `rest`, `technique` (`null` removes it). A timed line's override changes `seconds`,
+  `count` and `rest`. A line that a back-off points at can't be
   removed.
 - **On a day or a block**, an override changes every set in it: `rir` (sets the target), `rirAdd`
-  (adds to the target, −5 to 5), `technique: null` (no techniques), `fewerSets` (removes that
+  (adds to the target, −5 to 5; a timed line keeps no RIR), `technique: null` (no techniques), `fewerSets` (removes that
   many sets from the end of every slot; one set always stays), and `deload: true`, which marks
   those weeks as a deload: their sets can raise an exercise's estimate but never lower it, and
   progression doesn't step down after them. `halfSets: true` keeps the first half of every slot's
