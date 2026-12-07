@@ -69,7 +69,15 @@ You talk to Claude in the Claude app, and its proposals appear in Overload Vecto
    **Continue with Google** or **Sign in with an emailed code**, the way you signed in to the app.
    For a code, type your address on the next page, all in lowercase. Connect Claude in the app first:
    it's what makes your account.
-4. Ask Claude about your training, such as "My wrist hurts today. What should I change?"
+4. Ask Claude about your training. Once you're connected, Coach lists these to start from, and a
+   tap copies one:
+   - "Use Overload Vector to check in on my week and tell me whether anything should change."
+   - "Use Overload Vector to propose a workout for today based on my recent sessions."
+   - "Use Overload Vector to chart my bench press progress over the last 6 months."
+   - "Use Overload Vector to propose a new program. Ask me what you need first."
+
+   Starting with "Use Overload Vector to" tells Claude to look at your training. What Claude
+   proposes changes nothing until you accept it in the app.
 
 <div class="shots part">
 
